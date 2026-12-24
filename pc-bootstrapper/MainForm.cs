@@ -13,13 +13,17 @@ public sealed class MainForm : Form
     private readonly CliOptions _options;
     private readonly WebView2 _web = new();
     private LauncherBridge? _bridge;
+    private SplashHandle? _splash;
 
     public LauncherBridge? Bridge => _bridge;
     public bool PageReady { get; private set; }
 
-    public MainForm(CliOptions options)
+    public MainForm(CliOptions options, SplashHandle? splash = null)
     {
         _options = options;
+        _splash = splash;
+        if (splash != null)
+            Opacity = 0; // unseen until the page is drawn (a cloaked or hidden window would not draw it at all)
         Text = "PvP Practice";
         FormBorderStyle = FormBorderStyle.None;
         BackColor = Color.FromArgb(7, 10, 18);
@@ -48,6 +52,7 @@ public sealed class MainForm : Form
         Load += async (_, _) => await InitWebViewAsync();
         FormClosed += (_, _) =>
         {
+            _splash?.Close();
             _bridge?.Dispose();
         };
     }
@@ -73,6 +78,24 @@ public sealed class MainForm : Form
         ApplyDpiBounds();
         ApplyDarkTitlebar();
         UpdateWindowRegion();
+    }
+
+    /// <summary>Swaps the splash for the finished main window. Does nothing the second time.</summary>
+    private void RevealAfterSplash()
+    {
+        if (_splash == null || IsDisposed)
+            return;
+        SplashHandle splash = _splash;
+        _splash = null;
+        Opacity = 1;
+        splash.Close();
+        Activate();
+    }
+
+    private async Task RevealAfterAsync(int milliseconds)
+    {
+        await Task.Delay(milliseconds);
+        RevealAfterSplash();
     }
 
     public void StartWindowDrag()
@@ -216,6 +239,7 @@ public sealed class MainForm : Form
     {
         try
         {
+            _ = RevealAfterAsync(20_000); // never stay hidden when the page does not answer
             WebAssets.Extract();
             Directory.CreateDirectory(AppPaths.UserFilesDir);
 
@@ -271,6 +295,7 @@ public sealed class MainForm : Form
                 {
                     PageReady = true;
                     Log.Info("WebView page is ready.");
+                    _ = RevealAfterAsync(300); // the first full picture of the page
                 }
             };
 
@@ -285,6 +310,7 @@ public sealed class MainForm : Form
         catch (Exception ex)
         {
             Log.Error("WebView2 could not start.", ex);
+            RevealAfterSplash();
             MessageBox.Show(
                 "The launcher window could not start.\n\n" + ex.Message + "\n\nThe WebView2 Runtime is required (it is included with Windows 11 and Microsoft Edge).\n\nLog file:\n" + AppPaths.LogPath,
                 "PvP Practice",

@@ -38,7 +38,10 @@ internal static class Program
             e.SetObserved();
         };
 
-        Application.Run(new MainForm(options));
+        // The scripted UI tests drive the main window directly, so they run without the splash.
+        bool testing = options.SelfTest || options.SelfTestPhase2 || options.SelfTestTasks;
+        SplashHandle? splash = testing ? null : SplashForm.Start();
+        Application.Run(new MainForm(options, splash));
         Log.Info("Launcher exit.");
         return Environment.ExitCode;
     }

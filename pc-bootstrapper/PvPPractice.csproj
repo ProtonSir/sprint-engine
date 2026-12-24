@@ -46,6 +46,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\**\*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\splash-tile.png" LogicalName="splash/tile.png" />
+    <EmbeddedResource Include="Assets\splash-sword.png" LogicalName="splash/sword.png" />
   </ItemGroup>
 
 </Project>
