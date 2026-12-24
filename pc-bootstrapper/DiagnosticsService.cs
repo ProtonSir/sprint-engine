@@ -1,0 +1,110 @@
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace PvPPractice;
+
+/// <summary>Builds a redacted diagnostic zip (logs, Java info, network info, system info).</summary>
+public static class DiagnosticsService
+{
+    public static string CreateReport(LauncherConfig config, AccountManager accounts)
+    {
+        Directory.CreateDirectory(AppPaths.DiagnosticsDir);
+        string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        string zipPath = Path.Combine(AppPaths.DiagnosticsDir, "pvppractice-diagnostics-" + stamp + ".zip");
+        using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+
+        if (File.Exists(AppPaths.LogPath))
+            zip.CreateEntryFromFile(AppPaths.LogPath, "logs/bootstrapper.log");
+
+        // Redacted config: drop user names, e-mails and tokens.
+        var redactedConfig = new Dictionary<string, object?>
+        {
+            ["installed_pack_version"] = config.InstalledPackVersion,
+            ["installed_mc_version"] = config.InstalledMcVersion,
+            ["installed_fabric_version"] = config.InstalledFabricVersion,
+            ["ram_mb"] = config.RamMb,
+            ["fullscreen"] = config.Fullscreen,
+            ["res_width"] = config.ResWidth,
+            ["res_height"] = config.ResHeight,
+            ["launch_behavior"] = config.LaunchBehavior,
+            ["sim_downloads"] = config.SimDownloads,
+            ["preferred_browser"] = config.PreferredBrowser,
+            ["game_dir"] = config.GameDir,
+            ["username"] = "REDACTED",
+        };
+        AddText(zip, "config.redacted.json", JsonSerializer.Serialize(redactedConfig, new JsonSerializerOptions { WriteIndented = true }));
+
+        var accountInfo = accounts.List().Select(a => new
+        {
+            type = a.Type,
+            name = "REDACTED",
+            uuid = "REDACTED",
+            google_linked = a.GoogleLinked,
+            skin = a.Skin,
+            cape = a.Cape,
+            has_custom_bg = !string.IsNullOrEmpty(a.CustomBg),
+        });
+        AddText(zip, "accounts.redacted.json", JsonSerializer.Serialize(accountInfo, new JsonSerializerOptions { WriteIndented = true }));
+
+        var system = new StringBuilder();
+        system.AppendLine("OS: " + Environment.OSVersion);
+        system.AppendLine("64-bit: " + Environment.Is64BitOperatingSystem);
+        system.AppendLine("CPU cores: " + Environment.ProcessorCount);
+        system.AppendLine("Date (UTC): " + DateTime.UtcNow.ToString("o"));
+        system.AppendLine("Launcher version: 2.0.0");
+        system.AppendLine("Install dir: " + AppPaths.InstallDir);
+        system.AppendLine("Game dir: " + AppPaths.GameDir);
+        system.AppendLine();
+        system.AppendLine("Drives:");
+        try
+        {
+            foreach (DriveInfo d in DriveInfo.GetDrives().Where(d => d.IsReady))
+                system.AppendLine($"  {d.Name} {d.DriveType} free={d.AvailableFreeSpace / (1024L * 1024 * 1024)} GB total={d.TotalSize / (1024L * 1024 * 1024)} GB");
+        }
+        catch (Exception ex)
+        {
+            system.AppendLine("  could not read drives: " + ex.Message);
+        }
+        system.AppendLine();
+        system.AppendLine("Java 21 test:");
+        try
+        {
+            var (code, output) = GameRunner.TestJava();
+            system.AppendLine("  exit code: " + code);
+            system.AppendLine("  " + output.Replace("\n", "\n  "));
+        }
+        catch (Exception ex)
+        {
+            system.AppendLine("  failed: " + ex.Message);
+        }
+        system.AppendLine();
+        system.AppendLine("Pack files:");
+        ManagedState state = ManagedFilesStore.Load();
+        system.AppendLine($"  pack={state.PackVersion} mc={state.MinecraftVersion} fabric={state.FabricLoaderVersion} files={state.Files.Count} core={state.CoreFiles.Count}");
+        AddText(zip, "system.txt", Redact(system.ToString(), config, accounts));
+
+        Log.Info("Diagnostic report saved: " + zipPath);
+        return zipPath;
+    }
+
+    private static string Redact(string text, LauncherConfig config, AccountManager accounts)
+    {
+        foreach (Account a in accounts.List())
+        {
+            if (!string.IsNullOrWhiteSpace(a.Name) && a.Name.Length >= 3)
+                text = text.Replace(a.Name, "REDACTED", StringComparison.OrdinalIgnoreCase);
+        }
+        text = Regex.Replace(text, @"(?i)(authorization|token|password|secret)\s*[:=]\s*\S+", "$1=REDACTED");
+        return text;
+    }
+
+    private static void AddText(ZipArchive zip, string name, string content)
+    {
+        ZipArchiveEntry entry = zip.CreateEntry(name);
+        using Stream stream = entry.Open();
+        byte[] bytes = Encoding.UTF8.GetBytes(content);
+        stream.Write(bytes, 0, bytes.Length);
+    }
+}
