@@ -23,9 +23,9 @@ public static class GameBridgeSync
         typeof(GameBridgeSync).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
             .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "HandshakeKey")?.Value ?? "dev");
 
-    public static void SyncBeforeLaunch(string gameDir, Account account, ManagedState managed, ModSecurityReport security)
+    public static async Task SyncBeforeLaunchAsync(string gameDir, Account account, LauncherConfig config, ManagedState managed, ModSecurityReport security)
     {
-        try { SyncSkinToGame(gameDir, account); }
+        try { await SyncSkinToGameAsync(gameDir, account, config); }
         catch (Exception ex) { Log.Warn("GameBridgeSync skin sync skipped: " + ex.Message); }
 
         try { SyncAccountToGame(gameDir, account); }
@@ -35,40 +35,52 @@ public static class GameBridgeSync
         catch (Exception ex) { Log.Warn("GameBridgeSync handshake write skipped: " + ex.Message); }
     }
 
-    public static void SyncSkinToGame(string gameDir, Account account)
+    /// <summary>
+    /// Gives the game the skin the launcher shows. Only when it changed: a skin chosen later in the game's own Skin Studio stays.
+    /// </summary>
+    public static async Task SyncSkinToGameAsync(string gameDir, Account account, LauncherConfig config)
     {
-        string? sourcePng = ResolveAccountSkinPng(account);
-        if (string.IsNullOrWhiteSpace(sourcePng) || !File.Exists(sourcePng))
-            return;
-
         string skinsDir = Path.Combine(gameDir, "practicebots", "skins");
-        Directory.CreateDirectory(skinsDir);
-
-        string safeUser = Regex.Replace(account.Name ?? "player", "[^a-zA-Z0-9_]", "_");
         string activeDst = Path.Combine(skinsDir, "active_skin.png");
-        string presetDst = Path.Combine(skinsDir, safeUser + ".png");
-
-        File.Copy(sourcePng, activeDst, overwrite: true);
-        File.Copy(sourcePng, presetDst, overwrite: true);
-
         string cfgPath = Path.Combine(skinsDir, "skin_config.json");
-        JsonObject cfg;
+
+        (byte[] Png, bool Slim)? skin = await ResolveSkinAsync(account);
+        string now = account.Id + "|" + (skin == null ? "none" : Convert.ToHexString(SHA256.HashData(skin.Value.Png))[..16] + (skin.Value.Slim ? "|slim" : "|wide"));
+        if (config.SkinInGame == now && (skin == null || File.Exists(activeDst))) return;
+        bool first = string.IsNullOrEmpty(config.SkinInGame);
+
+        JsonObject cfg = new();
         try
         {
-            cfg = File.Exists(cfgPath)
-                ? (JsonNode.Parse(File.ReadAllText(cfgPath)) as JsonObject ?? new JsonObject())
-                : new JsonObject();
+            if (File.Exists(cfgPath)) cfg = JsonNode.Parse(File.ReadAllText(cfgPath)) as JsonObject ?? cfg;
         }
-        catch { cfg = new JsonObject(); }
+        catch (Exception ex)
+        {
+            Log.Warn("skin_config.json could not be read: " + ex.Message);
+        }
 
-        cfg["customSkinEnabled"] = true;
-        cfg["activePresetName"] = safeUser + ".png";
-        cfg["activeSkinPath"] = "";
-        if (!cfg.ContainsKey("showArmor")) cfg["showArmor"] = true;
-        if (!cfg.ContainsKey("slimArms")) cfg["slimArms"] = false;
-
-        WriteAtomic(cfgPath, cfg.ToJsonString(PrettyJson));
-        Log.Info($"GameBridgeSync: synced launcher skin for '{account.Name}' -> {activeDst}");
+        if (skin != null)
+        {
+            Directory.CreateDirectory(skinsDir);
+            string preset = Regex.Replace(account.Name ?? "player", "[^a-zA-Z0-9_]", "_") + ".png";
+            File.WriteAllBytes(activeDst, skin.Value.Png);
+            File.WriteAllBytes(Path.Combine(skinsDir, preset), skin.Value.Png);
+            cfg["customSkinEnabled"] = true;
+            cfg["activePresetName"] = preset;
+            cfg["activeSkinPath"] = "";
+            cfg["slimArms"] = skin.Value.Slim;
+            if (!cfg.ContainsKey("showArmor")) cfg["showArmor"] = true;
+            WriteAtomic(cfgPath, cfg.ToJsonString(PrettyJson));
+        }
+        else if (!first && File.Exists(cfgPath))
+        {
+            // The skin was removed in the launcher, or this is another account without one.
+            cfg["customSkinEnabled"] = false;
+            WriteAtomic(cfgPath, cfg.ToJsonString(PrettyJson));
+        }
+        config.SkinInGame = now;
+        ConfigStore.Save(config);
+        Log.Info($"GameBridgeSync: skin for '{account.Name}': {now}");
     }
 
     public static void SyncAccountToGame(string gameDir, Account account)
@@ -164,23 +176,28 @@ public static class GameBridgeSync
         catch { }
     }
 
-    private static string? ResolveAccountSkinPng(Account account)
+    /// <summary>The account's own skin, else the one its player name wears. Null: Minecraft's default.</summary>
+    private static async Task<(byte[] Png, bool Slim)?> ResolveSkinAsync(Account account)
     {
-        if (!string.IsNullOrWhiteSpace(account.SkinPath))
+        if (account.Skin == "custom" && !string.IsNullOrWhiteSpace(account.SkinPath))
         {
-            string clean = account.SkinPath.Split('?')[0].Replace('/', Path.DirectorySeparatorChar);
-            string full = Path.IsPathRooted(clean)
-                ? clean
-                : Path.Combine(AppPaths.UserFilesDir, clean);
-            if (File.Exists(full)) return full;
+            string file = Path.Combine(AppPaths.UserFilesDir, account.SkinPath.Split('?')[0].Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(file))
+            {
+                byte[] raw = File.ReadAllBytes(file);
+                return (SkinImage.Normalize(raw), account.SkinSlim ?? SkinImage.LooksSlim(raw));
+            }
         }
-        // Fallback for bundled crimson/protonsir preset skin
-        if (string.Equals(account.Skin, "crimson", StringComparison.OrdinalIgnoreCase))
+        try
         {
-            string bundled = Path.Combine(AppPaths.WebDir, "skins", "protonsir.png");
-            if (File.Exists(bundled)) return bundled;
+            PlayerSkin? worn = await PlayerSkins.GetAsync(account.Name).WaitAsync(TimeSpan.FromSeconds(4));
+            return worn == null ? null : (worn.Png, worn.Slim);
         }
-        return null;
+        catch (Exception ex)
+        {
+            Log.Warn("Skin of " + account.Name + " could not be looked up: " + ex.Message);
+            return null;
+        }
     }
 
     private static string AccountStoreKey(string? uuid, string? name)

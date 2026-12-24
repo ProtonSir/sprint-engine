@@ -115,6 +115,7 @@ public static class HardwareAutoTuner
             ? new[]
             {
                 "-XX:+UseZGC",
+                "-XX:+IgnoreUnrecognizedVMOptions", // ZGenerational is needed on Java 21 and gone in newer versions
                 "-XX:+ZGenerational",
                 "-XX:+DisableExplicitGC",
                 "-XX:+PerfDisableSharedMem",

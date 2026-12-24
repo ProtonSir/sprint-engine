@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Sockets;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
@@ -177,10 +178,53 @@ public sealed class GameRunner
     private static bool GameFilesExist(SyncResult pack)
     {
         string versionName = ExpectedVersionName(pack);
-        string versionJson = Path.Combine(AppPaths.GameDir, "versions", versionName, versionName + ".json");
-        if (!File.Exists(versionJson))
+        return FilesOfVersionExist(versionName, versionName)
+            && FilesOfVersionExist(pack.MinecraftVersion, versionName)
+            && (FindJavaExecutable(false) != null || FindExternalJava21() != null);
+    }
+
+    /// <summary>Without its libraries, client jar or asset list the game closes at once. Only looks whether they are there.</summary>
+    private static bool FilesOfVersionExist(string name, string startedName)
+    {
+        try
+        {
+            string versions = Path.Combine(AppPaths.GameDir, "versions");
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(versions, name, name + ".json")));
+            foreach (JsonElement library in doc.RootElement.GetProperty("libraries").EnumerateArray())
+            {
+                if (library.TryGetProperty("rules", out JsonElement rules) && !rules.EnumerateArray().Any(IsForWindows))
+                    continue;
+                string? file = library.TryGetProperty("downloads", out JsonElement d) && d.TryGetProperty("artifact", out JsonElement a)
+                    ? a.GetProperty("path").GetString()
+                    : MavenPath(library.GetProperty("name").GetString());
+                if (file != null && !File.Exists(Path.Combine(AppPaths.GameDir, "libraries", file)))
+                {
+                    Log.Warn("Game file is missing: libraries/" + file);
+                    return false;
+                }
+            }
+            if (!doc.RootElement.TryGetProperty("assetIndex", out JsonElement assets))
+                return true;
+            string index = Path.Combine(AppPaths.GameDir, "assets", "indexes", assets.GetProperty("id").GetString() + ".json");
+            bool jar = File.Exists(Path.Combine(versions, startedName, startedName + ".jar"));
+            if (!jar || !File.Exists(index)) Log.Warn("Game file is missing: " + (jar ? "asset list" : "client jar"));
+            return jar && File.Exists(index);
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            Log.Warn("Game version " + name + " cannot be read: " + ex.Message);
             return false;
-        return FindJavaExecutable(false) != null || FindExternalJava21() != null;
+        }
+    }
+
+    private static bool IsForWindows(JsonElement rule) =>
+        rule.GetProperty("action").GetString() == "allow"
+        && (!rule.TryGetProperty("os", out JsonElement os) || !os.TryGetProperty("name", out JsonElement n) || n.GetString() == "windows");
+
+    private static string? MavenPath(string? name)
+    {
+        string[] p = (name ?? "").Split(':');
+        return p.Length < 3 ? null : $"{p[0].Replace('.', '/')}/{p[1]}/{p[2]}/{p[1]}-{p[2]}{(p.Length > 3 ? "-" + p[3] : "")}.jar";
     }
 
     /// <summary>Finds java.exe / javaw.exe under the game runtime folder.</summary>
@@ -281,6 +325,8 @@ public sealed class GameRunner
             }
         }
 
+        if (repair && GameFilesExist(pack))
+            return new InstallOutcome(ExpectedVersionName(pack), false);
         throw new IOException("Could not install game files after " + InstallAttempts + " attempts. " + lastError?.Message, lastError);
     }
 
@@ -298,7 +344,7 @@ public sealed class GameRunner
         if (string.IsNullOrEmpty(javaPath) || !File.Exists(javaPath))
             javaPath = FindExternalJava21();
         if (string.IsNullOrEmpty(javaPath) || !File.Exists(javaPath))
-            throw new InvalidOperationException("The Java 21 runtime was not found. Run Mod Health: Check And Repair, then try again.");
+            throw new InvalidOperationException("Java was not found. Press Check and repair in Settings, then try again.");
 
         Log.Info("Java path: " + javaPath);
         Log.Info($"Launching {spec.VersionName} as '{spec.Username}' with max RAM {spec.RamMb} MB, fullscreen={spec.Fullscreen}, {spec.ResWidth}x{spec.ResHeight}.");

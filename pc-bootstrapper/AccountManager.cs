@@ -37,6 +37,14 @@ public sealed class Account
     [JsonPropertyName("skin_path")]
     public string SkinPath { get; set; } = "";
 
+    /// <summary>Arms 3 pixels wide instead of 4. Null: a skin from before the launcher knew.</summary>
+    [JsonPropertyName("skin_slim")]
+    public bool? SkinSlim { get; set; }
+
+    /// <summary>What the skin is called: a player name or the name of the uploaded file.</summary>
+    [JsonPropertyName("skin_name")]
+    public string SkinName { get; set; } = "";
+
     [JsonPropertyName("cape")]
     public string Cape { get; set; } = "obsidian";
 
@@ -99,6 +107,7 @@ public sealed class AccountManager
                         // Test builds before the first release saved the offline UUID with its first bytes swapped.
                         if (a.Type == "local" && a.Uuid.Equals(SwappedOfflineUuid(a.Name), StringComparison.OrdinalIgnoreCase))
                             a.Uuid = OfflineUuid(a.Name);
+                        UpgradeSkin(a);
                     }
                     Data = file;
                 }
@@ -107,6 +116,24 @@ public sealed class AccountManager
         catch (Exception ex)
         {
             Log.Warn("Could not read accounts.json: " + ex.Message);
+        }
+    }
+
+    /// <summary>A skin saved by launcher 2.0.2 or older: find out how wide its arms are, and store it the way the game shows it.</summary>
+    private static void UpgradeSkin(Account a)
+    {
+        if (a.Skin != "custom" || a.SkinSlim != null || string.IsNullOrWhiteSpace(a.SkinPath)) return;
+        string file = Path.Combine(AppPaths.UserFilesDir, a.SkinPath.Split('?')[0].Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            if (!File.Exists(file)) return;
+            byte[] png = File.ReadAllBytes(file);
+            a.SkinSlim = SkinImage.LooksSlim(png);
+            File.WriteAllBytes(file, SkinImage.Normalize(png));
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Skin of " + a.Name + " could not be read: " + ex.Message);
         }
     }
 
@@ -178,7 +205,7 @@ public sealed class AccountManager
         Log.Info("Microsoft account added: " + existing.Name);
         try
         {
-            await DownloadMojangSkinAsync(existing, ct);
+            await DownloadMojangSkinAsync(existing);
         }
         catch (Exception ex)
         {
@@ -187,27 +214,14 @@ public sealed class AccountManager
         return existing;
     }
 
-    /// <summary>Fetches the official skin and cape textures for a Microsoft account.</summary>
-    private async Task DownloadMojangSkinAsync(Account account, CancellationToken ct)
+    /// <summary>Takes over the skin a Microsoft account wears.</summary>
+    private async Task DownloadMojangSkinAsync(Account account)
     {
         if (string.IsNullOrWhiteSpace(account.Uuid))
             return;
-        string url = "https://sessionserver.mojang.com/session/minecraft/profile/" + account.Uuid.Replace("-", "");
-        using var cts = Net.WithTimeout(TimeSpan.FromSeconds(20), ct);
-        string json = await Net.Client.GetStringAsync(url, cts.Token);
-        using JsonDocument doc = JsonDocument.Parse(json);
-        if (!doc.RootElement.TryGetProperty("textures", out JsonElement textures) ||
-            !textures.TryGetProperty("SKIN", out JsonElement skin) ||
-            !skin.TryGetProperty("url", out JsonElement skinUrl))
-            return;
-
-        Directory.CreateDirectory(AppPaths.SkinsDir);
-        string target = Path.Combine(AppPaths.SkinsDir, account.Id + ".png");
-        await Downloader.DownloadAsync(Net.Client, skinUrl.GetString() ?? "", target, null, null, cts.Token);
-        account.Skin = "custom";
-        account.SkinPath = "skins/" + account.Id + ".png";
-        Save();
-        Log.Info("Microsoft skin saved for " + account.Name);
+        PlayerSkin? skin = await PlayerSkins.GetAsync(account.Uuid);
+        if (skin != null)
+            SetCustomSkin(account.Id, skin.Png, skin.Slim, skin.Name);
     }
 
     public void SetActive(string id)
@@ -265,6 +279,8 @@ public sealed class AccountManager
         Account? account = Find(id) ?? throw new InvalidOperationException("Account not found.");
         account.Skin = skinId;
         account.SkinPath = "";
+        account.SkinSlim = null;
+        account.SkinName = "";
         Save();
     }
 
@@ -301,7 +317,7 @@ public sealed class AccountManager
     }
 
     /// <summary>Validates and stores a custom 64x64 (or 64x32) PNG skin for one account.</summary>
-    public void SetCustomSkin(string id, byte[] pngBytes)
+    public void SetCustomSkin(string id, byte[] pngBytes, bool? slim = null, string name = "")
     {
         Account? account = Find(id) ?? throw new InvalidOperationException("Account not found.");
         if (pngBytes.Length < 64 || pngBytes.Length > 2 * 1024 * 1024)
@@ -317,12 +333,21 @@ public sealed class AccountManager
         Directory.CreateDirectory(AppPaths.SkinsDir);
         string target = Path.Combine(AppPaths.SkinsDir, account.Id + ".png");
         string temp = target + ".tmp";
-        File.WriteAllBytes(temp, pngBytes);
+        File.WriteAllBytes(temp, SkinImage.Normalize(pngBytes));
         File.Move(temp, target, true);
         account.Skin = "custom";
         account.SkinPath = "skins/" + account.Id + ".png";
+        account.SkinSlim = slim ?? SkinImage.LooksSlim(pngBytes);
+        account.SkinName = name;
         Save();
         Log.Info("Custom skin saved for " + account.Name);
+    }
+
+    public void SetSkinSlim(string id, bool slim)
+    {
+        Account? account = Find(id) ?? throw new InvalidOperationException("Account not found.");
+        account.SkinSlim = slim;
+        Save();
     }
 
     public void SetCustomBackground(string id, byte[] bytes, string extension)

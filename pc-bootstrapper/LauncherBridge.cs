@@ -22,6 +22,11 @@ public sealed class LauncherBridge : IDisposable
     private Process? _gameProcess;
     private string _phase = "idle";
     private bool _installing;
+    /// <summary>The game closed before its window opened: check every game file at the next start.</summary>
+    private bool _recheckGame;
+    /// <summary>The check at the start: nothing to see until it really has something to download.</summary>
+    private bool _installQuiet;
+    private Task _startupCheck = Task.CompletedTask;
     private bool _stoppedByUser;
     private bool _lastInstallSkipped;
     private string _lastInstallResult = "";
@@ -110,7 +115,7 @@ public sealed class LauncherBridge : IDisposable
             action = GetString(root, "action");
             reqId = GetString(root, "reqId");
             JsonElement data = root.TryGetProperty("data", out JsonElement d) && d.ValueKind == JsonValueKind.Object ? d : default;
-            Log.Info("Bridge action: " + action);
+            if (action != "playerSkin") Log.Info("Bridge action: " + action);
 
             object? result;
             bool ok = true;
@@ -122,14 +127,12 @@ public sealed class LauncherBridge : IDisposable
             catch (Exception ex)
             {
                 ok = false;
-                error = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
+                error = Explain(ex);
                 result = null;
                 Log.Error("Bridge action failed: " + action, ex);
             }
 
             SendReply(reqId, ok, result, error);
-            if (!ok)
-                SendEvent("toast", new { message = error, error = true });
             if (action != "getState")
                 SendEvent("state", BuildState());
         }
@@ -141,6 +144,15 @@ public sealed class LauncherBridge : IDisposable
         }
     }
 
+    private static string Explain(Exception ex) => ex switch
+    {
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.TooManyRequests } => "Too many requests. Try again in a minute.",
+        HttpRequestException { StatusCode: null } => "No connection. Check your internet.",
+        HttpRequestException => "The server has a problem. Try again later.",
+        OperationCanceledException => "This took too long. Try again.",
+        _ => string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message,
+    };
+
     private async Task<object?> DispatchAsync(string action, JsonElement d)
     {
         switch (action)
@@ -149,7 +161,7 @@ public sealed class LauncherBridge : IDisposable
                 // Every normal launch checks pc-manifest.json for a pack update in the background.
                 if (!IsSelfTest)
                 {
-                    _ = Task.Run(AutoUpdateOnStartupAsync);
+                    _startupCheck = Task.Run(AutoUpdateOnStartupAsync);
                     _ = Task.Run(LauncherUpdateLoopAsync);
                 }
                 return new { ok = true };
@@ -250,7 +262,27 @@ public sealed class LauncherBridge : IDisposable
             }
 
             case "uploadSkin":
-                return UploadSkin(GetString(d, "accountId"), GetString(d, "dataUrl"));
+                return UploadSkin(GetString(d, "accountId"), GetString(d, "dataUrl"),
+                    d.TryGetProperty("slim", out JsonElement slim) && slim.ValueKind is JsonValueKind.True or JsonValueKind.False ? slim.GetBoolean() : null, GetString(d, "name"));
+
+            case "playerSkin":
+            {
+                PlayerSkin? skin = await PlayerSkins.GetAsync(GetString(d, "player"));
+                return skin == null
+                    ? new { found = false }
+                    : new { found = true, name = skin.Name, slim = skin.Slim, dataUrl = "data:image/png;base64," + Convert.ToBase64String(skin.Png) };
+            }
+
+            case "readSkin":
+            {
+                (byte[] png, string kind) = DecodeDataUrl(GetString(d, "dataUrl"));
+                if (kind != ".png") throw new InvalidOperationException("Skin must be a PNG image.");
+                return new { slim = SkinImage.LooksSlim(png), dataUrl = "data:image/png;base64," + Convert.ToBase64String(SkinImage.Normalize(png)) };
+            }
+
+            case "setSkinSlim":
+                _accounts.SetSkinSlim(GetString(d, "accountId"), GetBool(d, "slim", false));
+                return BuildState();
 
             case "setSkinPreset":
                 _accounts.SetSkinPreset(GetString(d, "accountId"), GetString(d, "skin"));
@@ -318,6 +350,8 @@ public sealed class LauncherBridge : IDisposable
             active = active != null && a.Id == active.Id,
             skin = a.Skin,
             skinUrl = SkinUrl(a),
+            skinSlim = a.SkinSlim,
+            skinName = a.SkinName,
             cape = a.Cape,
             capeUrl = CapeUrl(a),
             customBgUrl = BackgroundUrl(a),
@@ -371,7 +405,7 @@ public sealed class LauncherBridge : IDisposable
             installed,
             running,
             phase = _phase,
-            installing = _installing,
+            installing = _installing && !_installQuiet,
             gameDir = AppPaths.GameDir,
             accounts,
             settings,
@@ -382,6 +416,14 @@ public sealed class LauncherBridge : IDisposable
 
     private static string PackName(ManagedState managed) =>
         string.IsNullOrWhiteSpace(managed.PackName) ? "PvP Practice" : managed.PackName;
+
+    private static SyncResult PackOf(ManagedState managed) => new()
+    {
+        PackVersion = managed.PackVersion,
+        MinecraftVersion = managed.MinecraftVersion,
+        FabricLoaderVersion = managed.FabricLoaderVersion,
+        CoreFileCount = managed.CoreFiles.Count,
+    };
 
     private bool IsPackInstalled(ManagedState managed) =>
         !string.IsNullOrWhiteSpace(_config.InstalledPackVersion)
@@ -493,11 +535,12 @@ public sealed class LauncherBridge : IDisposable
 
     // ------------------------------------------------------------------ install
 
-    private async Task<object> InstallFlowAsync()
+    private async Task<object> InstallFlowAsync(bool quiet = false)
     {
         if (_installing)
             throw new InvalidOperationException("An install is already running.");
         _installing = true;
+        _installQuiet = quiet;
         _installCts = new CancellationTokenSource();
         CancellationToken ct = _installCts.Token;
         _lastInstallSkipped = false;
@@ -506,7 +549,7 @@ public sealed class LauncherBridge : IDisposable
         SendEvent("state", BuildState());
         try
         {
-            SendEvent("packProgress", new { stepLabel = "Fetching pc-manifest.json...", pct = 0, fileCount = 0, total = 0 });
+            SendPackProgress("Looking for modpack updates...", 0, 0, 0);
             long lastPackTick = 0;
             IProgress<PackProgress> progress = new GameRunner.DirectProgress<PackProgress>(p =>
             {
@@ -514,7 +557,7 @@ public sealed class LauncherBridge : IDisposable
                 bool isEdge = p.Pct <= 0 || p.Pct >= 100 || (p.TotalFiles > 0 && p.FileCount >= p.TotalFiles);
                 if (!isEdge && now - Interlocked.Read(ref lastPackTick) < 100) return;
                 Interlocked.Exchange(ref lastPackTick, now);
-                SendEvent("packProgress", new { stepLabel = p.StepLabel, pct = p.Pct, fileCount = p.FileCount, total = p.TotalFiles });
+                SendPackProgress(p.StepLabel, p.Pct, p.FileCount, p.TotalFiles);
             });
 
             ManagedState previous = ManagedFilesStore.Load();
@@ -536,10 +579,10 @@ public sealed class LauncherBridge : IDisposable
                     bool isEdge = (u.Fraction ?? 0) >= 0.999;
                     if (!isEdge && now - Interlocked.Read(ref lastGameTick) < 100) return;
                     Interlocked.Exchange(ref lastGameTick, now);
-                    SendEvent("packProgress", new { stepLabel = u.Status, pct = 95 + (u.Fraction ?? 0) * 5, fileCount = sync.CoreFileCount, total = Math.Max(sync.CoreFileCount, 1) });
+                    SendPackProgress(u.Status, 95 + (u.Fraction ?? 0) * 5, sync.CoreFileCount, Math.Max(sync.CoreFileCount, 1));
                 });
                 var game = new GameRunner();
-                SendEvent("packProgress", new { stepLabel = "Checking Minecraft, Fabric and Java 21...", pct = 95, fileCount = sync.CoreFileCount, total = sync.CoreFileCount });
+                SendPackProgress("Checking Minecraft, Fabric and Java 21...", 95, sync.CoreFileCount, sync.CoreFileCount);
                 InstallOutcome outcome = await Task.Run(
                     () => game.InstallAsync(sync, _config, _options.Repair, gameProgress, ct),
                     ct);
@@ -554,6 +597,12 @@ public sealed class LauncherBridge : IDisposable
             _config.InstalledFabricVersion = sync.FabricLoaderVersion;
             ConfigStore.Save(_config);
             GameOptions.EnsureNarratorOff(AppPaths.GameDir);
+            if (!sync.OfflineFallback)
+            {
+                _lastPackSyncUtc = DateTimeOffset.UtcNow;
+                _config.LastPackSyncUtc = _lastPackSyncUtc.ToUnixTimeSeconds();
+                ConfigStore.Save(_config);
+            }
 
             _lastInstallSkipped = sync.Skipped;
             _lastInstallResult = sync.Skipped ? "skipped" : sync.OfflineFallback ? "offline" : "installed";
@@ -569,12 +618,13 @@ public sealed class LauncherBridge : IDisposable
         }
         catch (Exception ex)
         {
-            SendEvent("packFailed", new { message = ex.Message });
+            if (!_installQuiet) SendEvent("packFailed", new { message = ex.Message });
             throw;
         }
         finally
         {
             _installing = false;
+            _installQuiet = false;
             _installCts?.Dispose();
             _installCts = null;
             SendEvent("state", BuildState());
@@ -582,6 +632,17 @@ public sealed class LauncherBridge : IDisposable
     }
 
     // ------------------------------------------------------------------ game process
+
+    private void SendPackProgress(string step, double pct, int files, int total)
+    {
+        if (_installQuiet)
+        {
+            if (!step.StartsWith("Downloading", StringComparison.Ordinal) && !step.StartsWith("Installing", StringComparison.Ordinal)) return;
+            _installQuiet = false;
+            SendEvent("state", BuildState());
+        }
+        SendEvent("packProgress", new { stepLabel = step, pct, fileCount = files, total });
+    }
 
     private async Task<object> StartGameAsync()
     {
@@ -613,6 +674,7 @@ public sealed class LauncherBridge : IDisposable
         CancellationToken launchToken = _launchCts.Token;
         try
         {
+            await _startupCheck.WaitAsync(launchToken);
             // FAST-PATH LAUNCH (Part 2): skip redundant manifest network check if already verified within 6 hours
             // (persisted across launcher restarts so first PLAY click is instant; Repair always forces a full check).
             bool fastPathSkip = !_options.Repair
@@ -625,9 +687,6 @@ public sealed class LauncherBridge : IDisposable
                 {
                     Log.Info("Play: checking pc-manifest.json for pack updates.");
                     await InstallFlowAsync();
-                    _lastPackSyncUtc = DateTimeOffset.UtcNow;
-                    _config.LastPackSyncUtc = _lastPackSyncUtc.ToUnixTimeSeconds();
-                    ConfigStore.Save(_config);
                     managed = ManagedFilesStore.Load();
                     if (!IsPackInstalled(managed))
                         throw new InvalidOperationException("Install the modpack first.");
@@ -675,19 +734,14 @@ public sealed class LauncherBridge : IDisposable
             // PART 2: Hardware Auto-Tuner (JVM GC flags, smart RAM, VSync OFF + smart FPS cap)
             HardwareProfile hw = HardwareAutoTuner.Detect();
             HardwareAutoTuner.ApplyFirstRunGameDefaults(AppPaths.GameDir, _config, hw);
+            GameOptions.SetFullscreen(AppPaths.GameDir, _config.Fullscreen);
 
             // PARTS 5 & 6: Unified Skin Sync + Account Sync + Signed Phase B Handshake
             if (!IsSelfTest)
                 await FollowLinkedPlayerAsync(active, launchToken);
-            GameBridgeSync.SyncBeforeLaunch(AppPaths.GameDir, active, managed, securityReport);
+            await GameBridgeSync.SyncBeforeLaunchAsync(AppPaths.GameDir, active, _config, managed, securityReport);
 
-            var sync = new SyncResult
-            {
-                PackVersion = managed.PackVersion,
-                MinecraftVersion = managed.MinecraftVersion,
-                FabricLoaderVersion = managed.FabricLoaderVersion,
-                CoreFileCount = managed.CoreFiles.Count,
-            };
+            SyncResult sync = PackOf(managed);
 
             var game = new GameRunner();
             long lastLaunchTick = 0;
@@ -700,17 +754,18 @@ public sealed class LauncherBridge : IDisposable
                 SendEvent("launchProgress", new { stepLabel = u.Status, pct = (u.Fraction ?? 0) * 100 });
             });
             SendEvent("gamePhase", new { phase = "launching", pid = 0 });
-            SendEvent("launchProgress", new { stepLabel = $"Installing Fabric {sync.FabricLoaderVersion} and checking Minecraft {sync.MinecraftVersion} + Java 21...", pct = 0 });
+            SendEvent("launchProgress", new { stepLabel = "Checking game files...", pct = 0 });
             _phase = "launching";
             InstallOutcome outcome = await Task.Run(
-                () => game.InstallAsync(sync, _config, _options.Repair, installProgress, launchToken),
+                () => game.InstallAsync(sync, _config, _options.Repair || _recheckGame, installProgress, launchToken),
                 launchToken);
+            _recheckGame = false;
             _config.InstalledMcVersion = sync.MinecraftVersion;
             _config.InstalledFabricVersion = sync.FabricLoaderVersion;
             ConfigStore.Save(_config);
 
             launchToken.ThrowIfCancellationRequested();
-            SendEvent("launchProgress", new { stepLabel = $"Launching Minecraft {sync.MinecraftVersion} ({hw.GcMode} / {hw.Tier.ToUpperInvariant()} profile)...", pct = 100 });
+            SendEvent("launchProgress", new { stepLabel = $"Launching Minecraft {sync.MinecraftVersion}...", pct = 100 });
             int ramMb = _config.RamMb > 0 ? RamCalc.Compute(_config.RamMb) : hw.RecommendedRamMb;
             Process process = await game.BuildAndStartAsync(new LaunchSpec
             {
@@ -738,6 +793,11 @@ public sealed class LauncherBridge : IDisposable
             SendEvent("gamePhase", new { phase = "stopped", pid = 0 });
             SendEvent("toast", new { message = "Launch cancelled." });
             return new { started = false, cancelled = true };
+        }
+        catch when (_gameProcess == null)
+        {
+            _phase = "idle";
+            throw;
         }
         finally
         {
@@ -785,6 +845,7 @@ public sealed class LauncherBridge : IDisposable
 
     private async Task WatchGameAsync(Process process, int launchingDelayMs)
     {
+        bool windowReady = false;
         try
         {
             if (IsSelfTest)
@@ -796,7 +857,6 @@ public sealed class LauncherBridge : IDisposable
             {
                 // Wait until Minecraft's actual window/overlay appears (up to 120s) before hiding/closing launcher.
                 var waitStart = DateTime.UtcNow;
-                bool windowReady = false;
                 while (!process.HasExited && (DateTime.UtcNow - waitStart).TotalSeconds < 120)
                 {
                     try
@@ -845,7 +905,8 @@ public sealed class LauncherBridge : IDisposable
                 _phase = "idle";
             }
             Log.Info($"Game process exited. PID={process.Id} exitCode={code} stoppedByUser={wasStopped}");
-            SendEvent("gameExited", new { pid = process.Id, exitCode = code, stopped = wasStopped });
+            _recheckGame = code != 0 && !wasStopped && !windowReady && !IsSelfTest;
+            SendEvent("gameExited", new { pid = process.Id, exitCode = code, stopped = wasStopped, noWindow = _recheckGame });
             _ = Task.Run(async () =>
             {
                 try { await CheckLauncherUpdateAsync(); }
@@ -1059,7 +1120,7 @@ public sealed class LauncherBridge : IDisposable
             if (await _form.StartUpdate || _installing || (_gameProcess != null && !_gameProcess.HasExited))
                 return;
             Log.Info("Startup auto-update check.");
-            await InstallFlowAsync();
+            await InstallFlowAsync(quiet: IsPackInstalled(ManagedFilesStore.Load()));
         }
         catch (Exception ex)
         {
@@ -1451,14 +1512,14 @@ public sealed class LauncherBridge : IDisposable
         return BuildState();
     }
 
-    private object UploadSkin(string accountId, string dataUrl)
+    private object UploadSkin(string accountId, string dataUrl, bool? slim, string name)
     {
         if (string.IsNullOrWhiteSpace(accountId))
             accountId = _accounts.Active?.Id ?? "";
         var (bytes, ext) = DecodeDataUrl(dataUrl);
         if (ext != ".png")
             throw new InvalidOperationException("Skin must be a PNG image.");
-        _accounts.SetCustomSkin(accountId, bytes);
+        _accounts.SetCustomSkin(accountId, bytes, slim, name);
         return BuildState();
     }
 
@@ -1492,12 +1553,20 @@ public sealed class LauncherBridge : IDisposable
 
     private async Task<object> RepairAsync()
     {
+        await _startupCheck;
         var syncer = new PackSyncer(Net.Client, _config.SimDownloads);
         var progress = new Progress<PackProgress>(p =>
-            SendEvent("repairProgress", new { stepLabel = p.StepLabel, pct = p.Pct }));
-        SendEvent("repairProgress", new { stepLabel = "Checking core mods...", pct = 0 });
+            SendEvent("repairProgress", new { pct = Math.Round(p.Pct) }));
         RepairReport report = await syncer.RepairAsync(progress, CancellationToken.None);
-        return report;
+        ManagedState managed = ManagedFilesStore.Load();
+        if (IsPackInstalled(managed) && _options.TestGame == null)
+        {
+            var game = new GameRunner();
+            IProgress<ProgressUpdate> gameProgress = new Progress<ProgressUpdate>(u =>
+                SendEvent("repairProgress", new { pct = Math.Round((u.Fraction ?? 0) * 100) }));
+            await Task.Run(() => game.InstallAsync(PackOf(managed), _config, true, gameProgress, CancellationToken.None));
+        }
+        return new { message = report.Message, failed = report.Failed };
     }
 
     private object ClearData(JsonElement args)
@@ -1688,6 +1757,30 @@ public sealed class LauncherBridge : IDisposable
     private object Uninstall(bool keepSaves)
     {
         Log.Info("Uninstall requested. keepSaves=" + keepSaves);
+        var candidates = new List<string>
+        {
+            Path.Combine(AppPaths.InstallDir, "uninstall.exe"),
+            Path.Combine(Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "", "uninstall.exe"),
+            Path.Combine(AppPaths.InstallDir, "unins000.exe"),
+            Path.Combine(Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "", "unins000.exe"),
+        };
+        try
+        {
+            foreach (string dir in new[] { AppPaths.InstallDir, Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "" })
+            {
+                if (dir.Length > 0 && Directory.Exists(dir))
+                    candidates.AddRange(Directory.EnumerateFiles(dir, "unins*.exe"));
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Could not scan the install folder for an uninstaller: " + ex.Message);
+        }
+        string? uninstaller = candidates.Where(p => !string.IsNullOrEmpty(p)).Distinct(StringComparer.OrdinalIgnoreCase).FirstOrDefault(File.Exists);
+        if (uninstaller == null)
+            throw new InvalidOperationException("uninstall.exe was not found in the install folder. Run the Sprint Engine uninstaller from Windows Settings > Apps.");
+
+        // Only once it is sure that the uninstall can start.
         if (!keepSaves)
         {
             try
@@ -1711,29 +1804,6 @@ public sealed class LauncherBridge : IDisposable
                 Log.Warn("Uninstall cleanup: " + ex.Message);
             }
         }
-
-        var candidates = new List<string>
-        {
-            Path.Combine(AppPaths.InstallDir, "uninstall.exe"),
-            Path.Combine(Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "", "uninstall.exe"),
-            Path.Combine(AppPaths.InstallDir, "unins000.exe"),
-            Path.Combine(Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "", "unins000.exe"),
-        };
-        try
-        {
-            foreach (string dir in new[] { AppPaths.InstallDir, Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "" })
-            {
-                if (dir.Length > 0 && Directory.Exists(dir))
-                    candidates.AddRange(Directory.EnumerateFiles(dir, "unins*.exe"));
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warn("Could not scan the install folder for an uninstaller: " + ex.Message);
-        }
-        string? uninstaller = candidates.Where(p => !string.IsNullOrEmpty(p)).Distinct(StringComparer.OrdinalIgnoreCase).FirstOrDefault(File.Exists);
-        if (uninstaller == null)
-            throw new InvalidOperationException("uninstall.exe was not found in the install folder. Run the Sprint Engine uninstaller from Windows Settings > Apps.");
 
         Process.Start(new ProcessStartInfo(uninstaller) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(uninstaller)! });
         Log.Info("uninstall.exe started: " + uninstaller);

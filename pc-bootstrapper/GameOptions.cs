@@ -7,7 +7,7 @@ public static class GameOptions
     public static void EnsureNarratorOff(string gameDir)
     {
         string path = Path.Combine(gameDir, "options.txt");
-        var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
+        List<string> lines = Read(gameDir);
 
         Set(lines, "onboardAccessibility", "false");
         Set(lines, "narrator", "0");
@@ -21,7 +21,7 @@ public static class GameOptions
     public static void ApplyHardwareDefaults(string gameDir, HardwareProfile profile)
     {
         string path = Path.Combine(gameDir, "options.txt");
-        var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
+        List<string> lines = Read(gameDir);
 
         Set(lines, "onboardAccessibility", "false");
         Set(lines, "narrator", "0");
@@ -38,6 +38,23 @@ public static class GameOptions
         Directory.CreateDirectory(gameDir);
         SafeFile.WriteLines(path, lines);
         Log.Info($"options.txt: applied {profile.Tier} hardware defaults (VSync=false, maxFps={profile.TargetMaxFps}, rd={profile.RenderDistance}, sim={profile.SimulationDistance}).");
+    }
+
+    /// <summary>Minecraft remembers fullscreen in options.txt, so the launcher's switch has to be written there too.</summary>
+    public static void SetFullscreen(string gameDir, bool on)
+    {
+        List<string> lines = Read(gameDir);
+        Set(lines, "fullscreen", on ? "true" : "false");
+        SafeFile.WriteLines(Path.Combine(gameDir, "options.txt"), lines);
+    }
+
+    /// <summary>The player's options.txt, or on a new install the ones that come with the pack.</summary>
+    private static List<string> Read(string gameDir)
+    {
+        string path = Path.Combine(gameDir, "options.txt");
+        if (!File.Exists(path))
+            path = Path.Combine(gameDir, "config", "practicebots", "default-options.txt");
+        return File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
     }
 
     private static void Set(List<string> lines, string key, string value)

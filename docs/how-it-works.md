@@ -90,7 +90,7 @@ Technical notes for people who read or change the code.
 9. **Settings:** RAM slider, Fullscreen, Resolution, Launch Behavior,
    Simultaneous Downloads, Red Dot Cursor, Hide Character Preview, Preferred
    Login Browser, Send Diagnostic Report (redacted zip under
-   `diagnostics\`), Mod Health: Check And Repair + Undo Last Repair (backs up
+   `diagnostics\`), Check and repair (mods and Minecraft files) + Undo (backs up
    damaged files to `repair-backup\`), Test Java Launch, Clear All Data (keeps
    saves), and Uninstall Launcher (starts the Inno Setup uninstaller).
 

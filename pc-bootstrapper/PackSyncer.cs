@@ -87,7 +87,7 @@ public sealed class PackSyncer
 
         try
         {
-            progress.Report(new PackProgress("Fetching pc-manifest.json...", 0, 0, 0));
+            progress.Report(new PackProgress("Looking for modpack updates...", 0, 0, 0));
             progress.Report(new PackProgress("Downloading pack update...", 0, 0, 0));
             var downloadProgress = new Progress<double>(r =>
                 progress.Report(new PackProgress("Downloading pack update...", Math.Clamp(r * 10, 0, 10), 0, 0)));
@@ -479,7 +479,7 @@ public sealed class PackSyncer
         ManagedState state = ManagedFilesStore.Load();
         if (state.CoreFiles.Count == 0)
         {
-            report.Message = "No installed modpack files to check. Install the modpack first.";
+            report.Message = "Install the modpack first.";
             return report;
         }
 
@@ -534,8 +534,8 @@ public sealed class PackSyncer
         }
 
         report.Message = report.Repaired == 0 && report.Failed == 0
-            ? $"Mod Health OK: all {report.Checked} core files passed their SHA check."
-            : $"Repaired {report.Repaired} of {report.Checked} core files" + (report.Failed > 0 ? $", {report.Failed} failed." : ".");
+            ? $"All {report.Checked} mods are fine."
+            : $"Repaired {report.Repaired} of {report.Checked} mods" + (report.Failed > 0 ? $", {report.Failed} failed." : ".");
         Log.Info("Repair: " + report.Message);
         progress.Report(new PackProgress("Repair finished.", 100, total, total));
         return report;

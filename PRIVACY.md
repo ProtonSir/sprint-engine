@@ -10,7 +10,7 @@ your logs or a list of your programs to anyone.
 Settings, accounts and logs are saved in %AppData%\PvPPractice. The game is in the PvPPracticeData folder.
 (Both folders keep the launcher's old name, PvP Practice.)
 Sign-in data for Microsoft and for the PvP Practice website is saved there too, only so you stay signed in.
-"Send Diagnostic Report" in Settings only makes a zip file on your PC. Nothing is uploaded. Your accounts'
+"Create report" in Settings only makes a zip file on your PC. Nothing is uploaded. Your accounts'
 player names, e-mail addresses and sign-ins are taken out of it, but it can still show other things, like folder names.
 Look at it before you share it.
 
@@ -22,10 +22,11 @@ Like any website, each of these services sees your IP address. They also get:
   the check for modpack updates, the leaderboard, and your player name to look up your rank.
 - GitHub (github.com): the check for a new version of the launcher and its download. The launcher looks when it starts
   and every 4 hours while it is open. A new version is downloaded in the background and installed at the next start.
-- Mojang and Microsoft: the download of Minecraft and Java, player skins, and your sign-in if you add a Microsoft account.
+- Mojang and Microsoft: the download of Minecraft and Java, and your sign-in if you add a Microsoft account.
 - Fabric (fabricmc.net): the download of the Fabric loader.
 - Modrinth (modrinth.com): the download of the modpack's mods, and what you type in the mod search.
-- minotar.net and mc-heads.net: player names, to show their skins and heads.
+- Mojang (api.minecraftservices.com, sessionserver.mojang.com, textures.minecraft.net): player names, to show and use their skins.
+- mc-heads.net: player names, to show their heads.
 - capes.dev: a player name, only when you search for a cape.
 - Google Fonts (fonts.googleapis.com, fonts.gstatic.com): the fonts of the launcher's pages.
 

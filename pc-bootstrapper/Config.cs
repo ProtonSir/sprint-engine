@@ -9,6 +9,10 @@ public sealed class LauncherConfig
     [JsonPropertyName("username")]
     public string Username { get; set; } = "";
 
+    /// <summary>Which account and skin the game got last (see GameBridgeSync).</summary>
+    [JsonPropertyName("skin_in_game")]
+    public string SkinInGame { get; set; } = "";
+
     [JsonPropertyName("installed_pack_version")]
     public string InstalledPackVersion { get; set; } = "";
 

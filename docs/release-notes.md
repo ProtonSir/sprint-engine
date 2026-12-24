@@ -1,5 +1,10 @@
 **The launcher updates itself now.** Versions 2.0.2 and older cannot do this yet, so please install this one by hand, one last time.
 
+- Skins with slim arms (ClownPierce and others) no longer look torn, also in the game. YouTubers are listed by their in-game name.
+- Missing Minecraft files are found and downloaded again. Before, the game just closed.
+- New players start with the video and PvP settings of the modpack, and the Fullscreen switch always works.
+- No more window at every start: the modpack check runs quietly.
+
 **Download:** `SprintEngine-Setup-2.0.3.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.
 
