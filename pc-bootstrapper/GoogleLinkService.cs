@@ -142,7 +142,7 @@ public sealed class GoogleLinkService : IDisposable
                     else
                     {
                         await WriteResponseAsync(stream, title, "Google account linked. You can close this window and return to the launcher.", ct);
-                        Log.Info($"Google link callback OK. ign='{cleanIgn}', email='{cleanEmail}', tokenLength={token!.Length}");
+                        Log.Info($"Google link callback OK. ign='{cleanIgn}', tokenLength={token!.Length}");
                         Complete(true, string.IsNullOrEmpty(cleanEmail) ? (string.IsNullOrEmpty(cleanIgn) ? "Google account" : cleanIgn) : cleanEmail, cleanEmail, token, cleanIgn);
                     }
                 }

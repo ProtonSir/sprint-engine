@@ -1,0 +1,54 @@
+# PvP Practice Launcher: privacy policy
+
+Last changed: 24 December 2026
+
+The launcher has no analytics, no ads network and no tracking. It never sends your files, your logs or a list of
+your programs to anyone.
+
+## What stays on your PC
+
+Settings, accounts and logs are saved in %AppData%\PvPPractice. The game is in the PvPPracticeData folder.
+Sign-in data for Microsoft and for the PvP Practice website is saved there too, only so you stay signed in.
+"Send Diagnostic Report" in Settings only makes a zip file on your PC. Nothing is uploaded. Your accounts'
+player names, e-mail addresses and sign-ins are taken out of it, but it can still show other things, like folder names.
+Look at it before you share it.
+
+## What the launcher connects to
+
+Like any website, each of these services sees your IP address. They also get:
+
+- pvp-practice.pages.dev and pvp-practice-api.protonsir.workers.dev (PvP Practice, hosted by Cloudflare):
+  the check for modpack updates, the leaderboard, and your player name to look up your rank.
+- Mojang and Microsoft: the download of Minecraft and Java, player skins, and your sign-in if you add a Microsoft account.
+- Fabric (fabricmc.net): the download of the Fabric loader.
+- Modrinth (modrinth.com): the download of the modpack's mods, and what you type in the mod search.
+- minotar.net and mc-heads.net: player names, to show their skins and heads.
+- capes.dev: a player name, only when you search for a cape.
+- Google Fonts (fonts.googleapis.com, fonts.gstatic.com): the fonts of the launcher's pages.
+
+The Play page also has one partner banner. It is part of the launcher, so nothing is loaded from the partner and nobody
+counts your views. Its link opens in your browser only when you click it.
+
+## Linking a Google account (optional)
+
+The launcher works without it. If you press "Link Google", your browser opens the PvP Practice website, and you sign in
+with Google there. The launcher never sees your Google password. It saves your e-mail address, to show which account is
+linked, and a sign-in key for the website. The website saves your Google account ID, name and linked player, to keep
+your rank and friends. "Unlink" removes the link from the launcher.
+
+## The game
+
+The launcher starts Minecraft with the PvP Practice mod, which is a separate program. If you link the game to the
+website, the mod sends the results of your ranked matches there for the leaderboard.
+
+## Policies of the other services
+
+- Microsoft and Mojang: https://privacy.microsoft.com/privacystatement
+- Google: https://policies.google.com/privacy
+- Cloudflare: https://www.cloudflare.com/privacypolicy/
+- Modrinth: https://modrinth.com/legal/privacy
+
+## Questions, or delete your website data
+
+Open an issue: https://github.com/ProtonSir/pvp-practice-launcher/issues
+Issues are public, so do not write your e-mail address there.

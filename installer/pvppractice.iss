@@ -3,7 +3,10 @@
 ; The user can pick the launcher folder. Shortcuts and the uninstaller are registered here.
 
 #define MyAppName "PvP Practice"
-#define MyAppVersion "2.0.0"
+; The build passes the version from PvPPractice.csproj: ISCC /DMyAppVersion=x.y.z
+#ifndef MyAppVersion
+  #define MyAppVersion "2.0.0"
+#endif
 #define MyAppPublisher "PvP Practice"
 #define MyAppExeName "PvPPractice.exe"
 
@@ -20,6 +23,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\publish\installer
 OutputBaseFilename=PvPPractice-Setup-{#MyAppVersion}
+; Shown before the installation: what the launcher connects to
+InfoBeforeFile=..\PRIVACY.md
 SetupIconFile=..\pc-bootstrapper\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} Launcher
@@ -28,7 +33,8 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=2.0.0.0
+VersionInfoVersion={#MyAppVersion}.0
+VersionInfoProductVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} Launcher Setup
 
@@ -41,6 +47,10 @@ Name: "desktopicon"; Description: "Create a Desktop shortcut"; GroupDescription:
 [Files]
 Source: "..\publish\PvPPractice.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\PRIVACY.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"

@@ -96,7 +96,7 @@ public sealed class AccountManager
                         a.Cape ??= "obsidian";
                         a.CapePath ??= "";
                         a.CustomBg ??= "";
-                        // Versions before 2.1 saved the offline UUID with its first bytes swapped.
+                        // Test builds before the first release saved the offline UUID with its first bytes swapped.
                         if (a.Type == "local" && a.Uuid.Equals(SwappedOfflineUuid(a.Name), StringComparison.OrdinalIgnoreCase))
                             a.Uuid = OfflineUuid(a.Name);
                     }
@@ -239,7 +239,7 @@ public sealed class AccountManager
         account.GoogleEmail = email ?? "";
         account.WebsiteToken = websiteToken ?? "";
         Save();
-        Log.Info("Account linked with Google: " + account.Name + " (" + account.GoogleEmail + ")");
+        Log.Info("Account linked with Google: " + account.Name);
     }
 
     /// <summary>The player this Google account is linked to on the website: the game must start as exactly that player.</summary>

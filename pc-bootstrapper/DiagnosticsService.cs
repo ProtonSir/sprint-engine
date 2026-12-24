@@ -16,7 +16,7 @@ public static class DiagnosticsService
         using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
 
         if (File.Exists(AppPaths.LogPath))
-            zip.CreateEntryFromFile(AppPaths.LogPath, "logs/bootstrapper.log");
+            AddText(zip, "logs/bootstrapper.log", Redact(File.ReadAllText(AppPaths.LogPath), config, accounts));
 
         // Redacted config: drop user names, e-mails and tokens.
         var redactedConfig = new Dictionary<string, object?>
@@ -96,6 +96,7 @@ public static class DiagnosticsService
             if (!string.IsNullOrWhiteSpace(a.Name) && a.Name.Length >= 3)
                 text = text.Replace(a.Name, "REDACTED", StringComparison.OrdinalIgnoreCase);
         }
+        text = Regex.Replace(text, @"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "REDACTED");
         text = Regex.Replace(text, @"(?i)(authorization|token|password|secret)\s*[:=]\s*\S+", "$1=REDACTED");
         return text;
     }
