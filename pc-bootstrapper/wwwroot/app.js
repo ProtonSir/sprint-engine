@@ -672,7 +672,7 @@
     return c.toDataURL('image/png');
   }
 
-  // FastClient-grade skinview3d v3 lighting: bright, crisp Minecraft colors with clean 3D depth.
+  // skinview3d lighting: bright, crisp Minecraft colors with clean 3D depth.
   function applySkinLighting(viewer) {
     try {
       if (viewer.globalLight) viewer.globalLight.intensity = 2.65;
@@ -683,7 +683,7 @@
     } catch (e) { }
   }
 
-  // Clean FastClient-grade Three.js bone poses + 0.5s smooth 3D bone lerp.
+  // Poses of the figure, with a 0.5 s move between them.
   function getPoseValues(kind, t) {
     var time = t || 0;
     var breath = Math.sin(time * 2.2);

@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace SprintEngine;
 
 /// <summary>
-/// Part 4: Zero-Stutter Background Watchdog.
+/// Watches the mods while the game runs.
 /// Runs inside SprintEngine.exe at BelowNormal priority, sleeping 10 seconds between lightweight
 /// read-only checks (~0.1% CPU, 0 FPS drop, zero kernel drivers, never force-kills third-party apps).
 /// If a confirmed external cheat process or injected cheat DLL is detected, gracefully revokes Ranked.

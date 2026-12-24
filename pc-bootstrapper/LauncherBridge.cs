@@ -357,7 +357,7 @@ public sealed class LauncherBridge : IDisposable
             customBgUrl = BackgroundUrl(a),
         }).ToList();
 
-        int ramMb = _config.RamMb > 0 ? _config.RamMb : RamCalc.Compute(0);
+        int ramMb = _config.RamMb > 0 ? _config.RamMb : HardwareAutoTuner.Detect().RecommendedRamMb;
         var settings = new
         {
             ramGb = Math.Clamp((int)Math.Round(ramMb / 1024.0), 2, 8),
@@ -675,7 +675,7 @@ public sealed class LauncherBridge : IDisposable
         try
         {
             await _startupCheck.WaitAsync(launchToken);
-            // FAST-PATH LAUNCH (Part 2): skip redundant manifest network check if already verified within 6 hours
+            // Skip the manifest network check if already verified within 6 hours
             // (persisted across launcher restarts so first PLAY click is instant; Repair always forces a full check).
             bool fastPathSkip = !_options.Repair
                 && IsPackInstalled(managed)
@@ -702,7 +702,7 @@ public sealed class LauncherBridge : IDisposable
             }
             launchToken.ThrowIfCancellationRequested();
 
-            // PRE-LAUNCH ZERO-CRASH COMPATIBILITY + PHASE A SECURITY SCAN (Part 3)
+            // Mods that would crash the game, and the security scan
             if (!IsSelfTest)
             {
                 string modsDir = Path.Combine(AppPaths.GameDir, "mods");
@@ -731,12 +731,12 @@ public sealed class LauncherBridge : IDisposable
                 SendEvent("toast", new { message = securityReport.Summary });
             }
 
-            // PART 2: Hardware Auto-Tuner (JVM GC flags, smart RAM, VSync OFF + smart FPS cap)
+            // JVM flags, RAM, VSync and FPS cap for this PC
             HardwareProfile hw = HardwareAutoTuner.Detect();
             HardwareAutoTuner.ApplyFirstRunGameDefaults(AppPaths.GameDir, _config, hw);
             GameOptions.SetFullscreen(AppPaths.GameDir, _config.Fullscreen);
 
-            // PARTS 5 & 6: Unified Skin Sync + Account Sync + Signed Phase B Handshake
+            // Skin, account and the signed handshake for the game
             if (!IsSelfTest)
                 await FollowLinkedPlayerAsync(active, launchToken);
             await GameBridgeSync.SyncBeforeLaunchAsync(AppPaths.GameDir, active, _config, managed, securityReport);
@@ -766,7 +766,7 @@ public sealed class LauncherBridge : IDisposable
 
             launchToken.ThrowIfCancellationRequested();
             SendEvent("launchProgress", new { stepLabel = $"Launching Minecraft {sync.MinecraftVersion}...", pct = 100 });
-            int ramMb = _config.RamMb > 0 ? RamCalc.Compute(_config.RamMb) : hw.RecommendedRamMb;
+            int ramMb = _config.RamMb > 0 ? _config.RamMb : hw.RecommendedRamMb;
             Process process = await game.BuildAndStartAsync(new LaunchSpec
             {
                 Username = active.Name,
@@ -883,7 +883,7 @@ public sealed class LauncherBridge : IDisposable
                 if (!IsSelfTest)
                 {
                     ApplyLaunchBehavior(_config.LaunchBehavior, started: true);
-                    // PART 4: Start lightweight zero-stutter background watchdog (10s sleep interval)
+                    // Looks at the mods again every 10 seconds
                     try { _watchdogCts?.Cancel(); _watchdogCts?.Dispose(); } catch { }
                     _watchdogCts = new CancellationTokenSource();
                     var watchdog = new RuntimeWatchdog();

@@ -19,8 +19,7 @@ public sealed record HardwareProfile(
     int SimulationDistance);
 
 /// <summary>
-/// Scans PC hardware (CPU, RAM, GPU, Display Hz) and builds a FastClient-grade,
-/// zero-stutter launch profile (Generational ZGC / tuned G1GC, VSync OFF + smart FPS cap,
+/// Looks at the PC (CPU, RAM, GPU, display Hz) and chooses the start values for it (Generational ZGC / tuned G1GC, VSync OFF + FPS cap,
 /// process priority tuning, and first-run options.txt / sodium-options.json defaults).
 /// </summary>
 public static class HardwareAutoTuner
@@ -132,7 +131,8 @@ public static class HardwareAutoTuner
                 "-XX:+PerfDisableSharedMem",
             };
 
-        int renderDist = tier switch { "high" => 12, "mid" => 10, _ => 8 };
+        // Measured on an Iris Xe: 12 chunks instead of 8 take half the FPS in the hub and a third in a fight.
+        int renderDist = tier switch { "high" => 12, "mid" => 8, _ => 6 };
         int simDist = tier switch { "high" => 8, "mid" => 6, _ => 5 };
 
         _cached = new HardwareProfile(

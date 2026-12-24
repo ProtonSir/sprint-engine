@@ -33,7 +33,7 @@
     }
 
     * { box-sizing: border-box; }
-    /* Confident desktop-client UI scale (matches FastClient / Lunar visual weight across 720p-4K) */
+    /* UI scale from 720p to 4K */
     html { font-size: 15.5px; overflow-x: clip; }
     @media (min-width: 1280px) { html { font-size: 16.5px; } }
     @media (min-width: 1536px) { html { font-size: 17.5px; } }
@@ -560,7 +560,7 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
-    /* Integrated Custom Window Controls (FastClient Style — Crisp Proportions) */
+    /* Window buttons */
     .win-ctrl-btn {
       width: 40px;
       height: 36px;
@@ -1354,7 +1354,7 @@
       </section>
     </main>
 
-    <!-- FastClient-style floating bottom category dock (outside tab-explore so tab-blur-in transform doesn't trap position:fixed) -->
+    <!-- Category bar at the bottom (outside tab-explore so tab-blur-in transform doesn't trap position:fixed) -->
     <div id="modCategoryDock" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30">
       <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-2xl glass-dropdown shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
         <button data-cat="mods" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.12] text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5">

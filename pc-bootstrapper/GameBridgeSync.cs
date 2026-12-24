@@ -12,7 +12,7 @@ namespace SprintEngine;
 ///    (active_skin.png + <username>.png + skin_config.json matching SkinManager.java).
 /// 2. Syncs Website/Google linked session into <gameDir>/practicebots/accounts/<key>/online_config.json
 ///    matching OnlineConfig.java + AccountStore.java so players never have to link twice.
-/// 3. Writes signed Phase B handshake (<gameDir>/practicebots/launcher_session.json) with HMAC-SHA256
+/// 3. Writes signed handshake (<gameDir>/practicebots/launcher_session.json) with HMAC-SHA256
 ///    proving launch came from the launcher with verified Green mod scan status.
 /// </summary>
 public static class GameBridgeSync

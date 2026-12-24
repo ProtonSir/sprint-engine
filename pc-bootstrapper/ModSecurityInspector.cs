@@ -40,7 +40,7 @@ public sealed class SecurityModListFile
 }
 
 /// <summary>
-/// Phase A Launcher .jar Bytecode Inspector:
+/// Looks into the bytecode of the mod jars:
 /// Fast pre-launch scan (~150-250ms) classifying every jar in mods/ into:
 ///   GREEN  = Core pack or verified-mods.json -> Ranked ON
 ///   YELLOW = Unknown/unverified mod (no cheat signatures) -> Practice Only (Ranked OFF, zero false bans)
