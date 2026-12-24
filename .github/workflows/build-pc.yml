@@ -1,0 +1,60 @@
+name: Build PC Launcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pc-bootstrapper/**'
+      - 'installer/**'
+      - '.github/workflows/build-pc.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish PvPPractice.exe (single file, self-contained)
+        run: dotnet publish pc-bootstrapper/PvPPractice.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          Write-Output "ISCC=$iscc"
+
+      - name: Build Windows installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "installer\pvppractice.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: List output
+        shell: pwsh
+        run: Get-ChildItem publish, publish\installer | Select-Object FullName, Length
+
+      - name: Upload PvPPractice.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PvPPractice-win-x64
+          path: publish/PvPPractice.exe
+          if-no-files-found: error
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PvPPractice-Setup-win-x64
+          path: publish/installer/PvPPractice-Setup-*.exe
+          if-no-files-found: error
