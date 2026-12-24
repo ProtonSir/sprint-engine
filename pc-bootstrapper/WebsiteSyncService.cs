@@ -104,6 +104,35 @@ public sealed class WebsiteSyncService
     private readonly Dictionary<string, (DateTime At, PlayerStanding? Data)> _players = new();
     private readonly Dictionary<string, (DateTime At, FriendsData Data)> _friends = new();
 
+    /// <summary>The UUID this website account is linked to, or null: not linked yet, linked to another name, or no answer in 4 seconds.</summary>
+    public async Task<string?> GetLinkedPlayerUuidAsync(string websiteToken, string playerName, CancellationToken ct)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(4));
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, ApiBase + "/api/account/me");
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", websiteToken);
+            using HttpResponseMessage response = await Net.Client.SendAsync(request, limit.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                Log.Warn("Linked player check: HTTP " + (int)response.StatusCode);
+                return null;
+            }
+            using JsonDocument doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));
+            JsonElement account = doc.RootElement.GetProperty("account");
+            bool linked = account.TryGetProperty("linked", out JsonElement l) && l.ValueKind == JsonValueKind.True;
+            string? ign = account.TryGetProperty("ign", out JsonElement i) ? i.GetString() : null;
+            string? uuid = account.TryGetProperty("playerUuid", out JsonElement u) ? u.GetString() : null;
+            return linked && playerName.Equals(ign, StringComparison.OrdinalIgnoreCase) ? uuid : null;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            Log.Warn("Linked player check skipped: " + ex.Message);
+            return null;
+        }
+    }
+
     public WebsiteSyncService()
     {
         LoadDiskCache();

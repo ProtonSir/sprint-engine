@@ -664,6 +664,8 @@ public sealed class LauncherBridge : IDisposable
             HardwareAutoTuner.ApplyFirstRunGameDefaults(AppPaths.GameDir, _config, hw);
 
             // PARTS 5 & 6: Unified Skin Sync + Account Sync + Signed Phase B Handshake
+            if (!IsSelfTest)
+                await FollowLinkedPlayerAsync(active, launchToken);
             GameBridgeSync.SyncBeforeLaunch(AppPaths.GameDir, active, managed, securityReport);
 
             var sync = new SyncResult
@@ -732,6 +734,16 @@ public sealed class LauncherBridge : IDisposable
                 _launchCts = null;
             }
         }
+    }
+
+    /// <summary>A linked Google account starts the game as the player it is linked to, so the website takes its matches.</summary>
+    private async Task FollowLinkedPlayerAsync(Account account, CancellationToken ct)
+    {
+        if (!account.GoogleLinked || string.IsNullOrWhiteSpace(account.WebsiteToken))
+            return;
+        string? uuid = await _site.GetLinkedPlayerUuidAsync(account.WebsiteToken, account.Name, ct);
+        if (uuid != null)
+            _accounts.SetUuid(account.Id, uuid);
     }
 
     private object CancelLaunch()

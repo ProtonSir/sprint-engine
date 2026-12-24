@@ -96,6 +96,9 @@ public sealed class AccountManager
                         a.Cape ??= "obsidian";
                         a.CapePath ??= "";
                         a.CustomBg ??= "";
+                        // Versions before 2.1 saved the offline UUID with its first bytes swapped.
+                        if (a.Type == "local" && a.Uuid.Equals(SwappedOfflineUuid(a.Name), StringComparison.OrdinalIgnoreCase))
+                            a.Uuid = OfflineUuid(a.Name);
                     }
                     Data = file;
                 }
@@ -239,6 +242,17 @@ public sealed class AccountManager
         Log.Info("Account linked with Google: " + account.Name + " (" + account.GoogleEmail + ")");
     }
 
+    /// <summary>The player this Google account is linked to on the website: the game must start as exactly that player.</summary>
+    public void SetUuid(string id, string uuid)
+    {
+        Account? account = Find(id);
+        if (account == null || !Guid.TryParse(uuid, out Guid parsed) || account.Uuid.Equals(parsed.ToString(), StringComparison.OrdinalIgnoreCase))
+            return;
+        account.Uuid = parsed.ToString();
+        Save();
+        Log.Info("Player ID of " + account.Name + " now follows the linked website account.");
+    }
+
     public void UnlinkGoogle(string id)
     {
         Account? account = Find(id) ?? throw new InvalidOperationException("Account not found.");
@@ -340,16 +354,16 @@ public sealed class AccountManager
     }
 
     /// <summary>Java-style offline UUID (same as UUID.nameUUIDFromBytes("OfflinePlayer:" + name)).</summary>
-    public static string OfflineUuid(string name)
+    public static string OfflineUuid(string name) => new Guid(OfflineUuidBytes(name), bigEndian: true).ToString();
+
+    private static string SwappedOfflineUuid(string name) => new Guid(OfflineUuidBytes(name)).ToString();
+
+    private static byte[] OfflineUuidBytes(string name)
     {
         byte[] input = Encoding.UTF8.GetBytes("OfflinePlayer:" + name);
         byte[] hash = MD5.HashData(input);
         hash[6] = (byte)((hash[6] & 0x0F) | 0x30);
         hash[8] = (byte)((hash[8] & 0x3F) | 0x80);
-        return new Guid(
-            (hash[3] << 24) | (hash[2] << 16) | (hash[1] << 8) | hash[0],
-            (short)((hash[5] << 8) | hash[4]),
-            (short)((hash[7] << 8) | hash[6]),
-            hash[8], hash[9], hash[10], hash[11], hash[12], hash[13], hash[14], hash[15]).ToString();
+        return hash;
     }
 }

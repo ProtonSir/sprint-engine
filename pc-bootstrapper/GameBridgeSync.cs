@@ -73,14 +73,24 @@ public static class GameBridgeSync
 
     public static void SyncAccountToGame(string gameDir, Account account)
     {
-        if (!account.GoogleLinked || string.IsNullOrWhiteSpace(account.WebsiteToken))
-            return;
-
         string key = AccountStoreKey(account.Uuid, account.Name);
         string accountDir = Path.Combine(gameDir, "practicebots", "accounts", key);
+        string onlineCfgPath = Path.Combine(accountDir, "online_config.json");
+        if (!account.GoogleLinked || string.IsNullOrWhiteSpace(account.WebsiteToken))
+        {
+            // Unlinked in the launcher: the game must not stay signed in either (its cached stats are kept).
+            if (File.Exists(onlineCfgPath) && JsonNode.Parse(File.ReadAllText(onlineCfgPath)) is JsonObject old
+                && old["launcherLinked"]?.GetValue<bool>() == true)
+            {
+                old["launcherLinked"] = false;
+                foreach (string field in new[] { "launcherEmail", "launcherWebsiteToken", "playerToken", "linkedPlayerUuid", "linkedPlayerName" })
+                    old[field] = "";
+                WriteAtomic(onlineCfgPath, old.ToJsonString(PrettyJson));
+            }
+            return;
+        }
         Directory.CreateDirectory(accountDir);
 
-        string onlineCfgPath = Path.Combine(accountDir, "online_config.json");
         JsonObject obj;
         try
         {
@@ -96,8 +106,6 @@ public static class GameBridgeSync
         obj["launcherLinked"] = true;
         obj["launcherEmail"] = account.GoogleEmail ?? "";
         obj["launcherWebsiteToken"] = account.WebsiteToken;
-        if (string.IsNullOrWhiteSpace(obj["playerToken"]?.GetValue<string>()))
-            obj["playerToken"] = account.WebsiteToken;
 
         WriteAtomic(onlineCfgPath, obj.ToJsonString(PrettyJson));
         Log.Info($"GameBridgeSync: synced Google-linked session for '{account.Name}' -> accounts/{key}/online_config.json");

@@ -303,9 +303,14 @@ public sealed class GameRunner
         Log.Info("Java path: " + javaPath);
         Log.Info($"Launching {spec.VersionName} as '{spec.Username}' with max RAM {spec.RamMb} MB, fullscreen={spec.Fullscreen}, {spec.ResWidth}x{spec.ResHeight}.");
 
+        // CreateOfflineSession makes up a new random UUID every time: the game would see a new player on every start
+        // (ranks start over, and the website refuses the matches). Always start as the account's own UUID.
+        MSession session = MSession.CreateOfflineSession(spec.Username);
+        session.UUID = (Guid.TryParse(spec.Uuid, out Guid playerId) ? playerId : Guid.Parse(AccountManager.OfflineUuid(spec.Username))).ToString("N");
+
         var options = new MLaunchOption
         {
-            Session = MSession.CreateOfflineSession(spec.Username),
+            Session = session,
             JavaPath = javaPath,
             MaximumRamMb = spec.RamMb,
             MinimumRamMb = Math.Min(1024, spec.RamMb),
