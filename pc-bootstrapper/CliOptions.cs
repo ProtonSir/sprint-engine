@@ -25,6 +25,12 @@ public sealed class CliOptions
     /// <summary>Safe, non-destructive checks: backup, live Modrinth (3 categories), IGN match rejection, Looks tab.</summary>
     public bool SelfTestTasks { get; private set; }
 
+    /// <summary>Updates the launcher without a window and starts the new version. Does nothing when this is the newest.</summary>
+    public bool UpdateNow { get; private set; }
+
+    /// <summary>The new version was just installed over the old one (true), or that did not work (false).</summary>
+    public bool? UpdateResult { get; private set; }
+
     public string[] RawArgs { get; private set; } = Array.Empty<string>();
 
     public static CliOptions Parse(string[] args)
@@ -40,6 +46,18 @@ public sealed class CliOptions
             else if (a.Equals("--repair", StringComparison.OrdinalIgnoreCase))
             {
                 o.Repair = true;
+            }
+            else if (a.Equals("--update-now", StringComparison.OrdinalIgnoreCase))
+            {
+                o.UpdateNow = true;
+            }
+            else if (a.Equals("--updated", StringComparison.OrdinalIgnoreCase))
+            {
+                o.UpdateResult = true;
+            }
+            else if (a.Equals("--update-failed", StringComparison.OrdinalIgnoreCase))
+            {
+                o.UpdateResult = false;
             }
             else if (a.Equals("--self-test", StringComparison.OrdinalIgnoreCase))
             {

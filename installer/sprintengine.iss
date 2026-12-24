@@ -1,11 +1,16 @@
 ; Sprint Engine - Inno Setup 6 installer script
 ; Build: ISCC.exe installer\sprintengine.iss   (SprintEngine.exe must be in ..\publish first)
+; The launcher updates itself with this setup: /SILENT /UPDATE=1 /DIR=<its folder> (pc-bootstrapper/LauncherUpdater.cs).
 ; The user can pick the launcher folder. Shortcuts and the uninstaller are registered here.
 
 #define MyAppName "Sprint Engine"
 ; The build passes the version from SprintEngine.csproj: ISCC /DMyAppVersion=x.y.z
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.2"
+  #define MyAppVersion "2.0.3"
+#endif
+; Another folder with SprintEngine.exe: ISCC /DPublishDir=...  (the update test in build-pc.yml)
+#ifndef PublishDir
+  #define PublishDir "..\publish"
 #endif
 #define MyAppPublisher "Sprint Engine"
 #define MyAppExeName "SprintEngine.exe"
@@ -22,7 +27,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputDir=..\publish\installer
+OutputDir={#PublishDir}\installer
 OutputBaseFilename=SprintEngine-Setup-{#MyAppVersion}
 ; Shown before the installation: what the launcher connects to
 InfoBeforeFile=..\PRIVACY.md
@@ -52,7 +57,7 @@ Type: files; Name: "{autoprograms}\PvP Practice.lnk"
 Type: files; Name: "{autodesktop}\PvP Practice.lnk"
 
 [Files]
-Source: "..\publish\SprintEngine.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PublishDir}\SprintEngine.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\PRIVACY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
@@ -65,14 +70,55 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Start {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--updated"; WorkingDir: "{app}"; Flags: nowait; Check: IsUpdate
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{userappdata}\PvPPractice\web"
 Type: filesandordirs; Name: "{userappdata}\PvPPractice\webview"
 Type: filesandordirs; Name: "{userappdata}\PvPPractice\tmp"
 Type: filesandordirs; Name: "{userappdata}\PvPPractice\logs"
+Type: filesandordirs; Name: "{userappdata}\PvPPractice\updates"
 
 [Code]
+var
+  Done: Boolean;
+
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
+// The launcher that started this update is still closing: wait up to 15 seconds for it.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  N: Integer;
+begin
+  Result := '';
+  N := 0;
+  while IsUpdate and (N < 60) and CheckForMutexes('SprintEngineLauncher') do
+  begin
+    Sleep(250);
+    N := N + 1;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    Done := True;
+end;
+
+// An update that did not work must not leave the player without a launcher: start the one that is there.
+procedure DeinitializeSetup;
+var
+  Exe: String;
+  Code: Integer;
+begin
+  Exe := AddBackslash(ExpandConstant('{param:DIR|}')) + '{#MyAppExeName}';
+  if IsUpdate and not Done and FileExists(Exe) then
+    Exec(Exe, '--update-failed', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
 // The Settings > Uninstall Launcher button starts the Inno Setup uninstaller
 // (unins000.exe in the install folder). Saves and game data in PvPPracticeData are
 // kept by default; the launcher deletes saves/ and tiers.txt first when the user

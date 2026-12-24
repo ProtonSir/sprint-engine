@@ -20,6 +20,8 @@ Like any website, each of these services sees your IP address. They also get:
 
 - pvp-practice.pages.dev and pvp-practice-api.protonsir.workers.dev (PvP Practice, hosted by Cloudflare):
   the check for modpack updates, the leaderboard, and your player name to look up your rank.
+- GitHub (github.com): the check for a new version of the launcher and its download. The launcher looks when it starts
+  and every 4 hours while it is open. It installs a new version only when you press "Update Now".
 - Mojang and Microsoft: the download of Minecraft and Java, player skins, and your sign-in if you add a Microsoft account.
 - Fabric (fabricmc.net): the download of the Fabric loader.
 - Modrinth (modrinth.com): the download of the modpack's mods, and what you type in the mod search.
@@ -46,6 +48,7 @@ website, the mod sends the results of your ranked matches there for the leaderbo
 
 - Microsoft and Mojang: https://privacy.microsoft.com/privacystatement
 - Google: https://policies.google.com/privacy
+- GitHub: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 - Cloudflare: https://www.cloudflare.com/privacypolicy/
 - Modrinth: https://modrinth.com/legal/privacy
 

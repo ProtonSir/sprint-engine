@@ -19,6 +19,10 @@ internal static class Program
         Log.Init();
         Log.Info("=== " + AppInfo.Name + " " + AppInfo.Version + " starting. Args: " + string.Join(' ', args) + " ===");
 
+        LauncherUpdater.OnStart();
+        if (options.UpdateNow)
+            return LauncherUpdater.RunWithoutWindowAsync().GetAwaiter().GetResult();
+
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) =>

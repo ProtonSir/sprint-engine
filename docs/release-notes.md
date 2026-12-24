@@ -1,10 +1,10 @@
-**The engine starts now.** The start window has a new animation: the name comes together and a meter revs while the
-launcher loads. The Play button and the launch window have the same look. If animation effects are turned off in Windows,
-only the meter moves.
+**The launcher updates itself now.** When a new version is out, an "Update" button appears in the launcher. One click
+downloads it, checks it and starts the new version. Settings has a "Check for Updates" button too. The modpack already
+updates by itself.
 
-The launcher also shows the name of the installed modpack and notices a new pack file with the same version number.
+Versions 2.0.2 and older cannot do this yet, so please install this one by hand, one last time.
 
-**Download:** `SprintEngine-Setup-2.0.2.exe` is the installer. `SprintEngine.exe` is the same launcher without an
+**Download:** `SprintEngine-Setup-2.0.3.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.
 
 **Coming from an older version?** Run the new installer. It replaces the old version and keeps your accounts, settings and worlds.

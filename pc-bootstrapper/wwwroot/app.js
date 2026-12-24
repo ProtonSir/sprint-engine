@@ -3577,6 +3577,10 @@
     }
     state.activeKey = key;
 
+    state.launcherVersion = s.launcherVersion || state.launcherVersion;
+    state.launcherUpdate = s.launcherUpdate || null;
+    renderLauncherUpdate();
+
     applySettingsToDom();
     if (!state.running && state.phase !== 'stopped' && state.phase !== 'launching') updateTimerDom();
     renderHomeState();
@@ -3595,6 +3599,66 @@
         setTimeout(function () { if (state.ready && state.tourStep < 0) startInteractiveTour(); }, 600);
       }
     }
+  }
+
+  // ------------------------------------------------------------------ update of the launcher itself
+
+  function renderLauncherUpdate() {
+    var u = state.launcherUpdate;
+    $('launcherVersionLabel').textContent = state.launcherVersion || '';
+    $('launcherUpdateBtn').classList.toggle('hidden', !u);
+    $('checkLauncherUpdateBtn').textContent = u ? 'Update to ' + u.version : 'Check for Updates';
+    if (!u) return;
+    $('launcherVersionStatus').textContent = 'Version ' + u.version + ' is ready.';
+    $('launcherUpdateSub').textContent = 'Sprint Engine ' + state.launcherVersion + ' \u2192 ' + u.version + (u.sizeMb ? ' \u2022 ' + u.sizeMb + ' MB' : '');
+    $('launcherUpdateNotes').innerHTML = (u.notes || []).map(function (n) {
+      return '<li class="flex gap-2.5"><span class="mt-[7px] w-1.5 h-1.5 bg-[#e5394f] shrink-0"></span><span>' + esc(n) + '</span></li>';
+    }).join('');
+    offerLauncherUpdate();
+  }
+
+  // Each new version opens its window by itself once. After "Later" the button in the header stays.
+  function offerLauncherUpdate() {
+    var u = state.launcherUpdate;
+    if (!u || state.launcherUpdateOffered === u.version) return;
+    try { if (localStorage.getItem('launcherUpdateOffered') === u.version) return; } catch (e) { /* no storage: ask again next time */ }
+    var busy = state.running || state.launching || state.installing || state.tourStep >= 0
+      || Array.prototype.some.call(document.querySelectorAll('.fixed[id$="Modal"]'), function (m) { return !m.classList.contains('hidden'); });
+    clearTimeout(state.launcherUpdateTimer);
+    if (busy) { state.launcherUpdateTimer = setTimeout(offerLauncherUpdate, 1500); return; }
+    openLauncherUpdate();
+  }
+
+  function openLauncherUpdate() {
+    var u = state.launcherUpdate;
+    if (!u) return;
+    state.launcherUpdateOffered = u.version;
+    try { localStorage.setItem('launcherUpdateOffered', u.version); } catch (e) { /* see above */ }
+    $('launcherUpdateModal').classList.remove('hidden');
+  }
+
+  function showLauncherUpdateProgress(on, data) {
+    data = data || {};
+    var pct = Math.max(0, Math.min(100, Math.round(data.pct || 0)));
+    state.launcherUpdating = on;
+    $('launcherUpdateProgress').classList.toggle('hidden', !on);
+    $('launcherUpdateNowBtn').classList.toggle('hidden', on);
+    $('launcherUpdateLaterBtn').classList.toggle('hidden', !!data.installing);
+    $('launcherUpdateLaterBtn').textContent = on ? 'Cancel' : 'Later';
+    $('launcherUpdateStep').textContent = data.installing ? 'Restarting Sprint Engine...' : 'Downloading the update...';
+    $('launcherUpdatePct').textContent = pct + '%';
+    $('launcherUpdateBar').style.width = pct + '%';
+  }
+
+  function startLauncherUpdate() {
+    if (state.launcherUpdating) return;
+    showLauncherUpdateProgress(true);
+    send('updateLauncher', {}, 60 * 60 * 1000).then(function (res) {
+      if (res && res.cancelled) showLauncherUpdateProgress(false);
+    }).catch(function (err) {
+      showLauncherUpdateProgress(false);
+      showToast(err.message, true);
+    });
   }
 
   function openPackModal() {
@@ -3703,6 +3767,9 @@
         state.packName = data.packName || state.packName;
         showToast(data.skipped ? state.packName + ' v' + state.packVersion + ' is already up to date.' : state.packName + ' v' + (data.packVersion || state.packVersion) + ' installed! Mods, Looks & Play unlocked.');
         advanceTourIfAt(0);
+        break;
+      case 'launcherUpdateProgress':
+        if (state.launcherUpdating) showLauncherUpdateProgress(true, data);
         break;
       case 'packFailed':
         state.installing = false;
@@ -4463,6 +4530,21 @@
         syncRedDotCursor(state.settings.customCursor, e && e.clientX, e && e.clientY);
       }
       send('setSetting', { key: 'customCursor', value: state.settings.customCursor }).catch(function (err) { showToast(err.message, true); });
+    });
+    bind('launcherUpdateBtn', 'click', openLauncherUpdate);
+    bind('launcherUpdateNowBtn', 'click', startLauncherUpdate);
+    bind('launcherUpdateLaterBtn', 'click', function () {
+      if (state.launcherUpdating) { send('cancelLauncherUpdate').catch(function () { }); return; }
+      $('launcherUpdateModal').classList.add('hidden');
+    });
+    bind('checkLauncherUpdateBtn', 'click', function () {
+      if (state.launcherUpdate) { openLauncherUpdate(); return; }
+      var btn = $('checkLauncherUpdateBtn');
+      btn.disabled = true;
+      send('checkLauncherUpdate', {}, 40000).then(function (res) {
+        if (res.available) state.launcherUpdateOffered = ''; // the state that follows opens the window
+        else showToast('You have the newest version (' + state.launcherVersion + ').');
+      }).catch(function () { showToast('Could not check for updates. Check your internet connection.', true); }).finally(function () { btn.disabled = false; });
     });
     bind('sendDiagBtn', 'click', function () {
       var btn = $('sendDiagBtn');

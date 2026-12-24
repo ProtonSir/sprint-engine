@@ -77,6 +77,48 @@ jobs:
           for ($n = 0; $n -lt 20 -and (Test-Path "$dir\SprintEngine.exe"); $n++) { Start-Sleep 1 }
           if (Test-Path "$dir\SprintEngine.exe") { throw 'The uninstaller left the launcher behind' }
 
+      # The launcher updates itself, so a release with a broken updater would leave its users behind. Here the version just
+      # built updates to a made-up next one, once as an installed launcher and once as a single exe.
+      - name: Test the launcher's own update
+        shell: pwsh
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $next = ($v -replace '\d+$', '') + '9999'
+          dotnet publish pc-bootstrapper/SprintEngine.csproj -c Release -r win-x64 --self-contained true "-p:Version=$next" -o "$env:RUNNER_TEMP\next"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DMyAppVersion=$next" "/DPublishDir=$env:RUNNER_TEMP\next" "installer\sprintengine.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $feed = "$env:RUNNER_TEMP\feed"
+          ./.github/make-update-json.ps1 -Version $next -Setup "$env:RUNNER_TEMP\next\installer\SprintEngine-Setup-$next.exe" -Exe "$env:RUNNER_TEMP\next\SprintEngine.exe" -BaseUrl 'http://127.0.0.1:8765' -Out "$feed\update.json"
+          Copy-Item "$env:RUNNER_TEMP\next\installer\*.exe", "$env:RUNNER_TEMP\next\SprintEngine.exe" $feed
+          $server = Start-Process python -ArgumentList '-m','http.server','8765','--bind','127.0.0.1','--directory',$feed -PassThru -WindowStyle Hidden
+          $env:SPRINTENGINE_TEST_FEED = 'http://127.0.0.1:8765/update.json'
+          Start-Sleep 3
+          foreach ($kind in 'installed','single-exe') {
+            $dir = "$env:RUNNER_TEMP\update test $kind"
+            $env:SPRINTENGINE_TEST_HOME = "$env:RUNNER_TEMP\home-$kind"
+            if ($kind -eq 'installed') {
+              Start-Process (Get-Item "publish\installer\SprintEngine-Setup-$v.exe") -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"" -Wait
+            } else {
+              New-Item -ItemType Directory $dir | Out-Null
+              Copy-Item publish\SprintEngine.exe $dir
+            }
+            $exe = "$dir\SprintEngine.exe"
+            if (-not (Get-Item $exe).VersionInfo.ProductVersion.StartsWith($v)) { throw "$kind : the test did not start with $v" }
+            $p = Start-Process $exe -ArgumentList '--update-now' -PassThru
+            $log = "$env:SPRINTENGINE_TEST_HOME\launcher\logs\bootstrapper.log"
+            $restarted = $false
+            for ($n = 0; $n -lt 90 -and -not $restarted; $n++) {
+              Start-Sleep 1
+              $restarted = (Test-Path $log) -and [bool](Select-String -Path $log -SimpleMatch "Sprint Engine $next starting. Args: --updated" -Quiet)
+            }
+            Get-Process SprintEngine -ErrorAction SilentlyContinue | Stop-Process -Force
+            if (Test-Path $log) { Get-Content $log }
+            if (-not $restarted) { throw "$kind : the new version was not started" }
+            if (-not (Get-Item $exe).VersionInfo.ProductVersion.StartsWith($next)) { throw "$kind : the launcher was not replaced" }
+            "$kind : $v updated itself to $next"
+          }
+          Stop-Process $server
+
       - name: Collect the files and their checksums
         shell: pwsh
         run: |
@@ -84,6 +126,9 @@ jobs:
           Copy-Item publish\SprintEngine.exe, "publish\installer\SprintEngine-Setup-${{ steps.version.outputs.version }}.exe" release
           Get-ChildItem release\*.exe | ForEach-Object { "$((Get-FileHash $_).Hash.ToLower())  $($_.Name)" } | Set-Content release\SHA256SUMS.txt
           Get-Content release\SHA256SUMS.txt
+          $v = "${{ steps.version.outputs.version }}"
+          ./.github/make-update-json.ps1 -Version $v -Setup "release\SprintEngine-Setup-$v.exe" -Exe release\SprintEngine.exe -BaseUrl "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$v" -Out release\update.json
+          Get-Content release\update.json
 
       - name: Upload the files
         uses: actions/upload-artifact@v4
