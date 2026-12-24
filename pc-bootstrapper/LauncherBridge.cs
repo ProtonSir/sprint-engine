@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Handles every window.chrome.webview.postMessage action from wwwroot/index.html.</summary>
 public sealed class LauncherBridge : IDisposable
@@ -1629,7 +1629,7 @@ public sealed class LauncherBridge : IDisposable
         }
         string? uninstaller = candidates.Where(p => !string.IsNullOrEmpty(p)).Distinct(StringComparer.OrdinalIgnoreCase).FirstOrDefault(File.Exists);
         if (uninstaller == null)
-            throw new InvalidOperationException("uninstall.exe was not found in the install folder. Run the PvP Practice uninstaller from Windows Settings > Apps.");
+            throw new InvalidOperationException("uninstall.exe was not found in the install folder. Run the Sprint Engine uninstaller from Windows Settings > Apps.");
 
         Process.Start(new ProcessStartInfo(uninstaller) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(uninstaller)! });
         Log.Info("uninstall.exe started: " + uninstaller);

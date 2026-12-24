@@ -1,6 +1,6 @@
 # Third-party notices
 
-PvP Practice Launcher uses these works. Each keeps its own license.
+Sprint Engine uses these works. Each keeps its own license.
 
 ## CmlLib.Core 4.1.0, CmlLib.Core.Commons
 

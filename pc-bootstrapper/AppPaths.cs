@@ -1,4 +1,4 @@
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>
 /// Launcher state lives under %AppData%\PvPPractice. Minecraft game data lives in

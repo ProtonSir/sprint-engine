@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Full-window launcher window: native dark titlebar + WebView2 host for wwwroot/index.html.</summary>
 public sealed class MainForm : Form
@@ -24,7 +24,7 @@ public sealed class MainForm : Form
         _splash = splash;
         if (splash != null)
             Opacity = 0; // unseen until the page is drawn (a cloaked or hidden window would not draw it at all)
-        Text = "PvP Practice";
+        Text = AppInfo.Name;
         FormBorderStyle = FormBorderStyle.None;
         BackColor = Color.FromArgb(7, 10, 18);
         StartPosition = FormStartPosition.CenterScreen;
@@ -313,7 +313,7 @@ public sealed class MainForm : Form
             RevealAfterSplash();
             MessageBox.Show(
                 "The launcher window could not start.\n\n" + ex.Message + "\n\nThe WebView2 Runtime is required (it is included with Windows 11 and Microsoft Edge).\n\nLog file:\n" + AppPaths.LogPath,
-                "PvP Practice",
+                AppInfo.Name,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             Close();

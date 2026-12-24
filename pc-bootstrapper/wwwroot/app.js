@@ -1,4 +1,4 @@
-/* PvP Practice Launcher UI logic. The HTML/CSS layout is locked; this script only fills it with real data from the C# bridge. */
+/* Sprint Engine UI logic. The HTML/CSS layout is locked; this script only fills it with real data from the C# bridge. */
 (function () {
   'use strict';
 
@@ -4641,8 +4641,8 @@
     // Legacy setup wizard modal (not opened by the launcher; bound so no button is dead)
     bind('closeInstallerModal', 'click', function () { $('installerModal').classList.add('hidden'); });
     bind('wizCancelBtn', 'click', function () { $('installerModal').classList.add('hidden'); showToast('Setup cancelled.'); });
-    bind('wizBrowseBtn', 'click', function () { showToast('Use the PvP Practice Setup installer to choose the install folder.'); });
-    bind('wizInstallBtn', 'click', function () { showToast('Run PvP Practice-Setup to install the launcher files.'); });
+    bind('wizBrowseBtn', 'click', function () { showToast('Use the Sprint Engine Setup installer to choose the install folder.'); });
+    bind('wizInstallBtn', 'click', function () { showToast('Run SprintEngine-Setup to install the launcher files.'); });
 
     // Tutorial
     bind('headerHelpBtn', 'click', startInteractiveTour);

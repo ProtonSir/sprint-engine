@@ -9,7 +9,7 @@ using CmlLib.Core.Installers;
 using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public sealed record InstallOutcome(string VersionName, bool InstalledNow);
 
@@ -317,8 +317,8 @@ public sealed class GameRunner
             FullScreen = spec.Fullscreen,
             ScreenWidth = spec.ResWidth,
             ScreenHeight = spec.ResHeight,
-            GameLauncherName = "PvP Practice",
-            GameLauncherVersion = "2.0.0",
+            GameLauncherName = AppInfo.Name,
+            GameLauncherVersion = AppInfo.Version,
             ExtraJvmArguments = spec.ExtraJvmArgs.Select(a => new MArgument(a)).ToArray(),
         };
 

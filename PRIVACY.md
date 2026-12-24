@@ -1,13 +1,14 @@
-# PvP Practice Launcher: privacy policy
+# Sprint Engine: privacy policy
 
 Last changed: 24 December 2026
 
-The launcher has no analytics, no ads network and no tracking. It never sends your files, your logs or a list of
-your programs to anyone.
+Sprint Engine is a Minecraft launcher. It has no analytics, no ads network and no tracking. It never sends your files,
+your logs or a list of your programs to anyone.
 
 ## What stays on your PC
 
 Settings, accounts and logs are saved in %AppData%\PvPPractice. The game is in the PvPPracticeData folder.
+(Both folders keep the launcher's old name, PvP Practice.)
 Sign-in data for Microsoft and for the PvP Practice website is saved there too, only so you stay signed in.
 "Send Diagnostic Report" in Settings only makes a zip file on your PC. Nothing is uploaded. Your accounts'
 player names, e-mail addresses and sign-ins are taken out of it, but it can still show other things, like folder names.
@@ -50,5 +51,5 @@ website, the mod sends the results of your ranked matches there for the leaderbo
 
 ## Questions, or delete your website data
 
-Open an issue: https://github.com/ProtonSir/pvp-practice-launcher/issues
+Open an issue: https://github.com/ProtonSir/sprint-engine/issues
 Issues are public, so do not write your e-mail address there.

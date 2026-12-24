@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Opens web links in the browser chosen in Settings (Chrome by default, fallback System Default).</summary>
 public static class BrowserLauncher

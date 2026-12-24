@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public sealed class ModrinthHit
 {
@@ -130,7 +130,7 @@ public sealed class ModrinthService
 
         using var cts = Net.WithTimeout(TimeSpan.FromSeconds(20), ct);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.TryAddWithoutValidation("User-Agent", "PvPPracticeLauncher/2.0 (pvp-practice.pages.dev)");
+        request.Headers.TryAddWithoutValidation("User-Agent", AppInfo.UserAgent);
         using HttpResponseMessage response = await _http.SendAsync(request, cts.Token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
@@ -183,7 +183,7 @@ public sealed class ModrinthService
         string url = ApiBase + "/project/" + Uri.EscapeDataString(projectId.Trim());
         using var cts = Net.WithTimeout(TimeSpan.FromSeconds(20), ct);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.TryAddWithoutValidation("User-Agent", "PvPPracticeLauncher/2.0 (pvp-practice.pages.dev)");
+        request.Headers.TryAddWithoutValidation("User-Agent", AppInfo.UserAgent);
         using HttpResponseMessage response = await _http.SendAsync(request, cts.Token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
@@ -476,7 +476,7 @@ public sealed class ModrinthService
     {
         using var cts = Net.WithTimeout(TimeSpan.FromSeconds(25), ct);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.TryAddWithoutValidation("User-Agent", "PvPPracticeLauncher/2.0 (pvp-practice.pages.dev)");
+        request.Headers.TryAddWithoutValidation("User-Agent", AppInfo.UserAgent);
         using HttpResponseMessage response = await _http.SendAsync(request, cts.Token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);

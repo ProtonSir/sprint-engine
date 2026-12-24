@@ -5,7 +5,8 @@ Technical notes for people who read or change the code.
 ## First run and paths
 
 - **Launcher files:** the folder chosen in the installer.
-- **State, logs and user files:** `%AppData%\PvPPractice\`
+- **State, logs and user files:** `%AppData%\PvPPractice\`, the launcher's
+  first name, kept so that updates find the accounts and settings
   (`config.json`, `accounts.json`, `managed_files.json`, `logs\bootstrapper.log`,
   `userfiles\skins`, `userfiles\backgrounds`).
 - **Minecraft game data:** `PvPPracticeData` on the fixed local drive with the

@@ -1,7 +1,9 @@
-# PvP Practice Launcher
+# Sprint Engine
 
-A free, open source Windows launcher for **PvP Practice**, a Minecraft 1.21.11 (Fabric) modpack for training PvP
-against bots. It installs Minecraft, Fabric, Java and the modpack, keeps them up to date, and starts the game.
+**Sprint Engine** is a free, open source Minecraft launcher for Windows. It installs Minecraft 1.21.11, Fabric, Java and
+the **PvP Practice** modpack for training PvP against bots, keeps them up to date, and starts the game.
+
+Version 2.0.0 was called "PvP Practice Launcher".
 
 ![The Play page of the launcher](docs/launcher.png)
 
@@ -18,17 +20,17 @@ against bots. It installs Minecraft, Fabric, Java and the modpack, keeps them up
 
 ## Download
 
-Get `PvPPractice-Setup-<version>.exe` from [Releases](https://github.com/ProtonSir/pvp-practice-launcher/releases).
-You need 64-bit Windows 10 or 11. `PvPPractice.exe` on the same page is the launcher without an installer.
+Get `SprintEngine-Setup-<version>.exe` from [Releases](https://github.com/ProtonSir/sprint-engine/releases).
+You need 64-bit Windows 10 or 11. `SprintEngine.exe` on the same page is the launcher without an installer.
 
 Every release is built by [GitHub Actions](.github/workflows/build-pc.yml) from the code in this repository.
 `SHA256SUMS.txt` lets you check your download:
 
 ```powershell
-Get-FileHash .\PvPPractice-Setup-2.0.0.exe
+Get-FileHash .\SprintEngine-Setup-2.0.1.exe
 ```
 
-**To uninstall,** use *Windows Settings > Apps > PvP Practice*, or *Settings > Uninstall Launcher* in the launcher.
+**To uninstall,** use *Windows Settings > Apps > Sprint Engine*, or *Settings > Uninstall Launcher* in the launcher.
 The game folder (`PvPPracticeData`) with your worlds stays; delete it yourself if you do not want it.
 
 ## Code signing policy
@@ -54,17 +56,17 @@ pages. [PRIVACY.md](PRIVACY.md) lists each one and what it receives.
 Needs Windows and the .NET 8 SDK.
 
 ```powershell
-dotnet publish pc-bootstrapper/PvPPractice.csproj -c Release -r win-x64 --self-contained true -o publish
+dotnet publish pc-bootstrapper/SprintEngine.csproj -c Release -r win-x64 --self-contained true -o publish
 ```
 
 The installer also needs [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\pvppractice.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\sprintengine.iss
 ```
 
 [docs/how-it-works.md](docs/how-it-works.md) explains the code. Found a bug or have an idea?
-[Open an issue](https://github.com/ProtonSir/pvp-practice-launcher/issues).
+[Open an issue](https://github.com/ProtonSir/sprint-engine/issues).
 
 ## License
 

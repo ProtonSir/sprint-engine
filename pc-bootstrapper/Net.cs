@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public static class Net
 {
@@ -20,7 +20,7 @@ public static class Net
             // No whole-request timeout. Each read has its own cancellation (see PackSyncer).
             Timeout = Timeout.InfiniteTimeSpan,
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("PvPPracticeLauncher/2.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
         return client;
     }
 

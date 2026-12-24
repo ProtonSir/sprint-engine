@@ -1,4 +1,4 @@
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Small, safe edits to Minecraft options.txt (other lines are kept as they are).</summary>
 public static class GameOptions

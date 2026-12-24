@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>
 /// Downloads the .mrpack (or uses a local test file), installs the mods from the

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Contents of pc-manifest.json hosted on Cloudflare Pages.</summary>
 public sealed class PackManifest

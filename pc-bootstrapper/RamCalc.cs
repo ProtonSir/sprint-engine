@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public static class RamCalc
 {

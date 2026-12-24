@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>
 /// Streaming file downloader with HTTP Range resume, a .part file, hash checking and

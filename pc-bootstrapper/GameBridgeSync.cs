@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>
 /// Parts 5 & 6: Unified Launcher <-> Minecraft Instance Bridge.
@@ -13,12 +13,12 @@ namespace PvPPractice;
 /// 2. Syncs Website/Google linked session into <gameDir>/practicebots/accounts/<key>/online_config.json
 ///    matching OnlineConfig.java + AccountStore.java so players never have to link twice.
 /// 3. Writes signed Phase B handshake (<gameDir>/practicebots/launcher_session.json) with HMAC-SHA256
-///    proving launch came from PvPPractice.exe with verified Green mod scan status.
+///    proving launch came from the launcher with verified Green mod scan status.
 /// </summary>
 public static class GameBridgeSync
 {
     private static readonly JsonSerializerOptions PrettyJson = new() { WriteIndented = true };
-    // Set at build time (HandshakeKey in PvPPractice.csproj), so it is not part of the public source.
+    // Set at build time (HandshakeKey in SprintEngine.csproj), so it is not part of the public source.
     private static readonly byte[] HandshakeKey = Encoding.UTF8.GetBytes(
         typeof(GameBridgeSync).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
             .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "HandshakeKey")?.Value ?? "dev");
@@ -128,7 +128,7 @@ public static class GameBridgeSync
         var doc = new
         {
             version = 1,
-            launcher = "PvPPractice",
+            launcher = "PvPPractice", // file format value, not the display name
             username = account.Name,
             uuid = account.Uuid,
             pack_version = managed.PackVersion,

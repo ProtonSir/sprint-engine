@@ -1,4 +1,4 @@
-"""Draws the PvP Practice logo and writes every file the launcher uses. Needs Pillow: python branding/make_logo.py"""
+"""Draws the Sprint Engine logo and writes every file the launcher uses. Needs Pillow: python branding/make_logo.py"""
 import os
 from PIL import Image, ImageChops, ImageDraw
 

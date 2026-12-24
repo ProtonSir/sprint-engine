@@ -1,4 +1,4 @@
-namespace PvPPractice;
+namespace SprintEngine;
 
 internal static class Program
 {
@@ -12,12 +12,12 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "PvP Practice", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
 
         Log.Init();
-        Log.Info("=== PvP Practice Launcher 2.0.0 starting. Args: " + string.Join(' ', args) + " ===");
+        Log.Info("=== " + AppInfo.Name + " " + AppInfo.Version + " starting. Args: " + string.Join(' ', args) + " ===");
 
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
@@ -26,7 +26,7 @@ internal static class Program
             Log.Error("Unhandled UI error.", e.Exception);
             MessageBox.Show(
                 "Unexpected error:\n" + e.Exception.Message + "\n\nLog file:\n" + AppPaths.LogPath,
-                "PvP Practice",
+                AppInfo.Name,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         };

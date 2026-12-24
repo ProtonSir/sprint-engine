@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public sealed class MrpackIndex
 {

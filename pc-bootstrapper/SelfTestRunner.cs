@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>
 /// Scripted self-test gate. It drives the real UI through ExecuteScriptAsync and checks the

@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Extracts the embedded wwwroot files to %AppData%\PvPPractice\web before the WebView loads them.</summary>
 public static class WebAssets

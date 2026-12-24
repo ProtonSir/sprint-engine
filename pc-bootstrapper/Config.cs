@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public sealed class LauncherConfig
 {

@@ -4,7 +4,7 @@ using System.Drawing.Text;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>
 /// Small start-up window: logo, name and a moving line while the launcher page loads.
@@ -33,7 +33,7 @@ public sealed class SplashForm : Form
 
     private SplashForm()
     {
-        Text = "PvP Practice";
+        Text = AppInfo.Name;
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;
@@ -191,7 +191,7 @@ public sealed class SplashForm : Form
         using var format = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap };
         using var white = new SolidBrush(Color.FromArgb(238, 241, 246));
         using var muted = new SolidBrush(Color.FromArgb(143, 152, 170));
-        const string first = "PvP ", second = "Practice", loading = "Loading launcher...";
+        const string first = "Sprint ", second = "Engine", loading = "Loading launcher...";
         float a = g.MeasureString(first, title, PointF.Empty, format).Width, b = g.MeasureString(second, title, PointF.Empty, format).Width;
         float x = (w - a - b) / 2;
         g.DrawString(first, title, white, x, Px(194), format);

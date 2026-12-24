@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 /// <summary>Builds a redacted diagnostic zip (logs, Java info, network info, system info).</summary>
 public static class DiagnosticsService
@@ -12,7 +12,7 @@ public static class DiagnosticsService
     {
         Directory.CreateDirectory(AppPaths.DiagnosticsDir);
         string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
-        string zipPath = Path.Combine(AppPaths.DiagnosticsDir, "pvppractice-diagnostics-" + stamp + ".zip");
+        string zipPath = Path.Combine(AppPaths.DiagnosticsDir, "sprintengine-diagnostics-" + stamp + ".zip");
         using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
 
         if (File.Exists(AppPaths.LogPath))
@@ -53,7 +53,7 @@ public static class DiagnosticsService
         system.AppendLine("64-bit: " + Environment.Is64BitOperatingSystem);
         system.AppendLine("CPU cores: " + Environment.ProcessorCount);
         system.AppendLine("Date (UTC): " + DateTime.UtcNow.ToString("o"));
-        system.AppendLine("Launcher version: 2.0.0");
+        system.AppendLine("Launcher version: " + AppInfo.Version);
         system.AppendLine("Install dir: " + AppPaths.InstallDir);
         system.AppendLine("Game dir: " + AppPaths.GameDir);
         system.AppendLine();

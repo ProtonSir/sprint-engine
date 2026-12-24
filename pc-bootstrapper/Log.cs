@@ -1,4 +1,4 @@
-namespace PvPPractice;
+namespace SprintEngine;
 
 public static class Log
 {

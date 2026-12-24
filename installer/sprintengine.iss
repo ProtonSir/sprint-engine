@@ -1,16 +1,17 @@
-; PvP Practice Launcher - Inno Setup 6 installer script
-; Build: ISCC.exe installer\pvppractice.iss   (PvPPractice.exe must be in ..\publish first)
+; Sprint Engine - Inno Setup 6 installer script
+; Build: ISCC.exe installer\sprintengine.iss   (SprintEngine.exe must be in ..\publish first)
 ; The user can pick the launcher folder. Shortcuts and the uninstaller are registered here.
 
-#define MyAppName "PvP Practice"
-; The build passes the version from PvPPractice.csproj: ISCC /DMyAppVersion=x.y.z
+#define MyAppName "Sprint Engine"
+; The build passes the version from SprintEngine.csproj: ISCC /DMyAppVersion=x.y.z
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.0"
+  #define MyAppVersion "2.0.1"
 #endif
-#define MyAppPublisher "PvP Practice"
-#define MyAppExeName "PvPPractice.exe"
+#define MyAppPublisher "Sprint Engine"
+#define MyAppExeName "SprintEngine.exe"
 
 [Setup]
+; The same AppId as 2.0.0 (then named "PvP Practice"), so setup updates that version in place
 AppId={{8F1B4C02-6D0B-4C77-9C36-2E2D1B7A5C11}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
@@ -22,12 +23,12 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\publish\installer
-OutputBaseFilename=PvPPractice-Setup-{#MyAppVersion}
+OutputBaseFilename=SprintEngine-Setup-{#MyAppVersion}
 ; Shown before the installation: what the launcher connects to
 InfoBeforeFile=..\PRIVACY.md
 SetupIconFile=..\pc-bootstrapper\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
-UninstallDisplayName={#MyAppName} Launcher
+UninstallDisplayName={#MyAppName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -36,7 +37,7 @@ RestartApplications=no
 VersionInfoVersion={#MyAppVersion}.0
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
-VersionInfoDescription={#MyAppName} Launcher Setup
+VersionInfoDescription={#MyAppName} Setup
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -44,8 +45,14 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Create a Desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: checkedonce
 
+[InstallDelete]
+; Left over from 2.0.0, which was named "PvP Practice"
+Type: files; Name: "{app}\PvPPractice.exe"
+Type: files; Name: "{autoprograms}\PvP Practice.lnk"
+Type: files; Name: "{autodesktop}\PvP Practice.lnk"
+
 [Files]
-Source: "..\publish\PvPPractice.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\publish\SprintEngine.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\PRIVACY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion

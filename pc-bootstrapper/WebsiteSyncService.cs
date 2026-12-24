@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace PvPPractice;
+namespace SprintEngine;
 
 public sealed class LeaderboardEntry
 {
