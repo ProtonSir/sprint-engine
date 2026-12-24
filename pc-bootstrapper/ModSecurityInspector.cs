@@ -219,11 +219,12 @@ public static class ModSecurityInspector
             return entry;
         }
 
-        // Fast-path: Core pack mod whose hash matches managed_files.json (or our own PVP-Practice jar)
-        if (coreSha256.Contains(sha) || (coreFileNames.Contains(fileName) && fileName.StartsWith("PVP-Practice", StringComparison.OrdinalIgnoreCase)))
+        // Fast-path: Core pack mod whose hash matches managed_files.json (or our own mod's jar)
+        if (coreSha256.Contains(sha) || (coreFileNames.Contains(fileName)
+                && (fileName.StartsWith("PVP-Practice", StringComparison.OrdinalIgnoreCase) || fileName.StartsWith("Sprint-Engine", StringComparison.OrdinalIgnoreCase))))
         {
             entry.Bucket = "green";
-            entry.Reason = "Core PvP Practice modpack file.";
+            entry.Reason = "Core modpack file.";
             return entry;
         }
 

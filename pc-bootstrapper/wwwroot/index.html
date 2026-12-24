@@ -429,6 +429,60 @@
       animation: installPulse 0.9s ease-in-out 3;
     }
 
+    /* Engine start: the Play button, the launch window and the meter in blocks (same look as the splash) */
+    .engine-btn { position: relative; overflow: hidden; }
+    .engine-btn > * { position: relative; }
+    .engine-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 72px;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)) 58px 26% / 6px 6px no-repeat,
+        linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)) 34px 48% / 6px 6px no-repeat,
+        linear-gradient(rgba(255,255,255,0.4), rgba(255,255,255,0.4)) 48px 78% / 6px 6px no-repeat,
+        linear-gradient(rgba(255,255,255,0.18), rgba(255,255,255,0.18)) 10px 30% / 6px 6px no-repeat,
+        linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.16)) 18px 74% / 6px 6px no-repeat;
+    }
+    @keyframes engineStreak {
+      0% { transform: translateX(-80px); opacity: 0; }
+      20%, 75% { opacity: 1; }
+      100% { transform: translateX(190px); opacity: 0; }
+    }
+    .engine-btn:hover::before { animation: engineStreak 620ms cubic-bezier(0.3, 0, 0.4, 1) both; }
+    @keyframes engineKick {
+      0% { transform: translate(-16px, 16px) scale(0.92); opacity: 0; }
+      45% { transform: translate(3px, -3px) scale(1.03); opacity: 1; }
+      60% { transform: translate(-2px, 1px); }
+      75% { transform: translate(1px, -1px); }
+      100% { transform: none; opacity: 1; }
+    }
+    #launchProgressModal:not(.hidden) .engine-logo { animation: engineKick 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .engine-meter {
+      height: 10px;
+      overflow: hidden;
+      background: #1c2333;
+      -webkit-mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 13px);
+      mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 13px);
+    }
+    .engine-meter > div { position: relative; height: 100%; overflow: hidden; background: var(--crimson); transition: width 0.25s ease-out; }
+    @keyframes engineRun {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .engine-meter > div::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+      animation: engineRun 1.2s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .engine-btn:hover::before, #launchProgressModal:not(.hidden) .engine-logo, .engine-meter > div::after { animation: none; }
+    }
+
     /* Ultra-wide & HiDPI scaling (1440p / 4K / 8K) */
     @media (min-width: 2200px) {
       #modrinthGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
@@ -733,7 +787,7 @@
             <div class="relative z-10 px-5 py-4 flex items-end justify-between gap-3 border-t border-white/10 bg-[#070a12]/78 backdrop-blur-md shrink-0">
               <div>
                 <div class="flex items-center gap-2.5">
-                  <h1 class="font-display text-3xl xl:text-4xl font-bold tracking-wide text-white leading-none">PVP PRACTICE</h1>
+                  <h1 id="packNameHero" class="uppercase font-display text-3xl xl:text-4xl font-bold tracking-wide text-white leading-none">PVP PRACTICE</h1>
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#141b2c] text-[#e5394f] border border-[#222c41]">v7.5.8</span>
                 </div>
                 <p class="text-[13px] text-[#8f98aa] mt-1.5">MC 1.21.11 &nbsp;/&nbsp; Fabric 0.20.1 &nbsp;/&nbsp; 14 Modes &nbsp;/&nbsp; Narrator Off</p>
@@ -742,14 +796,14 @@
               <!-- Dynamic Action Area -->
               <div class="flex items-center gap-2.5">
                 <!-- STATE A: NOT INSTALLED -->
-                <button id="installPackBtn" class="px-8 py-3.5 rounded-xl btn-crimson font-bold text-base flex items-center gap-2.5 cursor-pointer">
+                <button id="installPackBtn" class="engine-btn px-8 py-3.5 rounded-xl btn-crimson font-bold text-base flex items-center gap-2.5 cursor-pointer">
                   <i data-lucide="download" class="w-5 h-5"></i>
                   Install Modpack
                 </button>
 
                 <!-- STATE B: READY TO PLAY -->
                 <div id="playReadyGroup" class="hidden flex items-center gap-2.5">
-                  <button id="playGameBtn" class="px-9 py-3.5 rounded-xl btn-crimson font-bold text-base tracking-wide flex items-center gap-2.5 cursor-pointer">
+                  <button id="playGameBtn" class="engine-btn px-9 py-3.5 rounded-xl btn-crimson font-bold text-base tracking-wide flex items-center gap-2.5 cursor-pointer">
                     <i data-lucide="play" class="w-5 h-5 fill-current"></i>
                     Play
                   </button>
@@ -1415,13 +1469,13 @@
       <div class="flex items-center gap-3">
         <img src="logo.png" alt="" width="44" height="44" class="w-11 h-11 shrink-0" draggable="false">
         <div>
-          <h3 class="font-display text-xl font-bold text-white">Installing PvP Practice v7.5.8</h3>
+          <h3 class="font-display text-xl font-bold text-white">Installing the modpack</h3>
           <p class="text-xs text-[#8f9bb3]">One-time setup &bull; Narrator Auto-Off</p>
         </div>
       </div>
       <div class="space-y-2">
         <div class="flex justify-between text-xs"><span id="packStepLabel" class="text-white font-medium">Fetching pc-manifest.json...</span><span id="packPctLabel" class="font-mono font-bold text-[#e5394f]">0%</span></div>
-        <div class="h-2.5 rounded-full bg-[#141b2c] overflow-hidden"><div id="packProgressBar" class="h-full bg-gradient-to-r from-[#e5394f] to-[#f5b942] w-0 transition-all duration-150"></div></div>
+        <div class="engine-meter"><div id="packProgressBar" class="w-0"></div></div>
         <div class="flex justify-between text-[11px] text-[#8f9bb3]"><span id="packFileCount">0 / 0 files</span><span>Modrinth CDN</span></div>
       </div>
       <div class="flex items-center justify-between gap-2 pt-1">
@@ -1435,15 +1489,15 @@
   <div id="launchProgressModal" class="hidden fixed inset-0 z-[71] bg-[#050811]/88 flex items-center justify-center p-4">
     <div class="w-full max-w-md pvp-card border-[#e5394f]/50 p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl btn-crimson flex items-center justify-center text-lg">&#9654;</div>
+        <img src="logo.png" alt="" width="44" height="44" class="engine-logo w-11 h-11 shrink-0" draggable="false">
         <div>
-          <h3 class="font-display text-xl font-bold text-white">Launching PvP Practice</h3>
+          <h3 class="font-display text-xl font-bold text-white">Starting the engine</h3>
           <p class="text-xs text-[#8f9bb3]">First launch downloads Minecraft, Fabric and Java 21. This can take 1-3 minutes.</p>
         </div>
       </div>
       <div class="space-y-2">
         <div class="flex justify-between text-xs"><span id="launchStepLabel" class="text-white font-medium">Preparing launch...</span><span id="launchPctLabel" class="font-mono font-bold text-[#e5394f]">0%</span></div>
-        <div class="h-2.5 rounded-full bg-[#141b2c] overflow-hidden"><div id="launchProgressBar" class="h-full bg-gradient-to-r from-[#e5394f] to-[#f5b942] w-0 transition-all duration-150"></div></div>
+        <div class="engine-meter"><div id="launchProgressBar" class="w-0"></div></div>
         <div class="flex justify-between text-[11px] text-[#8f9bb3]"><span id="launchDetailLabel">Minecraft 1.21.11 &bull; Fabric 0.20.1 &bull; Java 21</span><span>CmlLib</span></div>
       </div>
       <button id="cancelLaunchBtn" class="w-full py-2.5 rounded-xl btn-ghost-pvp text-xs font-bold text-[#ff6b7d] cursor-pointer">Cancel Launch</button>
@@ -1740,7 +1794,7 @@
 
   <!-- Minimized pack progress pill (bottom bar) -->
   <button id="packMiniPill" class="hidden fixed bottom-4 left-4 z-[75] px-4 py-3 rounded-xl bg-[#101624] border border-[#e5394f]/55 shadow-2xl text-left cursor-pointer max-w-xs">
-    <div class="flex items-center gap-2 text-xs font-bold text-white"><span class="w-2 h-2 rounded-full bg-[#f5b942] animate-pulse"></span><span>Installing PvP Practice</span><span id="packMiniPct" class="ml-auto font-mono text-[#e5394f]">0%</span></div>
+    <div class="flex items-center gap-2 text-xs font-bold text-white"><span class="w-2 h-2 rounded-full bg-[#f5b942] animate-pulse"></span><span>Installing the modpack</span><span id="packMiniPct" class="ml-auto font-mono text-[#e5394f]">0%</span></div>
     <div class="text-[10px] text-[#8f9bb3] mt-1 truncate" id="packMiniStep">Fetching pc-manifest.json...</div>
     <div class="h-1.5 rounded-full bg-[#141b2c] overflow-hidden mt-1.5"><div id="packMiniBar" class="h-full bg-gradient-to-r from-[#e5394f] to-[#f5b942] w-0 transition-all duration-150"></div></div>
   </button>

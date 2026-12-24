@@ -12,6 +12,7 @@
     running: false,
     installing: false,
     phase: 'idle',
+    packName: 'PvP Practice',
     packVersion: '7.5.8',
     mcVersion: '1.21.11',
     fabricVersion: '0.20.1',
@@ -1487,7 +1488,8 @@
     var heroSub = document.querySelector('#heroStage h1') ? document.querySelector('#heroStage h1').parentElement.parentElement.querySelector('p') : null;
     if (heroSub) heroSub.innerHTML = 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion) + ' &bull; 13 MCTiers Modes &bull; Narrator Auto-Off';
     var packTitle = document.querySelector('#packInstallModal h3');
-    if (packTitle) packTitle.textContent = 'Installing PvP Practice v' + state.packVersion;
+    if (packTitle) packTitle.textContent = 'Installing ' + state.packName + ' v' + state.packVersion;
+    if ($('packNameHero')) $('packNameHero').textContent = state.packName;
 
     if (!state.installed) {
       badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#f5b942]"></span> Modpack Not Installed';
@@ -1519,7 +1521,7 @@
       playBtn.dataset.locked = 'true';
     } else {
       playBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg> Play';
-      playBtn.className = 'px-8 py-3.5 rounded-xl btn-crimson font-bold text-base flex items-center gap-2.5 cursor-pointer';
+      playBtn.className = 'engine-btn px-8 py-3.5 rounded-xl btn-crimson font-bold text-base flex items-center gap-2.5 cursor-pointer';
       playBtn.dataset.locked = 'false';
     }
 
@@ -2284,7 +2286,7 @@
     modal.classList.remove('hidden');
 
     if (!pid) {
-      if ($('modDetailBody')) $('modDetailBody').innerHTML = '<p>' + esc(mod.desc || 'Core PvP Practice modpack file. Protected from removal.') + '</p>';
+      if ($('modDetailBody')) $('modDetailBody').innerHTML = '<p>' + esc(mod.desc || 'Core modpack file. Protected from removal.') + '</p>';
       return;
     }
 
@@ -3549,6 +3551,7 @@
     state.phase = s.phase || state.phase || 'idle';
     if (state.phase === 'launching' || state.phase === 'running') state.running = true;
     else if ((state.phase === 'stopped' || state.phase === 'idle') && !state.launching) state.running = false;
+    state.packName = s.packName || state.packName;
     state.packVersion = s.packVersion || state.packVersion;
     state.mcVersion = s.mcVersion || state.mcVersion;
     state.fabricVersion = s.fabricVersion || state.fabricVersion;
@@ -3697,7 +3700,8 @@
         state.installed = true;
         state.installing = false;
         hidePackProgress();
-        showToast(data.skipped ? 'PvP Practice v' + state.packVersion + ' is already up to date.' : 'PvP Practice v' + (data.packVersion || state.packVersion) + ' installed! Mods, Looks & Play unlocked.');
+        state.packName = data.packName || state.packName;
+        showToast(data.skipped ? state.packName + ' v' + state.packVersion + ' is already up to date.' : state.packName + ' v' + (data.packVersion || state.packVersion) + ' installed! Mods, Looks & Play unlocked.');
         advanceTourIfAt(0);
         break;
       case 'packFailed':

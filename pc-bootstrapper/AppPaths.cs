@@ -9,8 +9,12 @@ public static class AppPaths
 {
     public const string GameFolderName = "PvPPracticeData";
 
-    public static string Root { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PvPPractice");
+    /// <summary>For tests: a folder that holds everything (launcher state and game), so the real ones stay untouched.</summary>
+    private static readonly string? TestHome = Environment.GetEnvironmentVariable("SPRINTENGINE_TEST_HOME");
+
+    public static string Root { get; } = string.IsNullOrWhiteSpace(TestHome)
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PvPPractice")
+        : Path.Combine(Path.GetFullPath(TestHome), "launcher");
 
     public static string ConfigPath => Path.Combine(Root, "config.json");
     public static string AccountsPath => Path.Combine(Root, "accounts.json");
@@ -87,6 +91,8 @@ public static class AppPaths
 
     public static void ConfigureGameDir(string? configured)
     {
+        if (!string.IsNullOrWhiteSpace(TestHome))
+            configured = Path.Combine(Path.GetFullPath(TestHome), "game");
         if (!string.IsNullOrWhiteSpace(configured) && Path.IsPathFullyQualified(configured))
         {
             if (IsWritableDirectory(configured))

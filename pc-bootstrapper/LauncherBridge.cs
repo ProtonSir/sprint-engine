@@ -356,6 +356,7 @@ public sealed class LauncherBridge : IDisposable
 
         return new
         {
+            packName = PackName(managed),
             packVersion = string.IsNullOrWhiteSpace(_config.InstalledPackVersion) ? "7.5.8" : _config.InstalledPackVersion,
             mcVersion = string.IsNullOrWhiteSpace(_config.InstalledMcVersion) ? "1.21.11" : _config.InstalledMcVersion,
             fabricVersion = string.IsNullOrWhiteSpace(_config.InstalledFabricVersion) ? "0.20.1" : _config.InstalledFabricVersion,
@@ -370,6 +371,9 @@ public sealed class LauncherBridge : IDisposable
             coreFiles = managed.CoreFiles.Count,
         };
     }
+
+    private static string PackName(ManagedState managed) =>
+        string.IsNullOrWhiteSpace(managed.PackName) ? "PvP Practice" : managed.PackName;
 
     private bool IsPackInstalled(ManagedState managed) =>
         !string.IsNullOrWhiteSpace(_config.InstalledPackVersion)
@@ -439,7 +443,7 @@ public sealed class LauncherBridge : IDisposable
                 id = "core:" + record.Path,
                 projectId = pid,
                 name = Path.GetFileNameWithoutExtension(record.Path),
-                author = "PvP Practice Pack",
+                author = PackName(managed) + " Pack",
                 cat = CategoryFromPath(record.Path),
                 downloads = "",
                 installed = true,
@@ -448,7 +452,7 @@ public sealed class LauncherBridge : IDisposable
                 icon = _modrinth.GetCachedIcon(pid),
             };
         }
-        // Override .jar files under mods/ (for example PVP-Practice-7.5.8.jar) are core mods too.
+        // Override .jar files under mods/ (for example Sprint-Engine-7.6.2.jar) are core mods too.
         foreach (string file in managed.Files)
         {
             if (!file.StartsWith("mods/", StringComparison.OrdinalIgnoreCase) || !file.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))
@@ -461,7 +465,7 @@ public sealed class LauncherBridge : IDisposable
                 id = "core:" + file,
                 projectId = "",
                 name = Path.GetFileNameWithoutExtension(file),
-                author = "PvP Practice Pack",
+                author = PackName(managed) + " Pack",
                 cat = "mods",
                 downloads = "",
                 installed = true,
@@ -546,7 +550,7 @@ public sealed class LauncherBridge : IDisposable
             _lastInstallSkipped = sync.Skipped;
             _lastInstallResult = sync.Skipped ? "skipped" : sync.OfflineFallback ? "offline" : "installed";
             Log.Info($"Install flow done: pack {sync.PackVersion}, skipped={sync.Skipped}, offline={sync.OfflineFallback}, coreFiles={sync.CoreFileCount}");
-            SendEvent("packDone", new { packVersion = sync.PackVersion, skipped = sync.Skipped, offline = sync.OfflineFallback });
+            SendEvent("packDone", new { packName = PackName(ManagedFilesStore.Load()), packVersion = sync.PackVersion, skipped = sync.Skipped, offline = sync.OfflineFallback });
             return new { packVersion = sync.PackVersion, skipped = sync.Skipped, offlineFallback = sync.OfflineFallback, coreFiles = sync.CoreFileCount };
         }
         catch (OperationCanceledException)

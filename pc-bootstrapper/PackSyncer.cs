@@ -67,6 +67,7 @@ public sealed class PackSyncer
             && string.Equals(manifest.MinecraftVersion, config.InstalledMcVersion, StringComparison.OrdinalIgnoreCase)
             && string.Equals(manifest.FabricLoaderVersion, config.InstalledFabricVersion, StringComparison.OrdinalIgnoreCase)
             && string.Equals(previous.PackVersion, manifest.PackVersion, StringComparison.OrdinalIgnoreCase)
+            && (manifest.MrpackSha256.Length == 0 || IsSamePackFile(previous, manifest.MrpackSha256))
             && Directory.Exists(AppPaths.GameDir)
             && CoreHashesMatch(previous))
         {
@@ -154,6 +155,20 @@ public sealed class PackSyncer
         }
     }
 
+    /// <summary>
+    /// Packs installed by launcher 2.0.1 and older have no saved hash. They count as the same file, because applying the pack
+    /// again would put the player's changed mod settings back.
+    /// </summary>
+    private static bool IsSamePackFile(ManagedState previous, string sha256) =>
+        string.IsNullOrEmpty(previous.PackSha256) || string.Equals(previous.PackSha256, sha256, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"Sprint Engine 7.6.2" is the pack "Sprint Engine".</summary>
+    private static string PackNameOf(string? indexName, string version)
+    {
+        string name = (indexName ?? "").Trim();
+        return name.EndsWith(" " + version, StringComparison.Ordinal) ? name[..^(version.Length + 1)].Trim() : name;
+    }
+
     private static PackManifest? _lastManifest;
     public static PackManifest? LastManifest => _lastManifest;
 
@@ -200,6 +215,11 @@ public sealed class PackSyncer
         Directory.CreateDirectory(AppPaths.GameDir);
         AppPaths.EnsureGameFolders();
 
+        string packSha256;
+        using (FileStream packFile = File.OpenRead(mrpackPath))
+            packSha256 = Convert.ToHexString(await SHA256.HashDataAsync(packFile, ct)).ToLowerInvariant();
+        bool samePackFile = IsSamePackFile(previous, packSha256);
+
         using ZipArchive zip = ZipFile.OpenRead(mrpackPath);
         ZipArchiveEntry indexEntry = zip.GetEntry(IndexEntryName)
             ?? throw new InvalidDataException("The pack file does not contain modrinth.index.json.");
@@ -229,6 +249,7 @@ public sealed class PackSyncer
 
         // INSTANT LAUNCH: same versions + every core file exists with the right hash -> no downloads at all.
         if (!forceSync
+            && samePackFile
             && string.Equals(previous.PackVersion, packVersion, StringComparison.OrdinalIgnoreCase)
             && string.Equals(config.InstalledPackVersion, packVersion, StringComparison.OrdinalIgnoreCase)
             && string.Equals(previous.MinecraftVersion, minecraftVersion, StringComparison.OrdinalIgnoreCase)
@@ -250,6 +271,7 @@ public sealed class PackSyncer
         }
 
         bool skipOverrides = !forceSync
+            && samePackFile
             && string.Equals(previous.PackVersion, packVersion, StringComparison.OrdinalIgnoreCase)
             && Directory.Exists(AppPaths.GameDir)
             && previous.Files.Count > 0
@@ -431,6 +453,8 @@ public sealed class PackSyncer
         // 6. Save the managed file list + core file hashes only after everything succeeded.
         var state = new ManagedState
         {
+            PackName = PackNameOf(index.Name, packVersion),
+            PackSha256 = packSha256,
             PackVersion = packVersion,
             MinecraftVersion = minecraftVersion,
             FabricLoaderVersion = fabricVersion,

@@ -7,13 +7,14 @@ using System.Runtime.InteropServices;
 namespace SprintEngine;
 
 /// <summary>
-/// Small start-up window: logo, name and a moving line while the launcher page loads.
+/// Small start-up window: the logo, the name coming together and an engine meter that revs while the launcher page loads.
 /// It runs on its own thread, so the animation stays smooth while the main window is busy.
 /// </summary>
 public sealed class SplashForm : Form
 {
     private const int DesignWidth = 446, DesignHeight = 330, LogoSize = 144, LogoTop = 34;
-    private const double FadeInMs = 160, SwordMs = 420, FadeOutMs = 180;
+    private const double FadeInMs = 160, SwordMs = 420, NameFromMs = 140, NameMs = 460, FullMs = 110, FadeOutMs = 180;
+    private const int Blocks = 22, BlockWidth = 8, BlockGap = 2, BlockHeight = 8;
 
     /// <summary>Flying pixels of the logo: x, y in the 512 px drawing and opacity (same list as branding/make_logo.py).</summary>
     private static readonly (float X, float Y, float Alpha)[] Trail =
@@ -25,7 +26,10 @@ public sealed class SplashForm : Form
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 15 };
     private readonly bool _animate = AnimationsEnabled();
-    private readonly SolidBrush _trailBrush = new(Color.White);
+    private readonly SolidBrush _trailBrush = new(Color.White), _nameBrush = new(Color.White);
+    private readonly StringFormat _format = new(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap };
+    private Font? _title;
+    private float _firstWidth, _secondWidth;
     private Bitmap? _background;
     private Bitmap? _sword;
     private volatile bool _closeRequested;
@@ -94,6 +98,13 @@ public sealed class SplashForm : Form
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        _title = new Font("Segoe UI", Px(33), FontStyle.Bold, GraphicsUnit.Pixel);
+        using (Graphics g = CreateGraphics())
+        {
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            _firstWidth = g.MeasureString("Sprint ", _title, PointF.Empty, _format).Width;
+            _secondWidth = g.MeasureString("Engine", _title, PointF.Empty, _format).Width;
+        }
         _background = DrawBackground();
         _sword = LoadLayer("splash/sword.png");
         _clock.Restart();
@@ -105,7 +116,7 @@ public sealed class SplashForm : Form
         double now = _clock.Elapsed.TotalMilliseconds;
         if (_closeRequested && _closingSince < 0)
             _closingSince = now;
-        double fadeOut = _closingSince < 0 ? 1 : 1 - (now - _closingSince) / FadeOutMs;
+        double fadeOut = _closingSince < 0 ? 1 : 1 - (now - _closingSince - (_animate ? FullMs : 0)) / FadeOutMs;
         if (fadeOut <= 0 || (_closingSince >= 0 && !_animate))
         {
             _timer.Stop();
@@ -116,7 +127,7 @@ public sealed class SplashForm : Form
         if (!_animate)
             return;
         double opacity = Math.Min(Math.Min(1, now / FadeInMs), fadeOut);
-        if (Math.Abs(Opacity - opacity) > 0.001)
+        if (Math.Abs(Opacity - opacity) > 0.001) // the meter fills up first, then the window fades
             Opacity = opacity;
     }
 
@@ -152,20 +163,64 @@ public sealed class SplashForm : Form
             g.FillRectangle(_trailBrush, left + (int)Math.Round(x * unit), top + (int)Math.Round(y * unit), (int)Math.Round(24 * unit), (int)Math.Round(24 * unit));
         }
 
-        // Moving line: the load has no known length, so it shows activity and no made-up percentage.
-        // It also moves when Windows animations are off, or the launcher would look frozen.
-        int barWidth = Px(220), barHeight = Px(4), barLeft = (ClientSize.Width - barWidth) / 2, barTop = Px(262);
-        using var track = RoundedRect(new RectangleF(barLeft, barTop, barWidth, barHeight), barHeight / 2f);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.FillPath(Brushes.TrackColor, track);
-        double p = _clock.Elapsed.TotalMilliseconds % 1300 / 1300;
-        float part = barWidth * 0.38f, from = (float)(barLeft - part + (barWidth + part) * (0.5 - 0.5 * Math.Cos(Math.PI * p)));
-        float x0 = Math.Max(from, barLeft), x1 = Math.Min(from + part, barLeft + barWidth);
-        if (x1 - x0 > barHeight)
+        DrawName(g, now);
+        DrawMeter(g);
+    }
+
+    /// <summary>"Sprint" runs in from the left and "Engine" from the right, until they stand together.</summary>
+    private void DrawName(Graphics g, double now)
+    {
+        double t = Math.Clamp((now - NameFromMs) / NameMs, 0, 1);
+        if (t <= 0 || _title == null)
+            return;
+        double eased = 1 - Math.Pow(1 - t, 4);
+        int alpha = (int)(255 * Math.Min(1, t * 2.2)), away = (int)Math.Round((1 - eased) * Px(74));
+        float x = (ClientSize.Width - _firstWidth - _secondWidth) / 2;
+        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        _nameBrush.Color = Color.FromArgb(alpha, 238, 241, 246);
+        g.DrawString("Sprint ", _title, _nameBrush, x - away, Px(194), _format);
+        _nameBrush.Color = Color.FromArgb(alpha, 224, 62, 82);
+        g.DrawString("Engine", _title, _nameBrush, x + _firstWidth + away, Px(194), _format);
+    }
+
+    /// <summary>
+    /// The load has no known length, so the meter shows a running engine and no made-up percentage. It also moves when
+    /// Windows animations are off, or the launcher would look frozen.
+    /// </summary>
+    private void DrawMeter(Graphics g)
+    {
+        double now = _clock.Elapsed.TotalMilliseconds, level = Rev(now);
+        if (_closingSince >= 0) // the launcher is ready: full power
+            level += (1 - level) * Math.Clamp((now - _closingSince) / FullMs, 0, 1);
+        int width = Px(BlockWidth), gap = Math.Max(1, Px(BlockGap)), height = Px(BlockHeight);
+        int left = (ClientSize.Width - Blocks * (width + gap) + gap) / 2, top = Px(260);
+        double lit = level * Blocks;
+        for (int i = 0; i < Blocks; i++)
         {
-            using var piece = RoundedRect(new RectangleF(x0, barTop, x1 - x0, barHeight), barHeight / 2f);
-            g.FillPath(Brushes.Crimson, piece);
+            var block = new Rectangle(left + i * (width + gap), top, width, height);
+            g.FillRectangle(Brushes.Track, block);
+            double part = Math.Clamp(lit - i, 0, 1);
+            if (part <= 0)
+                continue;
+            Color c = i >= Blocks - 5 ? Color.FromArgb(255, 122, 134) : Color.FromArgb(224, 62, 82);
+            _trailBrush.Color = Color.FromArgb((int)(255 * part), c);
+            g.FillRectangle(_trailBrush, block);
         }
+    }
+
+    /// <summary>How far the meter is lit (0 to 1): two short revs at the start, then a running engine.</summary>
+    private static double Rev(double now)
+    {
+        (double At, double Level)[] start = { (0, 0), (260, 0), (520, .55), (720, .24), (1080, .96), (1500, .5) };
+        for (int i = 1; i < start.Length; i++)
+        {
+            if (now >= start[i].At)
+                continue;
+            double t = (now - start[i - 1].At) / (start[i].At - start[i - 1].At);
+            return start[i - 1].Level + (start[i].Level - start[i - 1].Level) * t * t * (3 - 2 * t);
+        }
+        double run = now - start[^1].At, ease = Math.Min(1, run / 500);
+        return .5 + ease * (.2 * Math.Sin(run / 330) + .05 * Math.Sin(run / 71));
     }
 
     /// <summary>Everything that does not move, drawn once.</summary>
@@ -186,17 +241,10 @@ public sealed class SplashForm : Form
             g.DrawImageUnscaled(tile, (w - logo) / 2, Px(LogoTop));
 
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using var title = new Font("Segoe UI", Px(33), FontStyle.Bold, GraphicsUnit.Pixel);
         using var small = new Font("Segoe UI", Px(13), FontStyle.Regular, GraphicsUnit.Pixel);
-        using var format = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap };
-        using var white = new SolidBrush(Color.FromArgb(238, 241, 246));
         using var muted = new SolidBrush(Color.FromArgb(143, 152, 170));
-        const string first = "Sprint ", second = "Engine", loading = "Loading launcher...";
-        float a = g.MeasureString(first, title, PointF.Empty, format).Width, b = g.MeasureString(second, title, PointF.Empty, format).Width;
-        float x = (w - a - b) / 2;
-        g.DrawString(first, title, white, x, Px(194), format);
-        g.DrawString(second, title, Brushes.Crimson, x + a, Px(194), format);
-        g.DrawString(loading, small, muted, (w - g.MeasureString(loading, small, PointF.Empty, format).Width) / 2, Px(279), format);
+        const string loading = "Starting the engine...";
+        g.DrawString(loading, small, muted, (w - g.MeasureString(loading, small, PointF.Empty, _format).Width) / 2, Px(281), _format);
         return bitmap;
     }
 
@@ -231,6 +279,8 @@ public sealed class SplashForm : Form
     /// <summary>Windows Settings > Accessibility > Visual effects > Animation effects.</summary>
     private static bool AnimationsEnabled()
     {
+        if (Environment.GetEnvironmentVariable("SPRINTENGINE_ANIMATIONS") == "on") // for tests on a PC that has them off
+            return true;
         const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
         bool on = true;
         return !SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, ref on, 0) || on;
@@ -242,6 +292,9 @@ public sealed class SplashForm : Form
         {
             _timer.Dispose();
             _trailBrush.Dispose();
+            _nameBrush.Dispose();
+            _title?.Dispose();
+            _format.Dispose();
             _background?.Dispose();
             _sword?.Dispose();
         }
@@ -250,8 +303,7 @@ public sealed class SplashForm : Form
 
     private static class Brushes
     {
-        public static readonly SolidBrush Crimson = new(Color.FromArgb(224, 62, 82));
-        public static readonly SolidBrush TrackColor = new(Color.FromArgb(38, 43, 56));
+        public static readonly SolidBrush Track = new(Color.FromArgb(38, 43, 56));
     }
 
     [DllImport("dwmapi.dll")]

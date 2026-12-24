@@ -10,7 +10,7 @@ public static class AppInfo
 {
     public const string Name = "Sprint Engine";
 
-    /// <summary>The version from SprintEngine.csproj, for example 2.0.1.</summary>
+    /// <summary>The version from SprintEngine.csproj, for example 2.0.2.</summary>
     public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
 
     public static readonly string UserAgent = "SprintEngine/" + Version + " (github.com/ProtonSir/sprint-engine)";

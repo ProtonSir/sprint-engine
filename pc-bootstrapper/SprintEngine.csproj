@@ -10,7 +10,7 @@
     <AssemblyName>SprintEngine</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.0.1</Version>
+    <Version>2.0.2</Version>
     <AssemblyTitle>Sprint Engine</AssemblyTitle>
     <Product>Sprint Engine</Product>
     <Company>Sprint Engine</Company>

@@ -5,7 +5,7 @@
 #define MyAppName "Sprint Engine"
 ; The build passes the version from SprintEngine.csproj: ISCC /DMyAppVersion=x.y.z
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.1"
+  #define MyAppVersion "2.0.2"
 #endif
 #define MyAppPublisher "Sprint Engine"
 #define MyAppExeName "SprintEngine.exe"

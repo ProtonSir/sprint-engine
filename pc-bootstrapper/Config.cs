@@ -151,6 +151,14 @@ public sealed class ManagedState
     [JsonPropertyName("fabric_loader_version")]
     public string FabricLoaderVersion { get; set; } = "";
 
+    /// <summary>The pack's own name, for example "Sprint Engine".</summary>
+    [JsonPropertyName("pack_name")]
+    public string PackName { get; set; } = "";
+
+    /// <summary>SHA-256 of the installed .mrpack: another pack file with the same version is still an update.</summary>
+    [JsonPropertyName("pack_sha256")]
+    public string PackSha256 { get; set; } = "";
+
     /// <summary>All files the pack installed (mods + overrides). Used to clean stale files.</summary>
     [JsonPropertyName("files")]
     public List<string> Files { get; set; } = new();
