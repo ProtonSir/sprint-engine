@@ -5,6 +5,14 @@ using System.Security.Cryptography;
 
 namespace SprintEngine;
 
+/// <summary>Reports at once on the calling thread (Progress&lt;T&gt; would post to the window).</summary>
+public sealed class InlineProgress<T> : IProgress<T>
+{
+    private readonly Action<T> _handler;
+    public InlineProgress(Action<T> handler) => _handler = handler;
+    public void Report(T value) => _handler(value);
+}
+
 /// <summary>
 /// Streaming file downloader with HTTP Range resume, a .part file, hash checking and
 /// exponential retry (3 tries). Used for the pack, core mods and Modrinth mods.

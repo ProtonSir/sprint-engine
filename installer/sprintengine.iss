@@ -1,6 +1,6 @@
 ; Sprint Engine - Inno Setup 6 installer script
 ; Build: ISCC.exe installer\sprintengine.iss   (SprintEngine.exe must be in ..\publish first)
-; The launcher updates itself with this setup: /SILENT /UPDATE=1 /DIR=<its folder> (pc-bootstrapper/LauncherUpdater.cs).
+; The launcher updates itself with this setup: /VERYSILENT /UPDATE=1 /DIR=<its folder> (pc-bootstrapper/LauncherUpdater.cs).
 ; The user can pick the launcher folder. Shortcuts and the uninstaller are registered here.
 
 #define MyAppName "Sprint Engine"

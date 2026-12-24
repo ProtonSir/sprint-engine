@@ -201,8 +201,6 @@ public static class GameBridgeSync
 
     private static void WriteAtomic(string path, string content)
     {
-        string temp = path + ".tmp";
-        File.WriteAllText(temp, content, Encoding.UTF8);
-        File.Move(temp, path, true);
+        SafeFile.Write(path, content);
     }
 }

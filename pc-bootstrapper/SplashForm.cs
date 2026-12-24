@@ -33,6 +33,9 @@ public sealed class SplashForm : Form
     private Bitmap? _background;
     private Bitmap? _sword;
     private volatile bool _closeRequested;
+    private volatile string _status = "Starting the engine";
+    private double _progress = -1;
+    private Font? _small;
     private double _closingSince = -1;
 
     private SplashForm()
@@ -71,6 +74,13 @@ public sealed class SplashForm : Form
         return handle;
     }
 
+    /// <summary>The line under the meter. With a progress (0 to 1) the meter shows that. Safe to call from any thread.</summary>
+    public void SetStatus(string status, double progress)
+    {
+        Volatile.Write(ref _progress, progress);
+        _status = status;
+    }
+
     /// <summary>Fades the splash out. Safe to call from any thread.</summary>
     public void RequestClose() => _closeRequested = true;
 
@@ -99,6 +109,7 @@ public sealed class SplashForm : Form
     {
         base.OnLoad(e);
         _title = new Font("Segoe UI", Px(33), FontStyle.Bold, GraphicsUnit.Pixel);
+        _small = new Font("Segoe UI", Px(13), FontStyle.Regular, GraphicsUnit.Pixel);
         using (Graphics g = CreateGraphics())
         {
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
@@ -165,6 +176,9 @@ public sealed class SplashForm : Form
 
         DrawName(g, now);
         DrawMeter(g);
+        string status = _status;
+        _nameBrush.Color = Color.FromArgb(143, 152, 170);
+        g.DrawString(status, _small!, _nameBrush, (ClientSize.Width - g.MeasureString(status, _small!, PointF.Empty, _format).Width) / 2, Px(281), _format);
     }
 
     /// <summary>"Sprint" runs in from the left and "Engine" from the right, until they stand together.</summary>
@@ -184,12 +198,13 @@ public sealed class SplashForm : Form
     }
 
     /// <summary>
-    /// The load has no known length, so the meter shows a running engine and no made-up percentage. It also moves when
-    /// Windows animations are off, or the launcher would look frozen.
+    /// The load has no known length, so the meter shows a running engine and no made-up percentage. An update has one:
+    /// there the meter shows the download. The meter also moves when Windows animations are off, or the
+    /// launcher would look frozen.
     /// </summary>
     private void DrawMeter(Graphics g)
     {
-        double now = _clock.Elapsed.TotalMilliseconds, level = Rev(now);
+        double now = _clock.Elapsed.TotalMilliseconds, progress = Volatile.Read(ref _progress), level = progress >= 0 ? progress : Rev(now);
         if (_closingSince >= 0) // the launcher is ready: full power
             level += (1 - level) * Math.Clamp((now - _closingSince) / FullMs, 0, 1);
         int width = Px(BlockWidth), gap = Math.Max(1, Px(BlockGap)), height = Px(BlockHeight);
@@ -239,12 +254,6 @@ public sealed class SplashForm : Form
         }
         using (Bitmap tile = LoadLayer("splash/tile.png"))
             g.DrawImageUnscaled(tile, (w - logo) / 2, Px(LogoTop));
-
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using var small = new Font("Segoe UI", Px(13), FontStyle.Regular, GraphicsUnit.Pixel);
-        using var muted = new SolidBrush(Color.FromArgb(143, 152, 170));
-        const string loading = "Starting the engine...";
-        g.DrawString(loading, small, muted, (w - g.MeasureString(loading, small, PointF.Empty, _format).Width) / 2, Px(281), _format);
         return bitmap;
     }
 
@@ -294,6 +303,7 @@ public sealed class SplashForm : Form
             _trailBrush.Dispose();
             _nameBrush.Dispose();
             _title?.Dispose();
+            _small?.Dispose();
             _format.Dispose();
             _background?.Dispose();
             _sword?.Dispose();
@@ -320,14 +330,26 @@ public sealed class SplashHandle
     private readonly object _lock = new();
     private SplashForm? _form;
     private bool _closed;
+    private (string Text, double Progress)? _status;
 
     internal void Attach(SplashForm form)
     {
         lock (_lock)
         {
             _form = form;
+            if (_status is { } status)
+                form.SetStatus(status.Text, status.Progress);
             if (_closed)
                 form.RequestClose();
+        }
+    }
+
+    public void Show(string status, double progress = -1)
+    {
+        lock (_lock)
+        {
+            _status = (status, progress);
+            _form?.SetStatus(status, progress);
         }
     }
 

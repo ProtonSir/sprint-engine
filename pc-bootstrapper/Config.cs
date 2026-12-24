@@ -93,6 +93,28 @@ public static class UserName
     public static bool IsValid(string? name) => !string.IsNullOrEmpty(name) && Pattern.IsMatch(name);
 }
 
+/// <summary>
+/// Writes a file in one step: a reader never sees half of it, and it survives a crash. One write at a time, because the
+/// page can send two settings at once.
+/// </summary>
+public static class SafeFile
+{
+    private static readonly object Lock = new();
+
+    public static void Write(string path, string text)
+    {
+        lock (Lock)
+        {
+            string temp = path + ".tmp";
+            File.WriteAllText(temp, text);
+            File.Move(temp, path, true);
+        }
+    }
+
+    public static void WriteLines(string path, IEnumerable<string> lines) =>
+        Write(path, string.Join(Environment.NewLine, lines) + Environment.NewLine);
+}
+
 public static class ConfigStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
@@ -122,9 +144,7 @@ public static class ConfigStore
     {
         config.Normalize();
         Directory.CreateDirectory(AppPaths.Root);
-        string temp = AppPaths.ConfigPath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(config, Options));
-        File.Move(temp, AppPaths.ConfigPath, true);
+        SafeFile.Write(AppPaths.ConfigPath, JsonSerializer.Serialize(config, Options));
     }
 }
 
@@ -206,9 +226,7 @@ public static class ManagedFilesStore
     public static void Save(ManagedState state)
     {
         Directory.CreateDirectory(AppPaths.Root);
-        string temp = AppPaths.ManagedFilesPath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(state, Options));
-        File.Move(temp, AppPaths.ManagedFilesPath, true);
+        SafeFile.Write(AppPaths.ManagedFilesPath, JsonSerializer.Serialize(state, Options));
     }
 }
 
@@ -257,8 +275,6 @@ public static class ExtraModsStore
     public static void Save(List<ExtraModRecord> records)
     {
         Directory.CreateDirectory(AppPaths.Root);
-        string temp = AppPaths.ExtraModsPath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(records, Options));
-        File.Move(temp, AppPaths.ExtraModsPath, true);
+        SafeFile.Write(AppPaths.ExtraModsPath, JsonSerializer.Serialize(records, Options));
     }
 }

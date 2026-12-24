@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using Microsoft.Win32;
 
 namespace SprintEngine;
@@ -161,7 +160,6 @@ public static class HardwareAutoTuner
         if (!config.AutoTuneApplied)
         {
             GameOptions.ApplyHardwareDefaults(gameDir, profile);
-            TryTuneSodiumOptions(gameDir, profile);
             config.AutoTuneApplied = true;
             ConfigStore.Save(config);
             Log.Info($"HardwareAutoTuner: applied first-run {profile.Tier} video defaults (VSync=OFF, maxFps={profile.TargetMaxFps}, rd={profile.RenderDistance}).");
@@ -225,23 +223,6 @@ public static class HardwareAutoTuner
             Log.Info($"HardwareAutoTuner: OS disk cache warm-up finished ({totalRead / (1024 * 1024)} MB across {targets.Count} files).");
         }
         catch { }
-    }
-
-    private static void TryTuneSodiumOptions(string gameDir, HardwareProfile profile)
-    {
-        try
-        {
-            string sodiumPath = Path.Combine(gameDir, "config", "sodium-options.json");
-            if (!File.Exists(sodiumPath)) return;
-            string raw = File.ReadAllText(sodiumPath);
-            using JsonDocument doc = JsonDocument.Parse(raw);
-            // Keep existing Sodium config intact unless we need to ensure chunk builder threads are sane on low-end PCs.
-            Log.Info("HardwareAutoTuner: sodium-options.json verified present (" + profile.Tier + ").");
-        }
-        catch (Exception ex)
-        {
-            Log.Warn("HardwareAutoTuner: sodium-options check skipped: " + ex.Message);
-        }
     }
 
     private static int DetectRefreshRateHz()

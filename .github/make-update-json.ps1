@@ -5,12 +5,8 @@ function Describe([string]$path) {
   $f = Get-Item $path
   [ordered]@{ url = "$BaseUrl/$($f.Name)"; sha256 = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower(); size = $f.Length }
 }
-[string[]]$notes = [IO.File]::ReadAllLines("$PSScriptRoot/../docs/whats-new.txt") | Where-Object { $_.Trim() }
-if ($notes.Count -eq 0) { throw 'docs/whats-new.txt is empty' }
 $info = [ordered]@{
   version = $Version
-  page    = "https://github.com/ProtonSir/sprint-engine/releases/tag/v$Version"
-  notes   = $notes
   setup   = Describe $Setup
   exe     = Describe $Exe
 }

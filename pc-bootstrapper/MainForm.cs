@@ -7,8 +7,10 @@ namespace SprintEngine;
 /// <summary>Full-window launcher window: native dark titlebar + WebView2 host for wwwroot/index.html.</summary>
 public sealed class MainForm : Form
 {
-    private const string AppHost = "pvppractice.local";
-    private const string FilesHost = "userfiles.pvppractice.local";
+    /// <summary>".example" on purpose: Windows searches the network for a ".local" name, which cost 2 seconds at every start.</summary>
+    private const string AppHost = "sprintengine.example";
+    private const string OldAppHost = "pvppractice.local"; // until 2.0.2
+    private const string FilesHost = "userfiles.sprintengine.example";
 
     private readonly CliOptions _options;
     private readonly WebView2 _web = new();
@@ -18,12 +20,18 @@ public sealed class MainForm : Form
     public LauncherBridge? Bridge => _bridge;
     public bool PageReady { get; private set; }
 
+    /// <summary>True when a new launcher version was installed at the start: this one closes without showing its window.</summary>
+    public Task<bool> StartUpdate { get; }
+
     public MainForm(CliOptions options, SplashHandle? splash = null)
     {
         _options = options;
         _splash = splash;
         if (splash != null)
             Opacity = 0; // unseen until the page is drawn (a cloaked or hidden window would not draw it at all)
+        StartUpdate = splash == null || options.UpdateResult != null
+            ? Task.FromResult(false)
+            : Task.Run(() => LauncherUpdater.UpdateAtStartAsync(splash));
         Text = AppInfo.Name;
         FormBorderStyle = FormBorderStyle.None;
         BackColor = Color.FromArgb(7, 10, 18);
@@ -50,6 +58,11 @@ public sealed class MainForm : Form
         Controls.Add(_web);
 
         Load += async (_, _) => await InitWebViewAsync();
+        Load += async (_, _) =>
+        {
+            if (await StartUpdate)
+                Close();
+        };
         FormClosed += (_, _) =>
         {
             _splash?.Close();
@@ -95,7 +108,8 @@ public sealed class MainForm : Form
     private async Task RevealAfterAsync(int milliseconds)
     {
         await Task.Delay(milliseconds);
-        RevealAfterSplash();
+        if (!await StartUpdate)
+            RevealAfterSplash();
     }
 
     public void StartWindowDrag()
@@ -243,6 +257,8 @@ public sealed class MainForm : Form
             WebAssets.Extract();
             Directory.CreateDirectory(AppPaths.UserFilesDir);
 
+            string movedMark = Path.Combine(AppPaths.WebViewDataDir, "saved-looks-moved");
+            bool moveSavedLooks = Directory.Exists(AppPaths.WebViewDataDir) && !File.Exists(movedMark);
             CoreWebView2Environment environment = await CoreWebView2Environment.CreateAsync(null, AppPaths.WebViewDataDir);
             await _web.EnsureCoreWebView2Async(environment);
             CoreWebView2 core = _web.CoreWebView2;
@@ -257,6 +273,10 @@ public sealed class MainForm : Form
 
             core.SetVirtualHostNameToFolderMapping(AppHost, AppPaths.WebDir, CoreWebView2HostResourceAccessKind.Allow);
             core.SetVirtualHostNameToFolderMapping(FilesHost, AppPaths.UserFilesDir, CoreWebView2HostResourceAccessKind.Allow);
+
+            if (moveSavedLooks)
+                await MoveSavedLooksAsync(core);
+            File.WriteAllText(movedMark, "");
 
             _bridge = new LauncherBridge(_options, this);
 
@@ -286,7 +306,6 @@ public sealed class MainForm : Form
                         BrowserLauncher.Open(e.Uri, _bridge?.Config.PreferredBrowser ?? "chrome");
                 }
             };
-            core.DocumentTitleChanged += (_, _) => { };
 
             // The page posts {action:"hello"} when its script is running.
             core.WebMessageReceived += (_, e) =>
@@ -320,6 +339,32 @@ public sealed class MainForm : Form
         }
     }
 
+    /// <summary>The page keeps saved skins and capes under its address, so they are carried over from the old address once.</summary>
+    private static async Task MoveSavedLooksAsync(CoreWebView2 core)
+    {
+        try
+        {
+            core.SetVirtualHostNameToFolderMapping(OldAppHost, AppPaths.WebDir, CoreWebView2HostResourceAccessKind.Allow);
+            var loaded = new TaskCompletionSource();
+            void OnLoaded(object? sender, CoreWebView2NavigationCompletedEventArgs e) => loaded.TrySetResult();
+            core.NavigationCompleted += OnLoaded;
+            core.Navigate("https://" + OldAppHost + "/logo.png");
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(6));
+            core.NavigationCompleted -= OnLoaded;
+            string saved = await core.ExecuteScriptAsync("Object.fromEntries(['pvp_saved_skins_v1','pvp_saved_capes_v1'].map(k => [k, localStorage.getItem(k)]).filter(e => e[1]))");
+            core.ClearVirtualHostNameToFolderMapping(OldAppHost);
+            if (saved is "{}" or "null")
+                return;
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(
+                "for (const [k, v] of Object.entries(" + saved + ")) if (location.host === '" + AppHost + "' && !localStorage.getItem(k)) localStorage.setItem(k, v);");
+            Log.Info("Saved skins and capes moved to the new page address.");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Saved skins and capes were not moved: " + ex.Message);
+        }
+    }
+
     /// <summary>Posts a JSON message to the page. Safe to call from any thread.</summary>
     public void PostJson(string json)
     {
@@ -332,12 +377,21 @@ public sealed class MainForm : Form
         }
         try
         {
+            WakePage();
             _web.CoreWebView2?.PostWebMessageAsJson(json);
         }
         catch (Exception ex)
         {
             Log.Warn("PostWebMessageAsJson failed: " + ex.Message);
         }
+    }
+
+    private void WakePage()
+    {
+        if (_web.CoreWebView2 is not { IsSuspended: true } core)
+            return;
+        core.Resume();
+        core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
     }
 
     public async Task<string> ExecuteScriptAsync(string script)
@@ -355,10 +409,24 @@ public sealed class MainForm : Form
         }
     }
 
-    public void HideForGame()
+    /// <summary>The hidden page sleeps and gives its memory back, so the game has it.</summary>
+    public async void HideForGame()
     {
         Log.Info("Launch behavior 'minimize': hiding the launcher while Minecraft runs.");
+        _web.Visible = false; // before Hide(): the page can only sleep when its own control was told to hide
         Hide();
+        try
+        {
+            CoreWebView2 core = _web.CoreWebView2;
+            core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+            bool asleep = await core.TrySuspendAsync();
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+            Log.Info(asleep ? "The hidden page sleeps." : "The hidden page stays awake.");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("The hidden page stays awake: " + ex.Message);
+        }
     }
 
     public void RestoreAfterGame()
@@ -366,7 +434,9 @@ public sealed class MainForm : Form
         Log.Info("Minecraft exited: restoring the launcher window.");
         if (IsDisposed)
             return;
+        WakePage();
         Show();
+        _web.Visible = true;
         if (WindowState == FormWindowState.Minimized)
             WindowState = FormWindowState.Maximized;
         else if (WindowState == FormWindowState.Maximized)

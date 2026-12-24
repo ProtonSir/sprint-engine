@@ -109,6 +109,7 @@
     var el = $('toast');
     if (!el) return;
     var text = String(msg == null ? '' : msg);
+    if (!text) return;
     $('toastMsg').textContent = text;
     el.style.borderColor = isError ? 'rgba(229, 57, 79, 0.85)' : 'rgba(229, 57, 79, 0.45)';
     el.classList.remove('hidden');
@@ -664,24 +665,6 @@
     });
   }
 
-  function makeCapePreviewFromTexture(textureUrl) {
-    return new Promise(function (resolve) {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var c = document.createElement('canvas');
-          c.width = 10; c.height = 16;
-          var g = c.getContext('2d');
-          g.imageSmoothingEnabled = false;
-          g.drawImage(img, -1, -1);
-          resolve(c.toDataURL('image/png'));
-        } catch (e) { resolve(''); }
-      };
-      img.onerror = function () { resolve(''); };
-      img.src = textureUrl;
-    });
-  }
-
   function makeFallbackHeadUrl(name) {
     var c = document.createElement('canvas');
     c.width = 48; c.height = 48;
@@ -1178,8 +1161,6 @@
       img.classList.toggle('mix-blend-luminosity', mode === 'blend');
       img.style.filter = mode === 'blend' ? 'grayscale(100%) contrast(1.05)' : '';
     });
-    var customPrev = $('customBgPreviewImg');
-    if (customPrev) customPrev.style.filter = mode === 'blend' ? 'grayscale(100%) contrast(1.05)' : '';
     if (currentHeroBgUrl) {
       var activeLayer = activeHeroBgLayer === 0 ? layers[0] : layers[1];
       if (activeLayer) activeLayer.style.opacity = getHeroBgTargetOpacity();
@@ -1187,12 +1168,12 @@
     if (mode === 'adaptive') {
       tint.style.background = 'radial-gradient(circle at 50% 45%, transparent 35%, rgba(7, 10, 18, 0.55) 100%)';
       tint.style.mixBlendMode = 'normal';
-      bAdaptive.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/12 text-white border border-white/20 cursor-pointer';
+      bAdaptive.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/[0.12] text-white border border-white/20 cursor-pointer';
       bBlend.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer';
     } else {
       tint.style.background = 'radial-gradient(circle at 50% 55%, rgba(var(--ambient-1), 0.28), transparent 65%), linear-gradient(135deg, rgba(var(--ambient-1), 0.20), rgba(var(--ambient-2), 0.14))';
       tint.style.mixBlendMode = 'soft-light';
-      bBlend.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/12 text-white border border-white/20 cursor-pointer';
+      bBlend.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/[0.12] text-white border border-white/20 cursor-pointer';
       bAdaptive.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer';
     }
   }
@@ -1372,7 +1353,7 @@
         div.innerHTML = '<div class="w-16 h-16 rounded-2xl bg-[#101624] border border-dashed border-[#32415f] flex items-center justify-center mb-3 text-[#8f9bb3]">' +
           '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>' +
           '<div class="font-display text-xl font-bold text-white">No Account Added Yet</div>' +
-          '<div class="text-xs text-[#8f9bb3] mt-1 max-w-xs">Add a Microsoft or Local Minecraft account to unlock Play.</div>';
+          '<div class="text-xs text-[#8f9bb3] mt-1 max-w-xs">Add an account to play.</div>';
         stage.appendChild(div);
       }
       return;
@@ -1433,8 +1414,8 @@
       node.style.pointerEvents = pe;
 
       var pillHtml = isCenter
-        ? '<span class="skins-pill char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/92 hover:bg-[#e5394f] border border-[#e5394f]/65 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm flex items-center gap-1 transition-colors" style="pointer-events:auto;cursor:pointer"><span>&#10024; Skins &amp; Capes</span></span>'
-        : '<span class="char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/92 border border-[#222c41] text-[10px] font-semibold text-white shadow-lg flex items-center gap-1" style="pointer-events:none"><span class="text-[#e5394f]">&#8646;</span> Switch</span>';
+        ? '<span class="skins-pill char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/[0.92] hover:bg-[#e5394f] border border-[#e5394f]/65 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm flex items-center gap-1 transition-colors" style="pointer-events:auto;cursor:pointer"><span>&#10024; Skins &amp; Capes</span></span>'
+        : '<span class="char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/[0.92] border border-[#222c41] text-[10px] font-semibold text-white shadow-lg flex items-center gap-1" style="pointer-events:none"><span class="text-[#e5394f]">&#8646;</span> Switch</span>';
 
       var sidePose = offset < 0 ? 'left' : 'right';
       var prevSide = prevAccountSides[acc.id] || null;
@@ -1451,7 +1432,7 @@
       if (isCenter) {
         node.innerHTML = '<div class="carousel-inner">' +
           '<div class="px-2.5 py-0.5 rounded-md bg-[#070a12]/80 border border-[#222c41] text-xs font-bold text-white mb-1.5 tracking-wide flex items-center gap-1.5 whitespace-nowrap"><span>' + esc(acc.name) + '</span>' +
-          (acc.googleLinked ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-[#f5b942]/20 text-[#f5b942] font-mono">SYNCED</span>' : '') + '</div>' +
+          (acc.googleLinked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f5b942]/20 text-[#f5b942] font-mono">SYNCED</span>' : '') + '</div>' +
           '<div class="char3d-center" style="width:260px;height:340px"></div>' +
           pillHtml + '</div>';
         var centerBox = node.querySelector('.char3d-center');
@@ -1486,7 +1467,7 @@
     var verSpan = document.querySelector('#heroStage h1 + span');
     if (verSpan) verSpan.textContent = 'v' + state.packVersion;
     var heroSub = document.querySelector('#heroStage h1') ? document.querySelector('#heroStage h1').parentElement.parentElement.querySelector('p') : null;
-    if (heroSub) heroSub.innerHTML = 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion) + ' &bull; 13 MCTiers Modes &bull; Narrator Auto-Off';
+    if (heroSub) heroSub.innerHTML = 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion);
     var packTitle = document.querySelector('#packInstallModal h3');
     if (packTitle) packTitle.textContent = 'Installing ' + state.packName + ' v' + state.packVersion;
     if ($('packNameHero')) $('packNameHero').textContent = state.packName;
@@ -1666,9 +1647,9 @@
 
     if (state.rightTab === 'friends') {
       tabBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.04] text-[#8f9bb3] hover:text-white border border-white/10 transition cursor-pointer';
-      tabFriends.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/12 text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center gap-1.5 transition cursor-pointer';
+      tabFriends.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/[0.12] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center gap-1.5 transition cursor-pointer';
     } else {
-      tabBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/12 text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition cursor-pointer';
+      tabBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/[0.12] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition cursor-pointer';
       tabFriends.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.04] text-[#8f9bb3] hover:text-white border border-white/10 flex items-center gap-1.5 transition cursor-pointer';
     }
 
@@ -1821,9 +1802,9 @@
       container.innerHTML = entries.map(function (p) {
         var isMe = !!(acc && p.name && p.name.toLowerCase() === acc.name.toLowerCase());
         var color = p.rank === 1 ? '#f5b942' : p.rank === 2 ? '#e2e8f0' : p.rank === 3 ? '#f97316' : '#8f9bb3';
-        return '<div class="px-3.5 py-2.5 rounded-xl border transition ' + (isMe ? 'bg-white/[0.09] border-white/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]' : 'bg-[#101624]/88 border-white/[0.08] hover:bg-white/[0.05] hover:border-white/15') + ' flex items-center justify-between gap-2.5">' +
+        return '<div class="px-3.5 py-2.5 rounded-xl border transition ' + (isMe ? 'bg-white/[0.09] border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]' : 'bg-[#101624]/[0.88] border-white/[0.08] hover:bg-white/[0.05] hover:border-white/15') + ' flex items-center justify-between gap-2.5">' +
           '<div class="flex items-center gap-3 min-w-0"><span class="font-display text-base font-bold w-8 text-center shrink-0" style="color:' + (isMe ? '#ffffff' : color) + '">#' + p.rank + '</span>' +
-          '<div class="w-8 h-8 rounded-lg bg-[#141b2c] border border-white/12 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">' + avatarImgHtml(p.name, p.uuid, p.skin, 64) + '</div>' +
+          '<div class="w-8 h-8 rounded-lg bg-[#141b2c] border border-white/[0.12] flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">' + avatarImgHtml(p.name, p.uuid, p.skin, 64) + '</div>' +
           '<div class="min-w-0"><div class="text-[13px] font-bold text-white truncate leading-snug">' + esc(p.name) + ' ' + (isMe ? '<span class="text-[11px] font-semibold text-[#2fc96b]">(You)</span>' : '') + '</div>' +
           '<div class="text-[11px] text-[#8f9bb3] mt-0.5">&#128293; ' + (p.streak || 0) + 'd streak</div></div></div>' +
           '<div class="flex items-center gap-2.5 shrink-0"><span class="font-mono text-[13px] font-bold text-white">' + fmtNum(p.points) + '</span>' +
@@ -1848,7 +1829,7 @@
     }
 
     if (footer) {
-      var statusText = data.status === 'ok' ? 'Showing Top 10 \u2022 Live Season Rankings' : 'Offline \u2022 Showing Last Rankings';
+      var statusText = data.status === 'ok' ? 'Top 10' : 'Offline';
       footer.innerHTML = esc(statusText) + (data.season ? ' \u2022 ' + esc(data.season) : '');
     }
   }
@@ -1893,7 +1874,7 @@
         : '<span class="px-2 py-0.5 rounded-md bg-[#141b2c] border border-[#222c41] text-[#8f9bb3] text-[11px] font-bold" title="Not played yet">&mdash;</span>';
       return '<div class="px-3 py-2.5 rounded-xl bg-[#101624] border border-white/[0.08] flex items-center justify-between gap-2"><span class="text-[13px] font-medium text-gray-200 truncate">' + esc(pair[1]) + '</span>' + badge + '</div>';
     }).join('');
-    var summaryTile = '<div class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#e5394f]/12 to-[#101624] border border-[#e5394f]/30 flex items-center justify-between gap-2"><span class="text-[13px] font-semibold text-white truncate">Tiered</span><span class="px-2 py-0.5 rounded-md bg-[#e5394f]/20 text-[#ff6b7d] text-[11px] font-bold">' + playedCount + '/' + MCTIER_MODES.length + '</span></div>';
+    var summaryTile = '<div class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#e5394f]/[0.12] to-[#101624] border border-[#e5394f]/30 flex items-center justify-between gap-2"><span class="text-[13px] font-semibold text-white truncate">Tiered</span><span class="px-2 py-0.5 rounded-md bg-[#e5394f]/20 text-[#ff6b7d] text-[11px] font-bold">' + playedCount + '/' + MCTIER_MODES.length + '</span></div>';
     box.innerHTML = (playedCount > 0 ? '' : '<div class="col-span-full p-3 rounded-xl bg-[#101624] border border-[#222c41] text-xs text-[#8f9bb3]">No MCTiers mode ranks cached for ' + esc(my.name || 'this player') + ' yet. Play a ranked match to get a tier.</div>') + cards + summaryTile;
   }
 
@@ -1980,7 +1961,7 @@
     }
     if (ib) {
       ib.className = state.onlyInstalledMods
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/12 text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] cursor-pointer whitespace-nowrap transition flex items-center gap-1.5'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/[0.12] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] cursor-pointer whitespace-nowrap transition flex items-center gap-1.5'
         : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8f9bb3] hover:text-white border border-transparent cursor-pointer whitespace-nowrap transition flex items-center gap-1.5';
     }
     if (inp) {
@@ -2421,8 +2402,8 @@
       var catName = state.modCategory === 'resourcepacks' ? 'resource packs' : (state.modCategory === 'shaders' ? 'shaders' : 'mods');
       grid.innerHTML = '<div class="col-span-full pvp-card p-8 text-center text-xs text-[#8f9bb3]">' +
         (state.onlyInstalledMods
-          ? ('No installed ' + catName + ' found' + (q ? (' matching "' + esc(q) + '"') : '') + '. Switch to Modrinth to browse &amp; install.')
-          : ('No verified Modrinth ' + catName + ' found' + (q ? (' for "' + esc(q) + '"') : '') + '. CurseForge and local .jar uploads are blocked.')) + '</div>';
+          ? ('No installed ' + catName + ' found' + (q ? (' matching "' + esc(q) + '"') : '') + '.')
+          : ('No verified Modrinth ' + catName + ' found' + (q ? (' for "' + esc(q) + '"') : '') + '.')) + '</div>';
       return;
     }
 
@@ -2494,7 +2475,7 @@
         if (state.modsLoadingMore) {
           mFooter.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin inline-block"></span>Loading more ' + catTag + ' ' + catLabel + '...</span>';
         } else if (state.modsHasMore) {
-          mFooter.innerHTML = '<div class="inline-flex flex-col items-center gap-2.5"><span>Showing ' + items.length + (state.modsTotalHits ? (' of ' + fmtNum(state.modsTotalHits)) : '') + ' compatible ' + catTag + ' ' + catLabel + ' &bull; Scroll down to load more&hellip;</span><button type="button" id="loadMoreModsBtn" class="px-4 py-1.5 rounded-xl btn-ghost-pvp text-xs font-semibold hover:text-white cursor-pointer">Load More</button></div>';
+          mFooter.innerHTML = '<div class="inline-flex flex-col items-center gap-2.5"><span>Showing ' + items.length + (state.modsTotalHits ? (' of ' + fmtNum(state.modsTotalHits)) : '') + ' compatible ' + catTag + ' ' + catLabel + '</span><button type="button" id="loadMoreModsBtn" class="px-4 py-1.5 rounded-xl btn-ghost-pvp text-xs font-semibold hover:text-white cursor-pointer">Load More</button></div>';
           var lmb = $('loadMoreModsBtn');
           if (lmb) {
             markBound(lmb, 'click');
@@ -2953,7 +2934,7 @@
       if (!list.length) {
         sGrid.innerHTML = '<div class="col-span-full pvp-surface p-7 text-center space-y-2">' +
           '<div class="text-sm font-bold text-white">No Saved Skins Yet</div>' +
-          '<p class="text-xs text-[#8f9bb3]">Click &#9733; Save on any Discover skin or upload your own .png skin — custom uploads are always saved here automatically.</p></div>';
+          '<p class="text-xs text-[#8f9bb3]">Save a skin in Discover, or upload your own .png.</p></div>';
       } else {
         sGrid.innerHTML = list.map(function (s, idx) {
           var localSkin = !s.dataUrl ? findLocalSkinUrl(s.ign || s.name) : '';
@@ -2997,7 +2978,7 @@
         } else if (visibleSkins.length < filteredSkins.length) {
           sFooter.textContent = 'Showing ' + visibleSkins.length + ' of ' + filteredSkins.length + ' skins • Scroll down to load more…';
         } else {
-          sFooter.textContent = 'Showing all ' + filteredSkins.length + ' matching skins • Type any keyword or Minecraft username above.';
+          sFooter.textContent = '' + filteredSkins.length + ' skins';
         }
       }
       if ($('looksLibraryHint') && !isCapesTab) {
@@ -3013,7 +2994,7 @@
       if (!cList.length) {
         cGrid.innerHTML = '<div class="col-span-full pvp-surface p-7 text-center space-y-2">' +
           '<div class="text-sm font-bold text-white">No Saved Capes Yet</div>' +
-          '<p class="text-xs text-[#8f9bb3]">Star any cape in Discover or upload a custom .png cape to save it here.</p></div>';
+          '<p class="text-xs text-[#8f9bb3]">Save a cape in Discover, or upload your own .png.</p></div>';
       } else {
         cGrid.innerHTML = cList.map(function (c, idx) {
           var prev = c.dataUrl ? '' : makeCapePreviewUrl(c.id);
@@ -3034,7 +3015,7 @@
         return true;
       });
       if (!discoverCapes.length) {
-        cGrid.innerHTML = '<div class="col-span-full pvp-surface p-6 text-center text-xs text-[#8f9bb3]">No built-in capes matched "' + esc(capeQ) + '". Press Search on any Minecraft username to check capes.dev.</div>';
+        cGrid.innerHTML = '<div class="col-span-full pvp-surface p-6 text-center text-xs text-[#8f9bb3]">No built-in capes matched "' + esc(capeQ) + '". Press Search to look up a player.</div>';
       } else {
         cGrid.innerHTML = discoverCapes.map(function (c) {
           var on = activeCapeId === c.id;
@@ -3074,7 +3055,7 @@
     if (note) {
       note.textContent = state.looksPreviewApply
         ? 'Preview only \u2014 click "' + (state.looksPreviewApply.type === 'cape' ? 'Apply Previewed Cape' : 'Apply Previewed Skin') + '" to save it.'
-        : 'Drag the preview to rotate 360\u00b0. Pick an animation preset above.';
+        : 'Drag to rotate';
     }
     updateLooksApplyButton();
 
@@ -3184,7 +3165,7 @@
     if (state.accounts.length === 0) {
       grid.innerHTML = '<div class="col-span-full pvp-card p-8 text-center space-y-2 border-dashed border-white/15">' +
         '<div class="font-display text-2xl font-bold text-white">No Accounts Yet</div>' +
-        '<p class="text-xs text-[#8f9bb3] max-w-md mx-auto">Click <b>+ Add Account</b> above to sign in with Microsoft or create your first Local Minecraft account. Creating an account immediately unlocks Play.</p></div>';
+        '<p class="text-xs text-[#8f9bb3] max-w-md mx-auto">Sign in with Microsoft or create a local account to play.</p></div>';
       return;
     }
     grid.innerHTML = state.accounts.map(function (a) {
@@ -3272,7 +3253,7 @@
       return;
     }
     if (tabName === 'looks' && state.accounts.length === 0) {
-      showToast('Add a Minecraft account first to unlock Looks (Skins & Capes).');
+      showToast('Add an account first.');
       return;
     }
     state.activeTab = tabName;
@@ -3304,14 +3285,14 @@
   }
 
   var tourSteps = [
-    { targetId: 'installPackBtn', fallbackId: 'playGameBtn', requireTab: 'play', title: '1. Play & Launch Stage', desc: 'Your 3D squad stage and main Install / Play button live here. Launch Minecraft 1.21.11 with PvP Practice & Narrator Auto-Off anytime.' },
-    { targetId: 'openCustomizeBtn', fallbackId: 'heroStage', requireTab: 'play', title: '2. Customize Theme & Wallpaper', desc: 'Click the pencil button to pick ambient glow colors, turn on Auto Match, or upload your own custom Home wallpaper.' },
-    { targetId: 'rightTabFriends', fallbackId: 'rightTabBoard', requireTab: 'play', title: '3. Leaderboard, Profile & Friends', desc: 'Switch between live Ranked Leaderboard, your Google-synced Profile stats, and your Friends, Requests & Races.' },
-    { targetId: 'openAddAccountModalBtn', fallbackId: 'accountsGrid', requireTab: 'accounts', title: '4. Accounts & Google Sync', desc: 'Add Microsoft or unlimited Local Minecraft accounts here, then link with Google to sync stats with pvp-practice.pages.dev.' },
-    { targetId: 'modSearchInput', fallbackId: 'modrinthGrid', requireTab: 'explore', title: '5. Explore Modrinth Mods', desc: 'Browse & install Modrinth-verified Mods, Resource Packs, and Shaders. Click any card for full details & screenshots. Core mods stay protected.' },
-    { targetId: 'looksTabSkinsBtn', fallbackId: 'looksPreviewBox', requireTab: 'looks', title: '6. Skins & Capes Studio', desc: 'Switch between Skins and Capes, search any Minecraft username, upload your own .png, and drag to rotate your live 3D preview.' },
-    { targetId: 'settingsSearchInput', fallbackId: 'settingsList', requireTab: 'settings', title: '7. Settings, RAM & Repair', desc: 'Tune allocated RAM, resolution, fullscreen, parallel downloads, or run Repair Pack if any game file ever breaks.' },
-    { targetId: 'headerHelpBtn', fallbackId: 'playGameBtn', requireTab: 'play', title: '8. You\'re Ready to Play!', desc: 'Tour complete! Click the ? Help button anytime to replay this full walkthrough from Step 1.' }
+    { targetId: 'installPackBtn', fallbackId: 'playGameBtn', requireTab: 'play', title: 'Play', desc: 'Install the modpack and start Minecraft here.' },
+    { targetId: 'openCustomizeBtn', fallbackId: 'heroStage', requireTab: 'play', title: 'Theme and wallpaper', desc: 'Change the color and the wallpaper.' },
+    { targetId: 'rightTabFriends', fallbackId: 'rightTabBoard', requireTab: 'play', title: 'Leaderboard and friends', desc: 'See the ranked leaderboard, your stats and your friends.' },
+    { targetId: 'openAddAccountModalBtn', fallbackId: 'accountsGrid', requireTab: 'accounts', title: 'Accounts', desc: 'Add your accounts. Link one with Google to save its rank.' },
+    { targetId: 'modSearchInput', fallbackId: 'modrinthGrid', requireTab: 'explore', title: 'Mods', desc: 'Find and install mods, resource packs and shaders.' },
+    { targetId: 'looksTabSkinsBtn', fallbackId: 'looksPreviewBox', requireTab: 'looks', title: 'Skins and capes', desc: 'Pick a skin and a cape, or upload your own.' },
+    { targetId: 'settingsSearchInput', fallbackId: 'settingsList', requireTab: 'settings', title: 'Settings', desc: 'Memory, window size and repair.' },
+    { targetId: 'headerHelpBtn', fallbackId: 'playGameBtn', requireTab: 'play', title: 'Ready to play', desc: 'Press ? to see this tour again.' }
   ];
 
   var elevatedEl = null;
@@ -3578,7 +3559,7 @@
     state.activeKey = key;
 
     state.launcherVersion = s.launcherVersion || state.launcherVersion;
-    state.launcherUpdate = s.launcherUpdate || null;
+    if (s.launcherUpdate || ['checking', 'newest'].indexOf(state.launcherUpdate) < 0) state.launcherUpdate = s.launcherUpdate || '';
     renderLauncherUpdate();
 
     applySettingsToDom();
@@ -3604,61 +3585,21 @@
   // ------------------------------------------------------------------ update of the launcher itself
 
   function renderLauncherUpdate() {
-    var u = state.launcherUpdate;
+    var status = state.launcherUpdate, btn = $('checkLauncherUpdateBtn');
     $('launcherVersionLabel').textContent = state.launcherVersion || '';
-    $('launcherUpdateBtn').classList.toggle('hidden', !u);
-    $('checkLauncherUpdateBtn').textContent = u ? 'Update to ' + u.version : 'Check for Updates';
-    if (!u) return;
-    $('launcherVersionStatus').textContent = 'Version ' + u.version + ' is ready.';
-    $('launcherUpdateSub').textContent = 'Sprint Engine ' + state.launcherVersion + ' \u2192 ' + u.version + (u.sizeMb ? ' \u2022 ' + u.sizeMb + ' MB' : '');
-    $('launcherUpdateNotes').innerHTML = (u.notes || []).map(function (n) {
-      return '<li class="flex gap-2.5"><span class="mt-[7px] w-1.5 h-1.5 bg-[#e5394f] shrink-0"></span><span>' + esc(n) + '</span></li>';
-    }).join('');
-    offerLauncherUpdate();
+    $('launcherUpdateBtn').classList.toggle('hidden', status !== 'ready');
+    btn.disabled = status === 'checking' || status === 'downloading';
+    btn.textContent = { checking: 'Checking...', downloading: 'Updating ' + (state.launcherUpdatePct || 0) + '%', ready: 'Restart now', newest: 'Up to date' }[status] || 'Check for updates';
   }
 
-  // Each new version opens its window by itself once. After "Later" the button in the header stays.
-  function offerLauncherUpdate() {
-    var u = state.launcherUpdate;
-    if (!u || state.launcherUpdateOffered === u.version) return;
-    try { if (localStorage.getItem('launcherUpdateOffered') === u.version) return; } catch (e) { /* no storage: ask again next time */ }
-    var busy = state.running || state.launching || state.installing || state.tourStep >= 0
-      || Array.prototype.some.call(document.querySelectorAll('.fixed[id$="Modal"]'), function (m) { return !m.classList.contains('hidden'); });
-    clearTimeout(state.launcherUpdateTimer);
-    if (busy) { state.launcherUpdateTimer = setTimeout(offerLauncherUpdate, 1500); return; }
-    openLauncherUpdate();
+  function setLauncherUpdate(status, pct) {
+    state.launcherUpdate = status;
+    state.launcherUpdatePct = pct || 0;
+    renderLauncherUpdate();
   }
 
-  function openLauncherUpdate() {
-    var u = state.launcherUpdate;
-    if (!u) return;
-    state.launcherUpdateOffered = u.version;
-    try { localStorage.setItem('launcherUpdateOffered', u.version); } catch (e) { /* see above */ }
-    $('launcherUpdateModal').classList.remove('hidden');
-  }
-
-  function showLauncherUpdateProgress(on, data) {
-    data = data || {};
-    var pct = Math.max(0, Math.min(100, Math.round(data.pct || 0)));
-    state.launcherUpdating = on;
-    $('launcherUpdateProgress').classList.toggle('hidden', !on);
-    $('launcherUpdateNowBtn').classList.toggle('hidden', on);
-    $('launcherUpdateLaterBtn').classList.toggle('hidden', !!data.installing);
-    $('launcherUpdateLaterBtn').textContent = on ? 'Cancel' : 'Later';
-    $('launcherUpdateStep').textContent = data.installing ? 'Restarting Sprint Engine...' : 'Downloading the update...';
-    $('launcherUpdatePct').textContent = pct + '%';
-    $('launcherUpdateBar').style.width = pct + '%';
-  }
-
-  function startLauncherUpdate() {
-    if (state.launcherUpdating) return;
-    showLauncherUpdateProgress(true);
-    send('updateLauncher', {}, 60 * 60 * 1000).then(function (res) {
-      if (res && res.cancelled) showLauncherUpdateProgress(false);
-    }).catch(function (err) {
-      showLauncherUpdateProgress(false);
-      showToast(err.message, true);
-    });
+  function restartToUpdate() {
+    send('restartToUpdate', {}, 60000).catch(function (err) { showToast(err.message, true); });
   }
 
   function openPackModal() {
@@ -3765,11 +3706,11 @@
         state.installing = false;
         hidePackProgress();
         state.packName = data.packName || state.packName;
-        showToast(data.skipped ? state.packName + ' v' + state.packVersion + ' is already up to date.' : state.packName + ' v' + (data.packVersion || state.packVersion) + ' installed! Mods, Looks & Play unlocked.');
+        showToast(data.skipped ? '' : state.packName + ' ' + (data.packVersion || state.packVersion) + ' installed.');
         advanceTourIfAt(0);
         break;
-      case 'launcherUpdateProgress':
-        if (state.launcherUpdating) showLauncherUpdateProgress(true, data);
+      case 'launcherUpdate':
+        setLauncherUpdate(data.status, data.pct);
         break;
       case 'packFailed':
         state.installing = false;
@@ -3808,7 +3749,7 @@
         state.phase = data.stopped ? 'stopped' : 'idle';
         if (!data.stopped) {
           if (data.exitCode && data.exitCode !== 0) showToast('Minecraft closed with exit code ' + data.exitCode + '.', true);
-          else showToast('Minecraft closed. Launcher restored.');
+          else showToast('Minecraft closed.');
         }
         stopLocalRun(data.stopped ? 'stopped' : 'idle');
         break;
@@ -3973,7 +3914,7 @@
       }
       startLocalRun();
       advanceTourIfAt(6);
-      showToast(state.settings.launchBehavior === 'minimize' ? 'Launching Minecraft... Launcher will auto-hide & restore on exit.' : 'Launching Minecraft...');
+      showToast('Launching Minecraft...');
       send('play', {}, 15 * 60 * 1000).then(function (res) {
         if (res && res.cancelled) {
           hideLaunchProgress();
@@ -3997,7 +3938,7 @@
 
     function triggerStopGame() {
       send('stopGame', {}, 30000).then(function () {
-        showToast('Minecraft process terminated (End Task). Launcher restored.');
+        showToast('Minecraft stopped.');
       }).catch(function (err) { showToast(err.message, true); });
     }
     bind('stopGameBtn', 'click', triggerStopGame);
@@ -4125,9 +4066,9 @@
           if (nextTheme === 'auto') {
             var acc = getActiveAccount();
             var hasBg = !!(acc && acc.customBgUrl);
-            showToast(hasBg ? 'Auto Match enabled — synced ambient glow to your wallpaper!' : 'Auto Match enabled — synced ambient glow to your character skin!');
+            showToast('Color matched to your ' + (hasBg ? 'wallpaper.' : 'skin.'));
           } else {
-            showToast('Updated launcher ambient color (your background image stays intact).');
+            showToast('Color changed.');
           }
         }).catch(function (err) {
           applyTheme(prev);
@@ -4144,7 +4085,7 @@
     bind('bgModeBlendBtn', 'click', function () {
       setBgStyleMode('blend');
       send('setSetting', { key: 'bgStyleMode', value: 'blend' }).then(function () {
-        showToast('Background set to Blended Monochrome (saved).');
+        showToast('Background: monochrome.');
       }).catch(function (err) { showToast(err.message, true); });
     });
     bind('defaultArenaImgBtn', 'click', function () {
@@ -4170,7 +4111,7 @@
       r.onload = function () {
         send('uploadBg', { dataUrl: r.result }, 60000).then(function () {
           if ((state.settings.selectedBg || 'arena') === 'auto') applyAutoMatchTheme();
-          showToast((state.settings.selectedBg || 'arena') === 'auto' ? 'Custom image applied & Auto Match colors updated!' : 'Custom image applied! Your ambient color stays as you set it.');
+          showToast('Wallpaper changed.');
         }).catch(function (err) { showToast(err.message, true); });
       };
       r.readAsDataURL(f);
@@ -4219,7 +4160,7 @@
         state.modCategory = btn.dataset.cat;
         document.querySelectorAll('.mod-cat-btn').forEach(function (b) {
           b.className = b === btn
-            ? 'mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/12 text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5'
+            ? 'mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.12] text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5'
             : 'mod-cat-btn px-4 py-2 rounded-xl text-xs font-semibold text-[#8f9bb3] hover:text-white hover:bg-white/5 border border-transparent cursor-pointer transition flex items-center gap-1.5';
         });
         state.modsResults = [];
@@ -4301,7 +4242,7 @@
         autoSaveCustomSkin(String(r.result), fileName);
         send('uploadSkin', { accountId: acc.id, dataUrl: r.result }, 60000).then(function () {
           renderLooks();
-          showToast('Custom skin applied & saved to your Saved list!');
+          showToast('Skin applied.');
         }).catch(function (err) { showToast(err.message, true); });
       };
       r.readAsDataURL(file);
@@ -4354,7 +4295,7 @@
       if (!acc) { showToast('Add a Minecraft account first.', true); return; }
       clearLooksSearch('skin');
       state.looksSkinPreviewUrl = '';
-      send('setSkin', { accountId: acc.id, skin: 'crimson' }).then(function () {
+      send('setSkinPreset', { accountId: acc.id, skin: 'crimson' }).then(function () {
         renderLooks();
         showToast('Skin reset to default.');
       }).catch(function (err) { showToast(err.message || 'Could not reset skin.', true); });
@@ -4479,7 +4420,7 @@
       send('addLocalAccount', { name: val }).then(function () {
         $('newLocalUsername').value = '';
         $('addAccountModal').classList.add('hidden');
-        showToast('Local account "' + val + '" created! Click "Link with Google" on its card to sync.');
+        showToast('Local account "' + val + '" created.');
         if (state.tourStep === 2) { switchTab('play', true); advanceTourIfAt(2); }
       }).catch(function (err) { showToast(err.message, true); });
     });
@@ -4531,20 +4472,16 @@
       }
       send('setSetting', { key: 'customCursor', value: state.settings.customCursor }).catch(function (err) { showToast(err.message, true); });
     });
-    bind('launcherUpdateBtn', 'click', openLauncherUpdate);
-    bind('launcherUpdateNowBtn', 'click', startLauncherUpdate);
-    bind('launcherUpdateLaterBtn', 'click', function () {
-      if (state.launcherUpdating) { send('cancelLauncherUpdate').catch(function () { }); return; }
-      $('launcherUpdateModal').classList.add('hidden');
-    });
+    bind('launcherUpdateBtn', 'click', restartToUpdate);
     bind('checkLauncherUpdateBtn', 'click', function () {
-      if (state.launcherUpdate) { openLauncherUpdate(); return; }
-      var btn = $('checkLauncherUpdateBtn');
-      btn.disabled = true;
+      if (state.launcherUpdate === 'ready') { restartToUpdate(); return; }
+      setLauncherUpdate('checking');
       send('checkLauncherUpdate', {}, 40000).then(function (res) {
-        if (res.available) state.launcherUpdateOffered = ''; // the state that follows opens the window
-        else showToast('You have the newest version (' + state.launcherVersion + ').');
-      }).catch(function () { showToast('Could not check for updates. Check your internet connection.', true); }).finally(function () { btn.disabled = false; });
+        if (state.launcherUpdate === 'checking') setLauncherUpdate(res.available ? 'downloading' : 'newest');
+      }).catch(function () {
+        setLauncherUpdate('');
+        showToast('Could not check for updates.', true);
+      });
     });
     bind('sendDiagBtn', 'click', function () {
       var btn = $('sendDiagBtn');
@@ -4606,7 +4543,7 @@
       if ($('clearAllPanel')) $('clearAllPanel').classList.toggle('hidden', isCache);
       if ($('clearModeCacheBtn')) {
         $('clearModeCacheBtn').className = 'px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer ' +
-          (isCache ? 'bg-white/12 text-white border border-white/20' : 'text-[#8f9bb3] hover:text-white border border-transparent');
+          (isCache ? 'bg-white/[0.12] text-white border border-white/20' : 'text-[#8f9bb3] hover:text-white border border-transparent');
       }
       if ($('clearModeAllBtn')) {
         $('clearModeAllBtn').className = 'px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer ' +
@@ -4724,12 +4661,6 @@
       }).catch(function (err) { showToast(err.message, true); });
     });
 
-    // Legacy setup wizard modal (not opened by the launcher; bound so no button is dead)
-    bind('closeInstallerModal', 'click', function () { $('installerModal').classList.add('hidden'); });
-    bind('wizCancelBtn', 'click', function () { $('installerModal').classList.add('hidden'); showToast('Setup cancelled.'); });
-    bind('wizBrowseBtn', 'click', function () { showToast('Use the Sprint Engine Setup installer to choose the install folder.'); });
-    bind('wizInstallBtn', 'click', function () { showToast('Run SprintEngine-Setup to install the launcher files.'); });
-
     // Tutorial
     bind('headerHelpBtn', 'click', startInteractiveTour);
     bind('tourSkipBtn', 'click', function () { endTour(false); });
@@ -4750,7 +4681,7 @@
       });
       if ($('clearDataModal') && !$('clearDataModal').classList.contains('hidden')) closeClearDataModal();
       if ($('customizeModal') && !$('customizeModal').classList.contains('hidden')) closeCustomizeModal();
-      if ($('googleModal') && !$('googleModal').classList.contains('hidden')) closeGoogleModal();
+      if (!$('googleLinkModal').classList.contains('hidden')) closeGoogleModal();
     });
     var appHeader = $('appHeader');
     if (appHeader) {

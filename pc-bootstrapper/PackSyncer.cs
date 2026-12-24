@@ -25,8 +25,6 @@ public sealed class PackSyncer
         _parallelDownloads = Math.Clamp(parallelDownloads, 1, 16);
     }
 
-    public int ParallelDownloads => _parallelDownloads;
-
     public async Task<SyncResult> SyncAsync(
         string? localMrpack,
         PackManifest? manifest,
@@ -145,7 +143,6 @@ public sealed class PackSyncer
             manifest.MrpackSha256 = manifest.MrpackSha256?.Trim() ?? "";
             manifest.GoogleClientId = manifest.GoogleClientId?.Trim() ?? "";
             manifest.GoogleClientSecret = manifest.GoogleClientSecret?.Trim() ?? "";
-            _lastManifest = manifest;
             return manifest;
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
@@ -168,9 +165,6 @@ public sealed class PackSyncer
         string name = (indexName ?? "").Trim();
         return name.EndsWith(" " + version, StringComparison.Ordinal) ? name[..^(version.Length + 1)].Trim() : name;
     }
-
-    private static PackManifest? _lastManifest;
-    public static PackManifest? LastManifest => _lastManifest;
 
     private static SyncResult OfflineResult(LauncherConfig config, ManagedState previous) => new()
     {

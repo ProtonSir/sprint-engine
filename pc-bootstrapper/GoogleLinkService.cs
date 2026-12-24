@@ -24,7 +24,6 @@ public sealed class GoogleLinkService : IDisposable
     private string _ign = "";
 
     public string? AuthUrl { get; private set; }
-    public string AccountId => _accountId;
 
     /// <summary>STRICT IGN ownership check: the website Google account's IGN must equal the launcher IGN (case-insensitive).</summary>
     public static bool IsIgnMatch(string? launcherIgn, string? websiteIgn) =>

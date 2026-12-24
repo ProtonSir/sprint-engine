@@ -1,8 +1,4 @@
-**The launcher updates itself now.** When a new version is out, an "Update" button appears in the launcher. One click
-downloads it, checks it and starts the new version. Settings has a "Check for Updates" button too. The modpack already
-updates by itself.
-
-Versions 2.0.2 and older cannot do this yet, so please install this one by hand, one last time.
+**The launcher updates itself now.** Versions 2.0.2 and older cannot do this yet, so please install this one by hand, one last time.
 
 **Download:** `SprintEngine-Setup-2.0.3.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.

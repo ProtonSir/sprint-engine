@@ -27,9 +27,9 @@ public sealed class LauncherBridge : IDisposable
     private string _lastInstallResult = "";
     private DateTimeOffset _lastPackSyncUtc = DateTimeOffset.MinValue;
     private CancellationTokenSource? _watchdogCts;
-    private readonly CancellationTokenSource _updateChecks = new();
-    private CancellationTokenSource? _updateCts;
-    private UpdateInfo? _update;
+    private readonly CancellationTokenSource _closing = new();
+    private CancellationTokenSource? _updateDownload;
+    private (UpdateInfo Info, string File)? _readyUpdate;
     private bool _updateLoop;
 
     public AccountManager Accounts => _accounts;
@@ -92,13 +92,6 @@ public sealed class LauncherBridge : IDisposable
         {
             Log.Warn("Send to page failed: " + ex.Message);
         }
-    }
-
-    private sealed class InlineProgress<T> : IProgress<T>
-    {
-        private readonly Action<T> _handler;
-        public InlineProgress(Action<T> handler) => _handler = handler;
-        public void Report(T value) => _handler(value);
     }
 
     private void SendEvent(string name, object? data = null) => Send(new { type = "event", name, data });
@@ -171,15 +164,10 @@ public sealed class LauncherBridge : IDisposable
                 return await StartGameAsync();
 
             case "checkLauncherUpdate":
-                _update = await LauncherUpdater.CheckAsync(CancellationToken.None);
-                return new { available = _update != null };
+                return new { available = await CheckLauncherUpdateAsync() };
 
-            case "updateLauncher":
-                return await UpdateLauncherAsync();
-
-            case "cancelLauncherUpdate":
-                _updateCts?.Cancel();
-                return new { ok = true };
+            case "restartToUpdate":
+                return RestartToUpdate();
 
             case "stopGame":
                 return await StopGameAsync();
@@ -379,14 +367,7 @@ public sealed class LauncherBridge : IDisposable
             mcVersion = string.IsNullOrWhiteSpace(_config.InstalledMcVersion) ? "1.21.11" : _config.InstalledMcVersion,
             fabricVersion = string.IsNullOrWhiteSpace(_config.InstalledFabricVersion) ? "0.20.1" : _config.InstalledFabricVersion,
             launcherVersion = AppInfo.Version,
-            launcherUpdate = _update == null ? null : new
-            {
-                version = _update.Version,
-                notes = _update.Notes.Take(8).ToList(),
-                page = _update.Page,
-                sizeMb = Math.Round(_update.FileForThisCopy.Size / 1048576.0),
-            },
-            launcherUpdating = _updateCts != null,
+            launcherUpdate = _readyUpdate != null ? "ready" : _updateDownload != null ? "downloading" : "",
             installed,
             running,
             phase = _phase,
@@ -412,7 +393,7 @@ public sealed class LauncherBridge : IDisposable
     {
         if (a.Skin == "custom" && !string.IsNullOrWhiteSpace(a.SkinPath) &&
             File.Exists(Path.Combine(AppPaths.UserFilesDir, a.SkinPath.Replace('/', Path.DirectorySeparatorChar))))
-            return "https://userfiles.pvppractice.local/" + a.SkinPath + "?v=" + File.GetLastWriteTimeUtc(Path.Combine(AppPaths.UserFilesDir, a.SkinPath.Replace('/', Path.DirectorySeparatorChar))).Ticks;
+            return "https://userfiles.sprintengine.example/" + a.SkinPath + "?v=" + File.GetLastWriteTimeUtc(Path.Combine(AppPaths.UserFilesDir, a.SkinPath.Replace('/', Path.DirectorySeparatorChar))).Ticks;
         return null;
     }
 
@@ -422,7 +403,7 @@ public sealed class LauncherBridge : IDisposable
         {
             string full = Path.Combine(AppPaths.UserFilesDir, a.CapePath.Replace('/', Path.DirectorySeparatorChar));
             if (File.Exists(full))
-                return "https://userfiles.pvppractice.local/" + a.CapePath + "?v=" + File.GetLastWriteTimeUtc(full).Ticks;
+                return "https://userfiles.sprintengine.example/" + a.CapePath + "?v=" + File.GetLastWriteTimeUtc(full).Ticks;
         }
         return null;
     }
@@ -431,7 +412,7 @@ public sealed class LauncherBridge : IDisposable
     {
         if (string.IsNullOrWhiteSpace(a.CustomBg))
             return null;
-        return "https://userfiles.pvppractice.local/" + a.CustomBg;
+        return "https://userfiles.sprintengine.example/" + a.CustomBg;
     }
 
     private static string ExtractModrinthProjectId(string? url)
@@ -516,7 +497,6 @@ public sealed class LauncherBridge : IDisposable
     {
         if (_installing)
             throw new InvalidOperationException("An install is already running.");
-        ThrowIfUpdating();
         _installing = true;
         _installCts = new CancellationTokenSource();
         CancellationToken ct = _installCts.Token;
@@ -607,13 +587,13 @@ public sealed class LauncherBridge : IDisposable
     {
         if (_gameProcess != null && !_gameProcess.HasExited)
             throw new InvalidOperationException("Minecraft is already running.");
-        ThrowIfUpdating();
         Account active = _accounts.Active ?? throw new InvalidOperationException("Add a Minecraft account first to unlock Play.");
         ManagedState managed = ManagedFilesStore.Load();
         if (!IsPackInstalled(managed))
             throw new InvalidOperationException("Install the modpack first.");
 
         _stoppedByUser = false;
+        _updateDownload?.Cancel(); // the game gets the whole connection; the download goes on after it
 
         if (_options.TestGame != null)
         {
@@ -866,6 +846,11 @@ public sealed class LauncherBridge : IDisposable
             }
             Log.Info($"Game process exited. PID={process.Id} exitCode={code} stoppedByUser={wasStopped}");
             SendEvent("gameExited", new { pid = process.Id, exitCode = code, stopped = wasStopped });
+            _ = Task.Run(async () =>
+            {
+                try { await CheckLauncherUpdateAsync(); }
+                catch (Exception ex) { Log.Warn("Launcher update check failed: " + ex.Message); }
+            });
             if (!IsSelfTest)
                 ApplyLaunchBehavior(_config.LaunchBehavior, started: false);
         }
@@ -983,90 +968,95 @@ public sealed class LauncherBridge : IDisposable
 
     // ------------------------------------------------------------------ update of the launcher itself
 
-    /// <summary>Looks for a new launcher at the start and every 4 hours while the launcher stays open.</summary>
+    /// <summary>
+    /// While the launcher is open: looks for a new version every 4 hours and downloads it in the background. The page
+    /// then shows "Restart now". (An update that is out before the start is installed behind the splash.)
+    /// </summary>
     private async Task LauncherUpdateLoopAsync()
     {
         if (_updateLoop)
             return;
         _updateLoop = true;
-        if (_options.UpdateResult == true)
-            SendEvent("toast", new { message = "Sprint Engine was updated to version " + AppInfo.Version + ".", error = false });
-        else if (_options.UpdateResult == false)
-            SendEvent("toast", new { message = "The update was not installed. You can try it again.", error = true });
-        while (!_updateChecks.IsCancellationRequested)
+        if (await _form.StartUpdate)
+            return;
+        while (!_closing.IsCancellationRequested)
         {
             try
             {
-                if (_updateCts == null)
-                {
-                    _update = await LauncherUpdater.CheckAsync(_updateChecks.Token);
-                    SendEvent("state", BuildState());
-                }
+                if (!GameIsRunning)
+                    await CheckLauncherUpdateAsync();
+                await Task.Delay(TimeSpan.FromHours(4), _closing.Token);
             }
-            catch (Exception ex) when (!_updateChecks.IsCancellationRequested)
+            catch (OperationCanceledException) when (_closing.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
             {
                 Log.Warn("Launcher update check failed: " + ex.Message); // no internet: the launcher works without it
+                await Task.Delay(TimeSpan.FromMinutes(10));
             }
-            try { await Task.Delay(TimeSpan.FromHours(4), _updateChecks.Token); }
-            catch (OperationCanceledException) { return; }
         }
     }
 
-    private async Task<object> UpdateLauncherAsync()
+    private bool GameIsRunning => _gameProcess is { HasExited: false } || _launchCts != null;
+
+    /// <summary>True when there is a newer version. Its download starts, or is already done.</summary>
+    private async Task<bool> CheckLauncherUpdateAsync()
     {
-        ThrowIfUpdating();
-        ThrowIfBusy();
-        UpdateInfo update = _update ?? throw new InvalidOperationException("This is already the newest version.");
-        using var cts = new CancellationTokenSource();
-        _updateCts = cts;
+        UpdateInfo? update = await LauncherUpdater.CheckAsync(_closing.Token);
+        if (update == null)
+            return false;
+        if (_readyUpdate?.Info.Version != update.Version)
+            _ = Task.Run(() => DownloadLauncherUpdateAsync(update));
+        return true;
+    }
+
+    private async Task DownloadLauncherUpdateAsync(UpdateInfo update)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token);
+        if (Interlocked.CompareExchange(ref _updateDownload, cts, null) != null)
+            return;
         try
         {
-            long lastTick = 0;
+            int shown = -1;
             string file = await LauncherUpdater.DownloadAsync(update, new InlineProgress<double>(p =>
             {
-                long now = Environment.TickCount64;
-                if (p < 1 && now - lastTick < 100) return;
-                lastTick = now;
-                SendEvent("launcherUpdateProgress", new { pct = p * 100 });
+                int pct = (int)(p * 100);
+                if (pct == shown) return;
+                shown = pct;
+                SendEvent("launcherUpdate", new { status = "downloading", pct });
             }), cts.Token);
-            cts.Token.ThrowIfCancellationRequested();
-            ThrowIfBusy();
-            SendEvent("launcherUpdateProgress", new { pct = 100, installing = true });
-            await Task.Delay(500); // the page shows "Restarting" before the window closes
-            LauncherUpdater.Apply(update, file);
-            _form.BeginInvoke(new Action(() => _form.Close()));
-            return new { installing = true };
+            _readyUpdate = (update, file);
         }
-        catch (OperationCanceledException)
+        catch (Exception ex)
         {
-            Log.Info("Launcher update cancelled by the user.");
-            return new { cancelled = true };
+            Log.Warn("Launcher update download stopped: " + ex.Message); // goes on from here at the next check
         }
         finally
         {
-            _updateCts = null;
+            _updateDownload = null;
+            SendEvent("launcherUpdate", new { status = _readyUpdate != null ? "ready" : "", pct = 0 });
         }
     }
 
-    private void ThrowIfUpdating()
+    private object RestartToUpdate()
     {
-        if (_updateCts != null)
-            throw new InvalidOperationException("The launcher is being updated. It starts again in a moment.");
-    }
-
-    private void ThrowIfBusy()
-    {
-        if (_gameProcess is { HasExited: false } || _launchCts != null)
-            throw new InvalidOperationException("Close Minecraft first, then update the launcher.");
+        (UpdateInfo info, string file) = _readyUpdate ?? throw new InvalidOperationException("There is no update to install.");
+        if (GameIsRunning)
+            throw new InvalidOperationException("Close Minecraft first.");
         if (_installing || _activeModInstallCts != null)
-            throw new InvalidOperationException("Mods are being installed right now. Update the launcher after that.");
+            throw new InvalidOperationException("Mods are still being installed.");
+        LauncherUpdater.Apply(info, file);
+        _form.BeginInvoke(new Action(() => _form.Close()));
+        return new { ok = true };
     }
 
     private async Task AutoUpdateOnStartupAsync()
     {
         try
         {
-            if (_installing || (_gameProcess != null && !_gameProcess.HasExited))
+            if (await _form.StartUpdate || _installing || (_gameProcess != null && !_gameProcess.HasExited))
                 return;
             Log.Info("Startup auto-update check.");
             await InstallFlowAsync();
@@ -1799,7 +1789,7 @@ public sealed class LauncherBridge : IDisposable
 
     public void Dispose()
     {
-        _updateChecks.Cancel();
+        _closing.Cancel();
         try { _installCts?.Cancel(); } catch { }
         try { _launchCts?.Cancel(); } catch { }
         try { _activeModInstallCts?.Cancel(); } catch { }

@@ -195,9 +195,7 @@ public sealed class WebsiteSyncService
                     };
             }
             Directory.CreateDirectory(Path.GetDirectoryName(DiskCachePath)!);
-            string tmp = DiskCachePath + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(file));
-            File.Move(tmp, DiskCachePath, true);
+            SafeFile.Write(DiskCachePath, JsonSerializer.Serialize(file));
         }
         catch { }
     }

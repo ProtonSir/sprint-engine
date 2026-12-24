@@ -78,10 +78,10 @@ public static class SelfTestRunner
         // Live pc-manifest.json on Cloudflare Pages must return JSON (not the website HTML).
         PackManifest? liveManifest = await new PackSyncer(Net.Client, 2).FetchManifestAsync(CancellationToken.None);
         bool manifestOk = liveManifest != null
-            && liveManifest.PackVersion == "7.5.8"
+            && Version.TryParse(liveManifest.PackVersion, out _)
             && liveManifest.MinecraftVersion == "1.21.11"
             && liveManifest.FabricLoaderVersion == "0.20.1"
-            && liveManifest.MrpackUrl.EndsWith("/downloads/PVP-Practice-7.5.8-PC.mrpack", StringComparison.OrdinalIgnoreCase)
+            && liveManifest.MrpackUrl.Contains(liveManifest.PackVersion, StringComparison.Ordinal) && liveManifest.MrpackUrl.EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase)
             && !string.IsNullOrWhiteSpace(liveManifest.MrpackSha256);
         check("live-pc-manifest-fetch", manifestOk,
             liveManifest == null

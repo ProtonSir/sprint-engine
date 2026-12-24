@@ -13,9 +13,7 @@ public static class GameOptions
         Set(lines, "narrator", "0");
 
         Directory.CreateDirectory(gameDir);
-        string temp = path + ".tmp";
-        File.WriteAllLines(temp, lines);
-        File.Move(temp, path, true);
+        SafeFile.WriteLines(path, lines);
         Log.Info("options.txt: narrator:0 and onboardAccessibility:false are set (" + path + ")");
     }
 
@@ -38,9 +36,7 @@ public static class GameOptions
         }
 
         Directory.CreateDirectory(gameDir);
-        string temp = path + ".tmp";
-        File.WriteAllLines(temp, lines);
-        File.Move(temp, path, true);
+        SafeFile.WriteLines(path, lines);
         Log.Info($"options.txt: applied {profile.Tier} hardware defaults (VSync=false, maxFps={profile.TargetMaxFps}, rd={profile.RenderDistance}, sim={profile.SimulationDistance}).");
     }
 

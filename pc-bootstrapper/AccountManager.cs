@@ -115,9 +115,7 @@ public sealed class AccountManager
         lock (_lock)
         {
             Directory.CreateDirectory(AppPaths.Root);
-            string temp = AppPaths.AccountsPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(Data, Options));
-            File.Move(temp, AppPaths.AccountsPath, true);
+            SafeFile.Write(AppPaths.AccountsPath, JsonSerializer.Serialize(Data, Options));
         }
     }
 

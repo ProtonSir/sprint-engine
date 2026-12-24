@@ -1,2 +1,0 @@
-The launcher now updates itself: a new version shows an "Update" button, and one click installs it.
-Settings has a "Check for Updates" button.

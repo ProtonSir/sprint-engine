@@ -24,13 +24,6 @@ public sealed class UpdateInfo
     [JsonPropertyName("version")]
     public string Version { get; set; } = "";
 
-    [JsonPropertyName("page")]
-    public string Page { get; set; } = "";
-
-    /// <summary>What is new, one short line each (docs/whats-new.txt).</summary>
-    [JsonPropertyName("notes")]
-    public List<string> Notes { get; set; } = new();
-
     [JsonPropertyName("setup")]
     public UpdateFile Setup { get; set; } = new();
 
@@ -120,6 +113,54 @@ public static partial class LauncherUpdater
         return info;
     }
 
+    /// <summary>
+    /// The start of the launcher: an update that is already out is installed behind the splash. True: the new version is
+    /// starting and this one must close. Any problem, or a slow connection, just opens the launcher; the download then
+    /// goes on in the background.
+    /// </summary>
+    public static async Task<bool> UpdateAtStartAsync(SplashHandle splash)
+    {
+        bool applied = false;
+        try
+        {
+            splash.Show("Checking for updates");
+            UpdateInfo? info;
+            using (var limit = new CancellationTokenSource(TimeSpan.FromSeconds(4)))
+                info = await CheckAsync(limit.Token);
+            string marker = info == null ? "" : Path.Combine(UpdatesDir, "started-" + info.Version);
+            if (info == null || File.Exists(marker)) // tried at an earlier start and still not installed: do not try forever
+                return false;
+
+            splash.Show("Updating", 0);
+            using var slow = new CancellationTokenSource();
+            var clock = Stopwatch.StartNew();
+            double first = -1;
+            string file = await DownloadAsync(info, new InlineProgress<double>(p =>
+            {
+                splash.Show("Updating", p);
+                if (first < 0)
+                    first = p;
+                double seconds = clock.Elapsed.TotalSeconds;
+                if (seconds > 6 && seconds / Math.Max(0.001, p - first) * (1 - p) > 40)
+                    slow.Cancel();
+            }), slow.Token);
+            await File.WriteAllTextAsync(marker, "");
+            Apply(info, file);
+            applied = true;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("No launcher update at the start: " + ex.Message);
+            return false;
+        }
+        finally
+        {
+            if (!applied)
+                splash.Show("Starting the engine");
+        }
+    }
+
     /// <summary>Downloads the update and checks it. A download that was cut off goes on where it stopped.</summary>
     public static async Task<string> DownloadAsync(UpdateInfo info, IProgress<double>? progress, CancellationToken ct)
     {
@@ -141,8 +182,8 @@ public static partial class LauncherUpdater
         if (IsInstalled)
         {
             var setup = new ProcessStartInfo(file) { UseShellExecute = false };
-            // /SILENT shows only the progress window. /UPDATE=1: wait for this launcher to close, and start the new one after.
-            foreach (string arg in new[] { "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE=1", "/DIR=" + ExeDir.TrimEnd('\\'), "/LOG=" + Path.Combine(AppPaths.LogsDir, "update-setup.log") })
+            // /UPDATE=1: wait for this launcher to close, and start the new one after.
+            foreach (string arg in new[] { "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE=1", "/DIR=" + ExeDir.TrimEnd('\\'), "/LOG=" + Path.Combine(AppPaths.LogsDir, "update-setup.log") })
                 setup.ArgumentList.Add(arg);
             Process.Start(setup);
             Log.Info("Setup of " + info.Version + " started. Closing the launcher.");

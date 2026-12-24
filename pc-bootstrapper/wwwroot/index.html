@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sprint Engine</title>
-  <script src="vendor/tailwindcss-3.4.17.js"></script>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" />
   <script src="vendor/lucide-0.460.0.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap');
-
     :root {
       --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
       --font-display: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
@@ -221,30 +219,6 @@
     }
 
     /* Character subtle realistic rim shadow & hover glow */
-    .char-stage {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
-      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 7px rgba(229, 57, 79, 0.15));
-    }
-    .char-stage:hover {
-      transform: translateY(-4px) scale(1.025);
-      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 15px rgba(229, 57, 79, 0.36));
-    }
-    .char-stage:hover .char-pop,
-    .side-char-stage:hover .char-pop {
-      opacity: 1;
-      transform: translate(-50%, 0);
-      pointer-events: auto;
-    }
-    .side-char-stage {
-      opacity: 0.78;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, filter 0.24s ease;
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
-    }
-    .side-char-stage:hover {
-      opacity: 1;
-      transform: translateY(-4px) scale(1.04);
-      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 12px rgba(229, 57, 79, 0.28));
-    }
     .char-pop {
       opacity: 0;
       transform: translate(-50%, 6px);
@@ -286,12 +260,6 @@
     /* Poses removed per UX spec */
 
     /* TRUE Interactive Spotlight Tutorial */
-    .tour-dimmer {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      pointer-events: none;
-    }
     .tour-highlight-ring {
       position: fixed;
       z-index: 61;
@@ -459,7 +427,7 @@
       75% { transform: translate(1px, -1px); }
       100% { transform: none; opacity: 1; }
     }
-    #launchProgressModal:not(.hidden) .engine-logo, #launcherUpdateModal:not(.hidden) .engine-logo { animation: engineKick 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #launchProgressModal:not(.hidden) .engine-logo { animation: engineKick 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
     .engine-meter {
       height: 10px;
       overflow: hidden;
@@ -480,7 +448,7 @@
       animation: engineRun 1.2s linear infinite;
     }
     @media (prefers-reduced-motion: reduce) {
-      .engine-btn:hover::before, #launchProgressModal:not(.hidden) .engine-logo, #launcherUpdateModal:not(.hidden) .engine-logo, .engine-meter > div::after { animation: none; }
+      .engine-btn:hover::before, #launchProgressModal:not(.hidden) .engine-logo, .engine-meter > div::after { animation: none; }
     }
 
     /* Ultra-wide & HiDPI scaling (1440p / 4K / 8K) */
@@ -613,6 +581,7 @@
       color: #ffffff;
     }
   </style>
+  <link rel="stylesheet" href="tailwind.css" /> <!-- made by tools/build-css.ps1 -->
 </head>
 <body class="h-screen overflow-hidden flex flex-col custom-cursor-on">
   <!-- Lightweight Glowing Red Dot Cursor + Pre-Allocated 7-Spark Pool -->
@@ -623,7 +592,7 @@
   <div id="launcherShell" class="flex-1 flex flex-col w-full h-full min-h-0 overflow-hidden select-none" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.06);">
 
     <!-- Top Integrated Custom Titlebar + Navbar (Pinned — Never Scrolls Away) -->
-    <header id="appHeader" class="relative z-30 h-16 pl-5 pr-3 lg:pl-7 lg:pr-4 bg-[#090c15]/94 backdrop-blur-md border-b border-white/10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 shrink-0">
+    <header id="appHeader" class="relative z-30 h-16 pl-5 pr-3 lg:pl-7 lg:pr-4 bg-[#090c15]/[0.94] backdrop-blur-md border-b border-white/10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 shrink-0">
       <!-- Left: Brand -->
       <div class="flex items-center justify-self-start min-w-0">
         <button id="brandHomeBtn" class="flex items-center gap-2.5 cursor-pointer shrink-0 whitespace-nowrap">
@@ -649,9 +618,7 @@
 
       <!-- Right Controls: Tutorial (?) + Active Account Switcher (with Google Link status) -->
       <div class="flex items-center justify-self-end gap-2">
-        <button id="launcherUpdateBtn" title="A new version of Sprint Engine is ready" class="hidden engine-btn h-9 px-3.5 rounded-lg btn-crimson flex items-center gap-2 text-xs font-bold cursor-pointer whitespace-nowrap">
-          <i data-lucide="download" class="w-4 h-4"></i><span>Update<span class="hidden xl:inline"> available</span></span>
-        </button>
+        <button id="launcherUpdateBtn" class="hidden engine-btn h-9 px-3.5 rounded-lg btn-crimson text-xs font-bold cursor-pointer whitespace-nowrap"><span class="hidden xl:inline font-medium opacity-80">Update available&ensp;</span>Restart now</button>
         <button id="headerHelpBtn" title="Interactive Tutorial" class="w-9 h-9 rounded-lg btn-ghost-pvp flex items-center justify-center text-sm font-bold text-[#8f9bb3] hover:text-white cursor-pointer">
           ?
         </button>
@@ -670,7 +637,7 @@
           </button>
 
           <!-- Themed 2-View Account Dropdown Menu (High-Contrast Liquid Glass) -->
-          <div id="accountDropdownMenu" class="hidden absolute right-0 mt-2 w-68 rounded-2xl glass-dropdown overflow-hidden z-50 transition-all duration-200" style="width: 276px;">
+          <div id="accountDropdownMenu" class="hidden absolute right-0 mt-2 rounded-2xl glass-dropdown overflow-hidden z-50 transition-all duration-200" style="width: 276px;">
             <!-- VIEW 1: MAIN ACCOUNT MENU -->
             <div id="ddMainView" class="p-2.5 space-y-1.5">
               <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#101624] border border-[#222c41]">
@@ -768,7 +735,7 @@
             <!-- Top Bar inside Hero -->
             <div class="relative z-10 p-4 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-3 py-1 rounded-lg bg-[#f5b942]/12 border border-[#f5b942]/30 text-[#f5b942] text-xs font-bold tracking-wider uppercase font-display">
+                <span class="px-3 py-1 rounded-lg bg-[#f5b942]/[0.12] border border-[#f5b942]/30 text-[#f5b942] text-xs font-bold tracking-wider uppercase font-display">
                   Season 1: Obsidian Crown
                 </span>
                 <span id="packStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#101624]/85 text-[#f5b942] border border-[#222c41]">
@@ -787,13 +754,13 @@
             </div>
 
             <!-- Bottom Launch Control Bar -->
-            <div class="relative z-10 px-5 py-4 flex items-end justify-between gap-3 border-t border-white/10 bg-[#070a12]/78 backdrop-blur-md shrink-0">
+            <div class="relative z-10 px-5 py-4 flex items-end justify-between gap-3 border-t border-white/10 bg-[#070a12]/[0.78] backdrop-blur-md shrink-0">
               <div>
                 <div class="flex items-center gap-2.5">
                   <h1 id="packNameHero" class="uppercase font-display text-3xl xl:text-4xl font-bold tracking-wide text-white leading-none">PVP PRACTICE</h1>
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#141b2c] text-[#e5394f] border border-[#222c41]">v7.5.8</span>
                 </div>
-                <p class="text-[13px] text-[#8f98aa] mt-1.5">MC 1.21.11 &nbsp;/&nbsp; Fabric 0.20.1 &nbsp;/&nbsp; 14 Modes &nbsp;/&nbsp; Narrator Off</p>
+                <p class="text-[13px] text-[#8f98aa] mt-1.5">MC 1.21.11 &nbsp;/&nbsp; Fabric 0.20.1 </p>
               </div>
 
               <!-- Dynamic Action Area -->
@@ -841,7 +808,7 @@
             <!-- Panel Header with Smart Toggle -->
             <div class="px-5 py-3 border-b border-white/[0.08] bg-[var(--bg-card)] flex items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2">
-                <button id="rightTabBoard" class="px-3.5 py-2 rounded-xl text-[13px] font-bold bg-[#141b2c] text-white border border-white/12 cursor-pointer">
+                <button id="rightTabBoard" class="px-3.5 py-2 rounded-xl text-[13px] font-bold bg-[#141b2c] text-white border border-white/[0.12] cursor-pointer">
                   <span id="rightMainTitle">Leaderboard</span>
                 </button>
                 <button id="rightTabFriends" class="px-3.5 py-2 rounded-xl text-[13px] font-bold btn-emerald flex items-center gap-1.5 cursor-pointer">
@@ -884,7 +851,7 @@
               </div>
 
               <div id="lbFooterHint" class="mt-3 pt-3 border-t border-white/10 text-xs text-[#8f9bb3] flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <span id="lbFooterStatus">Showing Top 10 (Live Season Rankings)</span>
+                <span id="lbFooterStatus">Top 10</span>
                 <div class="hidden items-center gap-1" aria-hidden="true">
                   <span class="text-[11px] text-[#8f9bb3] mr-0.5">Preview Rank:</span>
                   <button data-demo-rank="4" class="demo-rank-btn px-2 py-0.5 rounded bg-[#141b2c] border border-[#222c41] text-[11px] font-mono text-[#8f9bb3] hover:text-white cursor-pointer">#4</button>
@@ -960,7 +927,7 @@
             <!-- OFFICIAL PARTNER STRIP: BISECTHOSTING (Launcher UI Only) -->
             <div id="bisectPartnerStrip" class="px-5 py-3 border-t border-white/[0.08] bg-[var(--bg-elev)] flex items-center justify-between gap-3 shrink-0">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-[#00c2ff]/12 border border-[#38bdf8]/35 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.18)]">
+                <div class="w-9 h-9 rounded-xl bg-[#00c2ff]/[0.12] border border-[#38bdf8]/35 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.18)]">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="#38bdf8" stroke-width="1.8" fill="#00c2ff" fill-opacity="0.16"/>
                     <path d="M12 2.5V21.5M3.5 7.25L12 12L20.5 7.25" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"/>
@@ -974,7 +941,7 @@
                   <div class="text-[11px] text-[#98a6c0] truncate"><span class="hidden xl:inline">Want to host a Minecraft server? </span>Get <span class="text-white font-semibold">25% off</span></div>
                 </div>
               </div>
-              <button id="bisectPartnerBtn" type="button" title="Claim 25% off your first month on BisectHosting" class="px-3 py-1.5 rounded-lg bg-[#00b4ff]/15 hover:bg-[#00b4ff]/28 border border-[#38bdf8]/45 hover:border-[#7dd3fc] text-[#7dd3fc] hover:text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap">
+              <button id="bisectPartnerBtn" type="button" title="Claim 25% off your first month on BisectHosting" class="px-3 py-1.5 rounded-lg bg-[#00b4ff]/15 hover:bg-[#00b4ff]/[0.28] border border-[#38bdf8]/45 hover:border-[#7dd3fc] text-[#7dd3fc] hover:text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap">
                 <span>25% Off</span>
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               </button>
@@ -993,7 +960,6 @@
                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Modrinth Verified Only
               </span>
             </div>
-            <p class="text-xs text-[#8f9bb3] mt-1">Browse &amp; install verified Modrinth mods, resource packs, and shaders for Minecraft 1.21.11. CurseForge &amp; local .jar uploads are blocked.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div class="relative flex-1 min-w-[260px] md:w-80">
@@ -1035,7 +1001,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">SKINS &amp; CAPES</h2>
-            <p class="text-xs text-[#8f9bb3] mt-0.5">Search any Minecraft username, pick a skin or cape, or upload your own .png. Updates your Home preview immediately.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <label id="skinUploadLabel" class="px-3.5 py-2 rounded-xl btn-crimson text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer w-fit">
@@ -1060,7 +1025,7 @@
               <!-- Level 2: Frosted Segmented Mode Toggle (Saved | Discover) -->
               <div class="flex items-center gap-2.5">
                 <div class="looks-seg-wrap">
-                  <button id="looksModeSavedBtn" class="looks-seg-btn">Saved <span id="looksSavedCount" class="px-1.5 py-0.2 rounded-full bg-white/10 text-[10px] font-bold text-white">0</span></button>
+                  <button id="looksModeSavedBtn" class="looks-seg-btn">Saved <span id="looksSavedCount" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-white">0</span></button>
                   <button id="looksModeDiscoverBtn" class="looks-seg-btn active">Discover</button>
                 </div>
                 <span id="looksLibraryHint" class="text-[11px] text-[#8f9bb3] hidden xl:inline">60+ Popular Skins</span>
@@ -1127,7 +1092,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-[#2fc96b] shrink-0" title="Currently active"></span>
               <span id="looksActiveSummary" class="truncate">ProtonSir Crimson &bull; Obsidian Crown</span>
             </div>
-            <div class="text-[11px] text-[#8f9bb3] mt-0.5 shrink-0" id="looksPreviewNote">Selected skin &amp; cape apply to this account.</div>
+            <div class="text-[11px] text-[#8f9bb3] mt-0.5 shrink-0" id="looksPreviewNote"></div>
             <button id="looksBackPlayBtn" class="mt-2 px-4 py-1.5 rounded-xl btn-ghost-pvp text-xs font-semibold cursor-pointer shrink-0">Apply &amp; Return to Play</button>
           </div>
         </div>
@@ -1150,7 +1115,7 @@
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="ram memory allocation default">
             <div>
               <div class="text-sm font-semibold text-white">Default Memory Allocation</div>
-              <div class="text-xs text-[#8f9bb3]">Recommended: 3&ndash;6 GB for most users (Auto-tuned for your system RAM).</div>
+              <div class="text-xs text-[#8f9bb3]">3&ndash;6 GB is best for most PCs</div>
             </div>
             <div class="flex items-center gap-3 min-w-[210px]">
               <span id="ramValueLabel" class="px-2.5 py-1 rounded-lg bg-[#101624] border border-[#222c41] text-xs font-mono font-bold text-white">4.0 GB</span>
@@ -1161,7 +1126,6 @@
           <div class="setting-row pvp-card p-4 flex items-center justify-between gap-3" data-keywords="fullscreen window screen">
             <div>
               <div class="text-sm font-semibold text-white">Fullscreen</div>
-              <div class="text-xs text-[#8f9bb3]">Start Minecraft in fullscreen. Changes apply on next launch.</div>
             </div>
             <button id="toggleFullscreen" data-on="false" class="toggle-track w-11 h-6 rounded-full bg-[#222c41] p-0.5 flex items-center cursor-pointer shrink-0">
               <span class="toggle-thumb w-5 h-5 rounded-full bg-white shadow"></span>
@@ -1171,7 +1135,6 @@
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="resolution px width height">
             <div>
               <div class="text-sm font-semibold text-white">Resolution (Px)</div>
-              <div class="text-xs text-[#8f9bb3]">Game window size in pixels when Fullscreen is off.</div>
             </div>
             <div class="flex items-center gap-2">
               <input id="resWidth" type="number" value="1280" class="w-20 px-2.5 py-1.5 rounded-lg bg-[#101624] border border-[#222c41] text-xs font-mono text-white text-center" />
@@ -1183,7 +1146,6 @@
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="hide minimize close launcher automatically">
             <div>
               <div class="text-sm font-semibold text-white">When Minecraft Starts</div>
-              <div class="text-xs text-[#8f9bb3]">Automatically hide and restore on exit, or close completely for low-end PCs.</div>
             </div>
             <select id="launchBehaviorSelect" class="px-3 py-2 rounded-lg bg-[#101624] border border-[#222c41] text-xs text-white cursor-pointer">
               <option value="minimize" selected>Automatically Hide &amp; Restore on Exit</option>
@@ -1197,7 +1159,7 @@
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="simultaneous downloads network speed connection">
             <div>
               <div class="text-sm font-semibold text-white">Simultaneous Downloads</div>
-              <div class="text-xs text-[#8f9bb3]">Lower values (1&ndash;4) are more reliable on unstable connections.</div>
+              <div class="text-xs text-[#8f9bb3]">Lower is safer on slow internet</div>
             </div>
             <div class="flex items-center gap-3 min-w-[200px]">
               <span id="simDlLabel" class="px-2.5 py-1 rounded-lg bg-[#101624] border border-[#222c41] text-xs font-mono font-bold text-white w-10 text-center">8</span>
@@ -1210,7 +1172,6 @@
           <div class="setting-row pvp-card p-4 flex items-center justify-between gap-3" data-keywords="cursor red dot glow mouse custom">
             <div>
               <div class="text-sm font-semibold text-white">Glowing Red Dot Cursor</div>
-              <div class="text-xs text-[#8f9bb3]">Lightweight GPU-only red dot cursor with subtle trail (0% CPU when idle).</div>
             </div>
             <button id="toggleCustomCursor" data-on="true" class="toggle-track w-11 h-6 rounded-full bg-[#2fc96b] p-0.5 flex items-center cursor-pointer shrink-0">
               <span class="toggle-thumb w-5 h-5 rounded-full bg-white shadow translate-x-5"></span>
@@ -1220,7 +1181,6 @@
           <div class="setting-row pvp-card p-4 flex items-center justify-between gap-3" data-keywords="hide character 3d preview">
             <div>
               <div class="text-sm font-semibold text-white">Hide Character Preview</div>
-              <div class="text-xs text-[#8f9bb3]">Show only the background on the Home screen.</div>
             </div>
             <button id="toggleHideChar" data-on="false" class="toggle-track w-11 h-6 rounded-full bg-[#222c41] p-0.5 flex items-center cursor-pointer shrink-0">
               <span class="toggle-thumb w-5 h-5 rounded-full bg-white shadow"></span>
@@ -1230,7 +1190,6 @@
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="browser chrome edge opera google login">
             <div>
               <div class="text-sm font-semibold text-white">Preferred Login Browser</div>
-              <div class="text-xs text-[#8f9bb3]">Used when opening Google OAuth to link your local account.</div>
             </div>
             <select id="browserSelect" class="px-3 py-2 rounded-lg bg-[#101624] border border-[#222c41] text-xs text-white cursor-pointer">
               <option value="chrome" selected>Google Chrome (Default)</option>
@@ -1243,41 +1202,35 @@
           <!-- LAUNCHER UPDATE -->
           <div class="text-xs font-semibold text-[#eef1f6] pt-4 pb-1 border-b border-white/[0.12]">Updates</div>
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="update version launcher new upgrade">
-            <div>
-              <div class="text-sm font-semibold text-white">Sprint Engine <span id="launcherVersionLabel" class="font-mono"></span></div>
-              <div id="launcherVersionStatus" class="text-xs text-[#8f9bb3]">The launcher and the modpack look for updates by themselves.</div>
-            </div>
-            <button id="checkLauncherUpdateBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer shrink-0">Check for Updates</button>
+            <div class="text-sm font-semibold text-white">Sprint Engine <span id="launcherVersionLabel" class="font-mono font-normal text-[#8f9bb3]"></span></div>
+            <button id="checkLauncherUpdateBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer shrink-0">Check for updates</button>
           </div>
 
           <!-- REPAIR -->
           <div class="text-xs font-semibold text-[#eef1f6] pt-4 pb-1 border-b border-white/[0.12]">Repair &amp; Diagnostics</div>
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="diagnostic report logs errors">
             <div>
-              <div class="text-sm font-semibold text-white">Send Diagnostic Report</div>
-              <div class="text-xs text-[#8f9bb3]">Collects redacted logs, Java &amp; network info for quick troubleshooting.</div>
+              <div class="text-sm font-semibold text-white">Diagnostic report</div>
             </div>
-            <button id="sendDiagBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Send Diagnostic Report</button>
+            <button id="sendDiagBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Create report</button>
           </div>
 
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="mod health check repair undo integrity">
             <div>
-              <div class="text-sm font-semibold text-white">Mod Health &amp; Anti-Tamper Check</div>
-              <div class="text-xs text-[#8f9bb3]">Verify SHA-256 hashes of all core mods and repair damaged files.</div>
+              <div class="text-sm font-semibold text-white">Check game files</div>
             </div>
             <div class="flex items-center gap-2">
-              <button id="checkRepairBtn" class="px-3.5 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Check And Repair</button>
-              <button id="undoRepairBtn" class="px-3.5 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold text-[#8f9bb3] cursor-pointer">Undo Last Repair</button>
+              <button id="checkRepairBtn" class="px-3.5 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Check and repair</button>
+              <button id="undoRepairBtn" class="px-3.5 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold text-[#8f9bb3] cursor-pointer">Undo</button>
             </div>
           </div>
 
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="test java launch runtime 21">
             <div>
-              <div class="text-sm font-semibold text-white">Test Java Launch</div>
-              <div class="text-xs text-[#8f9bb3]">Verify the bundled Java 21 runtime without starting Minecraft.</div>
+              <div class="text-sm font-semibold text-white">Test Java</div>
               <div id="testJavaResult" class="hidden mt-1.5 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 w-fit"></div>
             </div>
-            <button id="testJavaBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer shrink-0">Test Java Launch</button>
+            <button id="testJavaBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer shrink-0">Test</button>
           </div>
 
           <!-- DANGER ZONE -->
@@ -1285,17 +1238,15 @@
           <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#e5394f]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="clear data reset cache saves mods resource packs shaders">
             <div>
               <div class="text-sm font-semibold text-white">Clear Data &amp; Cache</div>
-              <div class="text-xs text-[#8f9bb3]">Open the Data Manager to clear cache or selectively delete saves, extra mods, resource packs &amp; shaders. Accounts &amp; config.json stay safe.</div>
             </div>
-            <button id="clearDataBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp border-[#e5394f]/40 text-[#ff6b7d] text-xs font-bold cursor-pointer shrink-0">Clear All Data</button>
+            <button id="clearDataBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp border-[#e5394f]/40 text-[#ff6b7d] text-xs font-bold cursor-pointer shrink-0">Clear...</button>
           </div>
 
           <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#e5394f]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="uninstall exe remove">
             <div>
               <div class="text-sm font-semibold text-white">Uninstall Sprint Engine</div>
-              <div class="text-xs text-[#8f9bb3]">Launches <span class="font-mono text-gray-300">uninstall.exe</span> to cleanly remove launcher &amp; shortcuts.</div>
             </div>
-            <button id="openUninstallBtn" class="px-4 py-2 rounded-lg btn-crimson text-xs font-bold cursor-pointer">Uninstall Launcher</button>
+            <button id="openUninstallBtn" class="px-4 py-2 rounded-lg btn-crimson text-xs font-bold cursor-pointer">Uninstall</button>
           </div>
         </div>
       </section>
@@ -1308,7 +1259,6 @@
             <button id="closeCustomizeBtn" class="w-9 h-9 rounded-lg btn-ghost-pvp flex items-center justify-center cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
             <div>
               <h2 class="font-display text-3xl font-bold text-white leading-none">CUSTOMIZE THEME &amp; BACKGROUND</h2>
-              <p class="text-xs text-[#8f9bb3] mt-1">Pick your launcher ambient color and background image independently — changing color never removes your image.</p>
             </div>
           </div>
           <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#101624] border border-[#222c41] w-fit">
@@ -1323,7 +1273,6 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-white">1. Launcher Ambient Color</div>
-              <div class="text-[11px] text-[#8f9bb3]">Subtly shifts UI atmosphere &amp; lighting while keeping Crimson buttons intact. Works on top of any image.</div>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -1362,7 +1311,6 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-white">2. Home Background Image</div>
-              <div class="text-[11px] text-[#8f9bb3]">Choose the clean obsidian arena or upload your own wallpaper.</div>
             </div>
             <div class="flex items-center gap-1 bg-[#101624] p-1 rounded-xl border border-[#222c41] w-fit">
               <button id="bgModeAdaptiveBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#141b2c] text-white border border-[#e5394f]/60 cursor-pointer">True Colors</button>
@@ -1373,7 +1321,6 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button id="defaultArenaImgBtn" class="rounded-2xl border-2 border-[#e5394f] aspect-video cursor-pointer text-left scene-arena p-4 flex flex-col justify-end transition">
               <span class="text-sm font-bold text-white">Default Obsidian Arena</span>
-              <span class="text-[11px] text-[#8f9bb3]">Clean dark voxel silhouette (No wallpaper)</span>
             </button>
 
             <div class="relative">
@@ -1402,7 +1349,6 @@
             <button id="closeAccountsBtn" class="w-9 h-9 rounded-lg btn-ghost-pvp flex items-center justify-center cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
             <div>
               <h2 class="font-display text-3xl font-bold text-white leading-none">YOUR ACCOUNTS</h2>
-              <p class="text-xs text-[#8f9bb3] mt-1">Add unlimited Local accounts or sign in with Microsoft. Link any local account individually with Google to sync its Ranked stats to pvp-practice.pages.dev.</p>
             </div>
           </div>
           <button id="openAddAccountModalBtn" class="px-4 py-2.5 rounded-xl btn-crimson text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 w-fit">
@@ -1416,7 +1362,7 @@
     <!-- FastClient-style floating bottom category dock (outside tab-explore so tab-blur-in transform doesn't trap position:fixed) -->
     <div id="modCategoryDock" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30">
       <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-2xl glass-dropdown shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-        <button data-cat="mods" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/12 text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5">
+        <button data-cat="mods" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.12] text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5">
           <i data-lucide="box" class="w-3.5 h-3.5 text-[#58a6ff]"></i> Mods
         </button>
         <button data-cat="resourcepacks" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-semibold text-[#8f9bb3] hover:text-white hover:bg-white/5 border border-transparent cursor-pointer transition flex items-center gap-1.5">
@@ -1437,7 +1383,7 @@
       <button id="tourSkipBtn" class="text-[11px] text-[#8f9bb3] hover:text-white cursor-pointer">Skip tour</button>
     </div>
     <h4 id="tourTitle" class="font-display text-lg font-bold text-white leading-snug">Welcome to Sprint Engine</h4>
-    <p id="tourDesc" class="text-xs text-[#8f9bb3] mt-1 leading-relaxed">Let's take a quick tour of every feature in your launcher.</p>
+    <p id="tourDesc" class="text-xs text-[#8f9bb3] mt-1 leading-relaxed"></p>
     <div class="mt-3.5 flex items-center justify-between gap-2">
       <button id="tourPrevBtn" class="px-2.5 py-1.5 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">&larr; Back</button>
       <button id="tourNextFallback" class="px-3.5 py-1.5 rounded-lg btn-crimson text-xs font-bold cursor-pointer">Next &rarr;</button>
@@ -1445,39 +1391,8 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Setup Wizard Modal -->
-  <div id="installerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-lg pvp-card overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-[#222c41] flex items-center justify-between bg-[#090c15]">
-        <span class="font-display text-lg font-bold text-white">Sprint Engine Setup Wizard (.exe)</span>
-        <button id="closeInstallerModal" class="text-[#8f9bb3] hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Launcher Install Folder</label>
-          <div class="flex gap-2">
-            <input id="wizInstallPath" type="text" value="C:\Program Files\Sprint Engine" class="flex-1 px-3 py-2 rounded-lg bg-[#070a12] border border-[#222c41] text-xs font-mono text-white" />
-            <button id="wizBrowseBtn" class="px-3 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Change</button>
-          </div>
-        </div>
-        <div class="rounded-xl bg-[#2fc96b]/10 border border-[#2fc96b]/30 p-3.5 text-xs">
-          <div class="font-bold text-[#2fc96b]">Game Data Auto-Picked: <span class="font-mono">D:\PvPPracticeData</span></div>
-          <div class="text-[#eef2f8]/80 mt-0.5">Detected 142 GB free on Drive D: — Minecraft files &amp; mods will install there automatically.</div>
-        </div>
-        <div id="wizProgressWrap" class="hidden space-y-1.5">
-          <div class="flex justify-between text-xs"><span id="wizProgressLabel" class="text-gray-300">Installing...</span><span id="wizProgressPct" class="font-mono font-bold text-[#e5394f]">0%</span></div>
-          <div class="h-2 rounded-full bg-[#141b2c] overflow-hidden"><div id="wizProgressBar" class="h-full bg-[#e5394f] w-0 transition-all duration-150"></div></div>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button id="wizCancelBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Cancel</button>
-          <button id="wizInstallBtn" class="px-5 py-2 rounded-lg btn-crimson text-xs font-bold cursor-pointer">Install &amp; Open Fullscreen</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Modpack Install Progress Modal -->
-  <div id="packInstallModal" class="hidden fixed inset-0 z-[70] bg-[#050811]/88 flex items-center justify-center p-4">
+  <div id="packInstallModal" class="hidden fixed inset-0 z-[70] bg-[#050811]/[0.88] flex items-center justify-center p-4">
     <div class="w-full max-w-md pvp-card border-[#e5394f]/50 p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
         <img src="logo.png" alt="" width="44" height="44" class="w-11 h-11 shrink-0" draggable="false">
@@ -1493,48 +1408,24 @@
       </div>
       <div class="flex items-center justify-between gap-2 pt-1">
         <button id="packMinimizeBtn" class="px-3.5 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">Minimize to Corner</button>
-        <span class="text-[10px] text-[#8f9bb3]">Keep browsing other tabs while this runs</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Launcher Update Modal -->
-  <div id="launcherUpdateModal" class="hidden fixed inset-0 z-[72] bg-[#050811]/88 flex items-center justify-center p-4">
-    <div class="w-full max-w-md pvp-card p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center gap-3">
-        <img src="logo.png" alt="" width="44" height="44" class="engine-logo w-11 h-11 shrink-0" draggable="false">
-        <div>
-          <h3 class="font-display text-xl font-bold text-white">Update available</h3>
-          <p id="launcherUpdateSub" class="text-xs text-[#8f9bb3]"></p>
-        </div>
-      </div>
-      <ul id="launcherUpdateNotes" class="text-[13px] text-[#c9d1df] space-y-1.5 max-h-48 overflow-y-auto"></ul>
-      <div id="launcherUpdateProgress" class="hidden space-y-2">
-        <div class="flex justify-between text-xs"><span id="launcherUpdateStep" class="text-white font-medium">Downloading the update...</span><span id="launcherUpdatePct" class="font-mono font-bold text-[#e5394f]">0%</span></div>
-        <div class="engine-meter"><div id="launcherUpdateBar" class="w-0"></div></div>
-      </div>
-      <p class="text-[11px] text-[#8f9bb3]">The launcher closes and starts again by itself. Accounts, settings and worlds stay.</p>
-      <div class="flex gap-2">
-        <button id="launcherUpdateLaterBtn" class="flex-1 py-2.5 rounded-xl btn-ghost-pvp text-xs font-bold cursor-pointer">Later</button>
-        <button id="launcherUpdateNowBtn" class="engine-btn flex-[2] py-2.5 rounded-xl btn-crimson text-xs font-bold cursor-pointer">Update Now</button>
       </div>
     </div>
   </div>
 
   <!-- Launch Progress Modal (Minecraft / Fabric / Java 21 download before the game starts) -->
-  <div id="launchProgressModal" class="hidden fixed inset-0 z-[71] bg-[#050811]/88 flex items-center justify-center p-4">
+  <div id="launchProgressModal" class="hidden fixed inset-0 z-[71] bg-[#050811]/[0.88] flex items-center justify-center p-4">
     <div class="w-full max-w-md pvp-card border-[#e5394f]/50 p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
         <img src="logo.png" alt="" width="44" height="44" class="engine-logo w-11 h-11 shrink-0" draggable="false">
         <div>
           <h3 class="font-display text-xl font-bold text-white">Starting the engine</h3>
-          <p class="text-xs text-[#8f9bb3]">First launch downloads Minecraft, Fabric and Java 21. This can take 1-3 minutes.</p>
+          <p class="text-xs text-[#8f9bb3]">The first start takes 1&ndash;3 minutes</p>
         </div>
       </div>
       <div class="space-y-2">
         <div class="flex justify-between text-xs"><span id="launchStepLabel" class="text-white font-medium">Preparing launch...</span><span id="launchPctLabel" class="font-mono font-bold text-[#e5394f]">0%</span></div>
         <div class="engine-meter"><div id="launchProgressBar" class="w-0"></div></div>
-        <div class="flex justify-between text-[11px] text-[#8f9bb3]"><span id="launchDetailLabel">Minecraft 1.21.11 &bull; Fabric 0.20.1 &bull; Java 21</span><span>CmlLib</span></div>
+        <div class="flex justify-between text-[11px] text-[#8f9bb3]"><span id="launchDetailLabel">Minecraft 1.21.11 &bull; Fabric 0.20.1 &bull; Java 21</span></div>
       </div>
       <button id="cancelLaunchBtn" class="w-full py-2.5 rounded-xl btn-ghost-pvp text-xs font-bold text-[#ff6b7d] cursor-pointer">Cancel Launch</button>
     </div>
@@ -1552,7 +1443,6 @@
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#e5394f]">Recommended</span>
             <div class="text-base font-bold text-white mt-1">Microsoft Account</div>
-            <p class="text-xs text-[#8f9bb3] mt-1">Official Java Edition login with full skin &amp; server access.</p>
           </div>
           <button id="addMsAccountBtn" class="w-full py-2.5 rounded-lg btn-crimson text-xs font-bold cursor-pointer">Sign in with Microsoft</button>
         </div>
@@ -1560,7 +1450,6 @@
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#8f9bb3]">Unlimited Local</span>
             <div class="text-base font-bold text-white mt-1">Local Account</div>
-            <p class="text-xs text-[#8f9bb3] mt-1">Create any local profile &amp; link it with Google individually.</p>
             <input id="newLocalUsername" type="text" aria-label="Local Minecraft username" placeholder="Minecraft IGN..." maxlength="16" class="mt-2.5 w-full px-3 py-2 rounded-lg bg-[#070a12] border border-[#222c41] text-xs text-white focus:outline-none focus:border-[#e5394f]" />
           </div>
           <button id="addLocalAccountBtn" class="w-full py-2.5 rounded-lg btn-ghost-pvp text-xs font-bold cursor-pointer">Create Local Account</button>
@@ -1581,7 +1470,6 @@
       </div>
 
       <div class="p-3.5 rounded-xl bg-[#101624] border border-[#222c41] space-y-2">
-        <div class="text-[11px] text-[#8f9bb3]">Sign in via your browser to unlock Ranked Leaderboard, My Profile, and Friends sync.</div>
         <div class="flex items-center gap-1.5">
           <input id="googleOauthUrlInput" type="text" readonly value="https://pvp-practice.pages.dev/auth/launcher?session=pkce_9f3a8c" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#070a12] border border-[#222c41] text-[11px] font-mono text-[#8f9bb3] focus:outline-none" />
           <button id="copyLoginLinkBtn" class="px-3 py-1.5 rounded-lg btn-ghost-pvp text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
@@ -1589,7 +1477,7 @@
             <span>Copy Link</span>
           </button>
         </div>
-        <div class="text-[10px] text-[#8f9bb3]">Using a different browser? Copy the link, paste it there, sign in, and return here.</div>
+        <div class="text-[10px] text-[#8f9bb3]">Other browser? Open this link there.</div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -1664,7 +1552,7 @@
   </div>
 
   <!-- Gallery Screenshot Lightbox (Full Zoom, Pan & Prev/Next) -->
-  <div id="modGalleryLightbox" class="hidden fixed inset-0 z-[80] bg-black/92 backdrop-blur-md flex flex-col items-center justify-between p-4 select-none">
+  <div id="modGalleryLightbox" class="hidden fixed inset-0 z-[80] bg-black/[0.92] backdrop-blur-md flex flex-col items-center justify-between p-4 select-none">
     <div class="w-full max-w-6xl flex items-center justify-between gap-3 z-20 shrink-0">
       <div class="flex items-center gap-1.5 bg-[#101624]/90 border border-[#2b3752] rounded-xl px-2 py-1.5">
         <button id="modLightboxZoomOut" type="button" title="Zoom Out (-)" class="w-8 h-8 rounded-lg hover:bg-[#1c2740] text-white font-bold text-base flex items-center justify-center cursor-pointer transition">&minus;</button>
@@ -1690,15 +1578,13 @@
 
     <div class="w-full max-w-4xl text-center shrink-0">
       <div id="modLightboxCaption" class="text-xs text-[#c3cee2]"></div>
-      <div class="text-[10px] text-[#6d7b96] mt-0.5">Scroll to zoom &bull; Drag when zoomed &bull; Double-click to toggle zoom</div>
     </div>
   </div>
 
   <!-- Uninstall Modal -->
   <div id="uninstallModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-md pvp-card border-[#e5394f]/40 p-6 space-y-4">
-      <h3 class="font-display text-xl font-bold text-white">Run uninstall.exe?</h3>
-      <p class="text-xs text-[#8f9bb3]">Removes Sprint Engine and Windows shortcuts cleanly.</p>
+      <h3 class="font-display text-xl font-bold text-white">Uninstall Sprint Engine?</h3>
       <label class="flex items-center gap-2 text-xs text-gray-300 bg-[#101624] p-3 rounded-xl border border-[#222c41] cursor-pointer">
         <input id="keepSavesCheck" type="checkbox" checked class="accent-[#e5394f]" />
         Keep local <span class="font-mono">saves/</span> &amp; <span class="font-mono">tiers.txt</span>
@@ -1716,21 +1602,20 @@
       <div class="flex items-start justify-between gap-3 shrink-0">
         <div>
           <h3 class="font-display text-2xl font-bold text-white leading-tight">CLEAR DATA &amp; CACHE</h3>
-          <p class="text-xs text-[#8f9bb3] mt-0.5">Choose whether to clear only temporary cache or selectively delete player &amp; extra modpack data.</p>
         </div>
         <button type="button" id="closeClearDataModal" class="w-8 h-8 rounded-lg btn-ghost-pvp flex items-center justify-center text-[#8f9bb3] hover:text-white cursor-pointer shrink-0">&times;</button>
       </div>
 
       <!-- Mode Switcher: Clear Cache vs Clear Player & Extra Data -->
       <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/[0.04] border border-white/10 shrink-0">
-        <button type="button" id="clearModeCacheBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white/12 text-white border border-white/20">Clear Cache (Safe)</button>
+        <button type="button" id="clearModeCacheBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white/[0.12] text-white border border-white/20">Clear Cache (Safe)</button>
         <button type="button" id="clearModeAllBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer text-[#8f9bb3] hover:text-white border border-transparent">Clear All / Select Data</button>
       </div>
 
       <!-- Always-Protected Guarantee Banner -->
       <div class="px-3 py-2 rounded-xl bg-[#2fc96b]/10 border border-[#2fc96b]/25 text-[11px] text-[#a7f3d0] flex items-center gap-2 shrink-0">
         <span class="w-2 h-2 rounded-full bg-[#2fc96b] shrink-0"></span>
-        <span><strong>Always Protected:</strong> Saved Accounts, Google Links, Core Modpack, and Sprint Engine <span class="font-mono">config.json</span> are never touched.</span>
+        <span>Accounts and the modpack stay</span>
       </div>
 
       <div class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-0.5">
@@ -1742,7 +1627,6 @@
             <li>Cached Modrinth search results &amp; leaderboard cache</li>
             <li>Old diagnostic report archives (<span class="font-mono text-gray-300">diagnostics/</span>)</li>
           </ul>
-          <p class="text-[11px] text-[#2fc96b] pt-1">Your Minecraft worlds, extra mods, resource packs, shaders, skins, accounts, and config.json stay 100% intact.</p>
         </div>
 
         <!-- Panel 2: Selective Player & Extra Data -->
