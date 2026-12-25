@@ -158,7 +158,7 @@ public sealed class LauncherBridge : IDisposable
         switch (action)
         {
             case "hello":
-                // Every normal launch checks pc-manifest.json for a pack update in the background.
+                // Every normal launch checks launcher-manifest.json for a pack update in the background.
                 if (!IsSelfTest)
                 {
                     _startupCheck = Task.Run(AutoUpdateOnStartupAsync);
@@ -685,7 +685,7 @@ public sealed class LauncherBridge : IDisposable
             {
                 try
                 {
-                    Log.Info("Play: checking pc-manifest.json for pack updates.");
+                    Log.Info("Play: checking launcher-manifest.json for pack updates.");
                     await InstallFlowAsync();
                     managed = ManagedFilesStore.Load();
                     if (!IsPackInstalled(managed))

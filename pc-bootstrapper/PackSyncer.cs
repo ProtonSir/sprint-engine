@@ -125,16 +125,16 @@ public sealed class PackSyncer
                 string contentType = response.Content.Headers.ContentType?.MediaType ?? "";
                 json = await response.Content.ReadAsStringAsync(cts.Token);
                 if (!contentType.Contains("json", StringComparison.OrdinalIgnoreCase) && json.TrimStart().StartsWith("<", StringComparison.Ordinal))
-                    throw new InvalidDataException("The update server returned a web page instead of pc-manifest.json (manifest not uploaded yet).");
+                    throw new InvalidDataException("The update server returned a web page instead of launcher-manifest.json (manifest not uploaded yet).");
             }
             var manifest = JsonSerializer.Deserialize<PackManifest>(json)
-                ?? throw new InvalidDataException("pc-manifest.json is empty.");
+                ?? throw new InvalidDataException("launcher-manifest.json is empty.");
             if (string.IsNullOrWhiteSpace(manifest.PackVersion)
                 || string.IsNullOrWhiteSpace(manifest.MinecraftVersion)
                 || string.IsNullOrWhiteSpace(manifest.FabricLoaderVersion)
                 || string.IsNullOrWhiteSpace(manifest.MrpackUrl))
             {
-                throw new InvalidDataException("pc-manifest.json is missing required fields.");
+                throw new InvalidDataException("launcher-manifest.json is missing required fields.");
             }
             manifest.PackVersion = manifest.PackVersion.Trim();
             manifest.MinecraftVersion = manifest.MinecraftVersion.Trim();
@@ -147,14 +147,13 @@ public sealed class PackSyncer
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            Log.Warn("Could not fetch pc-manifest.json: " + ex.Message);
+            Log.Warn("Could not fetch launcher-manifest.json: " + ex.Message);
             return null;
         }
     }
 
     /// <summary>
-    /// Packs installed by launcher 2.0.1 and older have no saved hash. They count as the same file, because applying the pack
-    /// again would put the player's changed mod settings back.
+    /// Packs installed by launcher 2.0.1 and older have no saved hash. They count as the same file, so nothing is applied again.
     /// </summary>
     private static bool IsSamePackFile(ManagedState previous, string sha256) =>
         string.IsNullOrEmpty(previous.PackSha256) || string.Equals(previous.PackSha256, sha256, StringComparison.OrdinalIgnoreCase);
@@ -363,6 +362,7 @@ public sealed class PackSyncer
 
         // 3. Extract overrides.
         int overrideCount = 0;
+        var packConfigs = new Dictionary<string, string>();
         if (skipOverrides)
         {
             foreach (ZipArchiveEntry entry in zip.Entries)
@@ -375,12 +375,15 @@ public sealed class PackSyncer
                 if (rel == null || GamePaths.IsProtected(rel))
                     continue;
                 desired.Add(rel);
+                if (IsConfig(rel))
+                    packConfigs[rel] = HashOf(entry);
             }
         }
         else
         {
             progress.Report(new PackProgress("Installing pack files...", 95, total, total));
-            int overrideUnchanged = 0;
+            int overrideUnchanged = 0, overrideKept = 0;
+            var installed = new HashSet<string>(previous.Files, StringComparer.OrdinalIgnoreCase);
             foreach (ZipArchiveEntry entry in zip.Entries)
             {
                 string entryName = entry.FullName.Replace('\\', '/');
@@ -404,17 +407,26 @@ public sealed class PackSyncer
                 ct.ThrowIfCancellationRequested();
                 string target = GamePaths.ToFullPath(rel);
                 desired.Add(rel);
+                if (IsConfig(rel))
+                    packConfigs[rel] = HashOf(entry);
                 // Delta update: only write a pack override when its content changed.
                 if (File.Exists(target) && EntryMatchesFile(entry, target))
                 {
                     overrideUnchanged++;
                     continue;
                 }
+                // The player changed this file and the pack did not (launchers up to 2.0.3 saved no hash to tell): it stays.
+                if (!forceSync && IsConfig(rel) && File.Exists(target) && installed.Contains(rel)
+                    && (!previous.PackConfigs.TryGetValue(rel, out string? before) || before == packConfigs[rel]))
+                {
+                    overrideKept++;
+                    continue;
+                }
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 entry.ExtractToFile(target, overwrite: true);
                 overrideCount++;
             }
-            Log.Info($"Extracted overrides: {overrideCount} files updated, {overrideUnchanged} already up to date.");
+            Log.Info($"Extracted overrides: {overrideCount} files updated, {overrideUnchanged} already up to date, {overrideKept} kept as the player set them.");
         }
 
         // 4. Delete stale files from the previous pack version.
@@ -452,6 +464,7 @@ public sealed class PackSyncer
             PackVersion = packVersion,
             MinecraftVersion = minecraftVersion,
             FabricLoaderVersion = fabricVersion,
+            PackConfigs = packConfigs,
             Files = desired.OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList(),
             CoreFiles = mods.Select(m => new PackFileRecord
             {
@@ -574,6 +587,14 @@ public sealed class PackSyncer
         }
         Log.Info("Undo last repair: restored " + restored + " files.");
         return restored;
+    }
+
+    private static bool IsConfig(string rel) => rel.StartsWith("config/", StringComparison.OrdinalIgnoreCase);
+
+    private static string HashOf(ZipArchiveEntry entry)
+    {
+        using Stream stream = entry.Open();
+        return Convert.ToHexString(SHA256.HashData(stream));
     }
 
     /// <summary>True when the zip entry and the file on disk have the same bytes (same length + SHA-256).</summary>

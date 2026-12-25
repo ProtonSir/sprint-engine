@@ -24,17 +24,18 @@ Technical notes for people who read or change the code.
    progress, game phase, Google result). The window starts maximized with a
    dark native titlebar.
 2. **Modpack sync (`PackSyncer.cs`):** fetches
-   `https://pvp-practice.pages.dev/launcher/pc-manifest.json`. When the site is
-   offline or returns an error and a pack is installed, it uses the installed
+   `launcher-manifest.json` from the GitHub release `launcher-pack`, which also
+   holds the pack. When GitHub is offline or returns an error and a pack is installed, it uses the installed
    pack. When `installed_pack_version`, `installed_mc_version`,
    `installed_fabric_version` and every core mod SHA hash match, it skips all
    downloads. Downloads stream to a `.part` file with HTTP Range resume, 3
    exponential retries, and `Simultaneous Downloads` from Settings (1-16,
    default 2). `saves/`, `screenshots/`, `options.txt` and `tiers.txt` are never
    written or removed by the pack sync.
-   **Auto-update:** every launch and every Play check `pc-manifest.json`. When
+   **Auto-update:** every launch and every Play check `launcher-manifest.json`. When
    `pack_version` changes, only files tracked in `managed_files.json` are
-   updated (delta: overrides are rewritten only when their bytes changed) and
+   updated (delta: overrides are rewritten only when their bytes changed, and a
+   settings file the player changed stays unless the pack changed it too) and
    stale old pack files are removed. Extra mods added by the user in `mods/`
    are never modified or deleted.
 3. **Game launch (`GameRunner.cs`):** needs at least one account (Microsoft or

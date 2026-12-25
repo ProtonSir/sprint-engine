@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SprintEngine;
 
-/// <summary>Contents of pc-manifest.json hosted on Cloudflare Pages.</summary>
+/// <summary>Contents of launcher-manifest.json, a file of the GitHub release "launcher-pack".</summary>
 public sealed class PackManifest
 {
     [JsonPropertyName("pack_version")]

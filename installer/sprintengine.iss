@@ -6,7 +6,7 @@
 #define MyAppName "Sprint Engine"
 ; The build passes the version from SprintEngine.csproj: ISCC /DMyAppVersion=x.y.z
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.3"
+  #define MyAppVersion "2.0.4"
 #endif
 ; Another folder with SprintEngine.exe: ISCC /DPublishDir=...  (the update test in build-pc.yml)
 #ifndef PublishDir

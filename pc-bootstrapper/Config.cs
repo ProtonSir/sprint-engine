@@ -197,6 +197,10 @@ public sealed class ManagedState
     [JsonPropertyName("pack_sha256")]
     public string PackSha256 { get; set; } = "";
 
+    /// <summary>SHA-256 of each settings file as the pack has it: a file the player changed is only replaced when the pack changes it too.</summary>
+    [JsonPropertyName("pack_configs")]
+    public Dictionary<string, string> PackConfigs { get; set; } = new();
+
     /// <summary>All files the pack installed (mods + overrides). Used to clean stale files.</summary>
     [JsonPropertyName("files")]
     public List<string> Files { get; set; } = new();
@@ -222,6 +226,7 @@ public static class ManagedFilesStore
                     state.PackVersion ??= "";
                     state.MinecraftVersion ??= "";
                     state.FabricLoaderVersion ??= "";
+                    state.PackConfigs ??= new Dictionary<string, string>();
                     state.Files ??= new List<string>();
                     state.CoreFiles ??= new List<PackFileRecord>();
                     foreach (PackFileRecord f in state.CoreFiles)

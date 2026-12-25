@@ -9,7 +9,7 @@ Version 2.0.0 was called "PvP Practice Launcher".
 
 ## What it does
 
-- **One click to play:** installs the modpack from [pvp-practice.pages.dev](https://pvp-practice.pages.dev) with
+- **One click to play:** installs the [PvP Practice](https://pvp-practice.pages.dev) modpack with
   everything it needs, checks every file, and updates it when a new version is out. Your worlds, settings and own mods
   stay as they are.
 - **Accounts:** sign in with Microsoft or add local accounts, and switch between them.
@@ -27,7 +27,7 @@ Every release is built by [GitHub Actions](.github/workflows/build-pc.yml) from 
 `SHA256SUMS.txt` lets you check your download:
 
 ```powershell
-Get-FileHash .\SprintEngine-Setup-2.0.3.exe
+Get-FileHash .\SprintEngine-Setup-2.0.4.exe
 ```
 
 **To uninstall,** use *Windows Settings > Apps > Sprint Engine*, or *Settings > Uninstall Launcher* in the launcher.

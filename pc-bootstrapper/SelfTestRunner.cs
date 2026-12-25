@@ -75,7 +75,7 @@ public static class SelfTestRunner
         string auditText = DecodeJsString(await form.ExecuteScriptAsync("JSON.stringify(window.__pvpTest.auditButtons())"), "audit failed");
         check("no-unbound-buttons", auditText == "[]", auditText == "[]" ? "every button in the page has a click handler" : "unbound=" + auditText);
 
-        // Live pc-manifest.json on Cloudflare Pages must return JSON (not the website HTML).
+        // The live launcher-manifest.json must be there and complete.
         PackManifest? liveManifest = await new PackSyncer(Net.Client, 2).FetchManifestAsync(CancellationToken.None);
         bool manifestOk = liveManifest != null
             && Version.TryParse(liveManifest.PackVersion, out _)

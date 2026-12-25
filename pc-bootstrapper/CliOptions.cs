@@ -2,7 +2,7 @@ namespace SprintEngine;
 
 public sealed class CliOptions
 {
-    public const string ManifestUrl = "https://pvp-practice.pages.dev/launcher/pc-manifest.json";
+    public const string ManifestUrl = "https://github.com/ProtonSir/sprint-engine/releases/download/launcher-pack/launcher-manifest.json";
 
     /// <summary>Local .mrpack path for testing before Cloudflare is set up.</summary>
     public string? TestMrpack { get; private set; }
