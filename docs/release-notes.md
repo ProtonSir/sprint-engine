@@ -1,5 +1,6 @@
 - The button in the game that links your account is called **SYNC**.
 - Modpack updates keep the mod settings you changed (video, zoom and others). Before, they went back to the defaults.
+- Two settings changed at the same moment are both saved now.
 
 Version 2.0.3 updates to this one by itself. **Coming from 2.0.2 or older?** Install it by hand, one last time.
 

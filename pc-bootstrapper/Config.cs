@@ -135,6 +135,7 @@ public static class SafeFile
 
 public static class ConfigStore
 {
+    private static readonly object SaveLock = new();
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public static LauncherConfig Load()
@@ -160,9 +161,13 @@ public static class ConfigStore
 
     public static void Save(LauncherConfig config)
     {
-        config.Normalize();
-        Directory.CreateDirectory(AppPaths.Root);
-        SafeFile.Write(AppPaths.ConfigPath, JsonSerializer.Serialize(config, Options));
+        // Read and written as one step: of two saves at the same time, the older values could land in the file last.
+        lock (SaveLock)
+        {
+            config.Normalize();
+            Directory.CreateDirectory(AppPaths.Root);
+            SafeFile.Write(AppPaths.ConfigPath, JsonSerializer.Serialize(config, Options));
+        }
     }
 }
 
