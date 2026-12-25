@@ -141,7 +141,7 @@ public static class Downloader
     }
 
     public static bool IsTransient(Exception ex) =>
-        ex is IOException or HttpRequestException or SocketException or TimeoutException or TaskCanceledException;
+        ex is IOException or UnauthorizedAccessException or HttpRequestException or SocketException or TimeoutException or TaskCanceledException;
 
     public static bool HashesMatch(string filePath, Dictionary<string, string> hashes)
     {

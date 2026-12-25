@@ -504,10 +504,11 @@
   var skinModels = {};        // skin picture -> 'slim' | 'default'
   var skinThumbs = {};        // key -> front view
 
-  function loadPlayerSkin(player) {
-    var key = String(player || '').replace(/-/g, '').toLowerCase();
+  function loadPlayerSkin(player, forGallery) {
+    var name = String(player || '').replace(/-/g, '').toLowerCase();
+    var key = forGallery && !playerSkins[name] ? name + ' gallery' : name;
     if (!playerSkins[key]) {
-      playerSkins[key] = send('playerSkin', { player: key }, 40000).then(function (r) {
+      playerSkins[key] = send('playerSkin', { player: name, forGallery: !!forGallery }, 40000).then(function (r) {
         if (!r || !r.found) throw new Error('No skin found for ' + player + '.');
         skinModels[r.dataUrl] = r.slim ? 'slim' : 'default';
         return r;
@@ -569,7 +570,7 @@
     container.querySelectorAll('img[data-player-skin]').forEach(function (img) {
       var key = img.dataset.playerSkin;
       if (skinThumbs[key]) { img.src = skinThumbs[key]; return; }
-      loadPlayerSkin(key).then(function (r) { return drawSkinFront(r.dataUrl, r.slim); })
+      loadPlayerSkin(key, true).then(function (r) { return drawSkinFront(r.dataUrl, r.slim); })
         .then(function (url) { skinThumbs[key] = url; img.src = url; })
         .catch(function () { img.src = makeFallbackHeadUrl(img.dataset.name || key); });
     });

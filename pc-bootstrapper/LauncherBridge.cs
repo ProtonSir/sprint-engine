@@ -267,7 +267,7 @@ public sealed class LauncherBridge : IDisposable
 
             case "playerSkin":
             {
-                PlayerSkin? skin = await PlayerSkins.GetAsync(GetString(d, "player"));
+                PlayerSkin? skin = await PlayerSkins.GetAsync(GetString(d, "player"), GetBool(d, "forGallery", false));
                 return skin == null
                     ? new { found = false }
                     : new { found = true, name = skin.Name, slim = skin.Slim, dataUrl = "data:image/png;base64," + Convert.ToBase64String(skin.Png) };

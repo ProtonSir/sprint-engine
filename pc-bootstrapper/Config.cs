@@ -105,13 +105,27 @@ public static class SafeFile
 {
     private static readonly object Lock = new();
 
-    public static void Write(string path, string text)
+    public static void Write(string path, string text) => Write(path, System.Text.Encoding.UTF8.GetBytes(text));
+
+    public static void Write(string path, byte[] bytes)
     {
         lock (Lock)
         {
             string temp = path + ".tmp";
-            File.WriteAllText(temp, text);
-            File.Move(temp, path, true);
+            // A virus scanner can hold a file for a moment
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    File.WriteAllBytes(temp, bytes);
+                    File.Move(temp, path, true);
+                    return;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 10)
+                {
+                    Thread.Sleep(50);
+                }
+            }
         }
     }
 

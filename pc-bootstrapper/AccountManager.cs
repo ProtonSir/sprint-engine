@@ -307,9 +307,7 @@ public sealed class AccountManager
 
         Directory.CreateDirectory(AppPaths.CapesDir);
         string target = Path.Combine(AppPaths.CapesDir, account.Id + ".png");
-        string temp = target + ".tmp";
-        File.WriteAllBytes(temp, pngBytes);
-        File.Move(temp, target, true);
+        SafeFile.Write(target, pngBytes);
         account.Cape = "custom";
         account.CapePath = "capes/" + account.Id + ".png";
         Save();
@@ -332,9 +330,7 @@ public sealed class AccountManager
 
         Directory.CreateDirectory(AppPaths.SkinsDir);
         string target = Path.Combine(AppPaths.SkinsDir, account.Id + ".png");
-        string temp = target + ".tmp";
-        File.WriteAllBytes(temp, SkinImage.Normalize(pngBytes));
-        File.Move(temp, target, true);
+        SafeFile.Write(target, SkinImage.Normalize(pngBytes));
         account.Skin = "custom";
         account.SkinPath = "skins/" + account.Id + ".png";
         account.SkinSlim = slim ?? SkinImage.LooksSlim(pngBytes);
@@ -361,9 +357,7 @@ public sealed class AccountManager
         Directory.CreateDirectory(AppPaths.BackgroundsDir);
         string fileName = account.Id + extension;
         string target = Path.Combine(AppPaths.BackgroundsDir, fileName);
-        string temp = target + ".tmp";
-        File.WriteAllBytes(temp, bytes);
-        File.Move(temp, target, true);
+        SafeFile.Write(target, bytes);
         account.CustomBg = "backgrounds/" + fileName + "?v=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         Save();
         Log.Info("Custom background saved for " + account.Name);

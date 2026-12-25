@@ -22,24 +22,28 @@ public static class PlayerSkins
 
     private static string CacheDir => Path.Combine(AppPaths.TmpDir, "skins");
 
-    /// <summary>By player name or 32-digit UUID. Null when there is no such player or the player has no own skin.</summary>
-    public static async Task<PlayerSkin?> GetAsync(string player)
+    /// <summary>
+    /// By player name or 32-digit UUID. Null when there is no such player or the player has no own skin.
+    /// Pictures of the gallery wait in a line of 6; a skin somebody asked for does not.
+    /// </summary>
+    public static async Task<PlayerSkin?> GetAsync(string player, bool forGallery = false)
     {
         string key = (player ?? "").Trim().Replace("-", "").ToLowerInvariant();
         if (!Regex.IsMatch(key, "^[a-z0-9_]{1,32}$")) return null;
-        Lazy<Task<PlayerSkin?>> entry = Loaded.GetOrAdd(key, k => new Lazy<Task<PlayerSkin?>>(() => LoadAsync(k)));
+        string request = forGallery ? key + " gallery" : key;
+        Lazy<Task<PlayerSkin?>> entry = Loaded.GetOrAdd(request, _ => new Lazy<Task<PlayerSkin?>>(() => LoadAsync(key, forGallery)));
         try
         {
             return await entry.Value;
         }
         catch
         {
-            Loaded.TryRemove(key, out _); // no answer: ask again next time
+            Loaded.TryRemove(request, out _); // no answer: ask again next time
             throw;
         }
     }
 
-    private static async Task<PlayerSkin?> LoadAsync(string key)
+    private static async Task<PlayerSkin?> LoadAsync(string key, bool forGallery)
     {
         // This player has no Minecraft account; the skin comes with the launcher.
         string own = Path.Combine(AppPaths.WebDir, "skins", key + ".png");
@@ -61,7 +65,7 @@ public static class PlayerSkins
             Log.Warn("Kept skin of " + key + " could not be read: " + ex.Message);
         }
 
-        await Gate.WaitAsync();
+        if (forGallery) await Gate.WaitAsync();
         try
         {
             PlayerSkin? skin = await FetchAsync(key);
@@ -79,7 +83,7 @@ public static class PlayerSkins
         }
         finally
         {
-            Gate.Release();
+            if (forGallery) Gate.Release();
         }
     }
 
