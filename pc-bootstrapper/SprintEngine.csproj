@@ -10,7 +10,7 @@
     <AssemblyName>SprintEngine</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.1.0</Version>
+    <Version>2.1.2</Version>
     <AssemblyTitle>Sprint Engine</AssemblyTitle>
     <Product>Sprint Engine</Product>
     <Company>Sprint Engine</Company>
@@ -47,8 +47,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\**\*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\splash-tile.png" LogicalName="splash/tile.png" />
-    <EmbeddedResource Include="Assets\splash-sword.png" LogicalName="splash/sword.png" />
+    <EmbeddedResource Include="Assets\splash-runner.png" LogicalName="splash/runner.png" />
+    <EmbeddedResource Include="Assets\splash-streaks.png" LogicalName="splash/streaks.png" />
   </ItemGroup>
 
 </Project>

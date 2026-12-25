@@ -18,8 +18,9 @@
       --bg-active: #1e232f;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.15);
-      --crimson: #e03e52;
-      --crimson-dark: #c42f43;
+      --crimson: #ff3348;
+      --crimson-shade: linear-gradient(135deg, #ff6a4d 0%, #f92f45 52%, #cf1033 100%);
+      --crimson-dark: #e3122f;
       --emerald: #2ebd6b;
       --emerald-soft: rgba(46, 189, 107, 0.12);
       --emerald-ink: #b9f5d2;
@@ -28,7 +29,7 @@
       --text-muted: #8f98aa;
       --surface-tint: rgba(255, 255, 255, 0.045);
       --surface-tint-hover: rgba(255, 255, 255, 0.09);
-      --ambient-1: 224, 62, 82;
+      --ambient-1: 255, 51, 72;
       --ambient-2: 56, 189, 248;
     }
 
@@ -46,11 +47,9 @@
       background-image:
         radial-gradient(ellipse 680px 420px at 12% 0%, rgba(var(--ambient-1), 0.07), transparent 72%),
         radial-gradient(ellipse 560px 360px at 88% 0%, rgba(var(--ambient-2), 0.045), transparent 72%);
-      background-attachment: fixed;
       color: var(--text-main);
       overflow-x: clip;
       user-select: none;
-      transition: background-image 0.5s ease, background-color 0.3s ease;
     }
     .font-display { font-family: var(--font-display); }
     :focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
@@ -109,9 +108,7 @@
       z-index: 1;
     }
     .glass-dropdown {
-      background: rgba(17, 20, 27, 0.96) !important;
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background: #11141b !important;
       border: 1px solid var(--border-strong) !important;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
     }
@@ -160,15 +157,14 @@
     body.ui-adaptive-tint .bg-\[\#101624\] { background-color: var(--bg-elev) !important; }
     body.ui-adaptive-tint .border-\[\#222c41\] { border-color: var(--border) !important; }
     .btn-crimson {
-      background: var(--crimson);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text-main);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.18s ease;
+      background: var(--crimson-shade) border-box;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(230, 30, 55, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
     }
     .btn-crimson:hover {
-      background: var(--crimson-dark);
-      box-shadow: 0 6px 18px rgba(224, 62, 82, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 22px rgba(230, 30, 55, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .btn-crimson:active {
       transform: scale(0.985);
@@ -178,7 +174,7 @@
       border: 1px solid rgba(47, 201, 107, 0.32);
       color: #d8fbe6;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.18s ease;
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
     }
     .btn-emerald:hover {
       background: rgba(47, 201, 107, 0.2);
@@ -188,7 +184,7 @@
       border: 1px solid rgba(255, 255, 255, 0.10);
       color: #eef2f8;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.18s ease;
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
     }
     .btn-ghost-pvp:hover {
       background: rgba(255, 255, 255, 0.10);
@@ -207,35 +203,25 @@
       background: transparent;
       color: var(--text-main);
     }
-    .top-tab.active::after {
-      content: '';
-      position: absolute;
-      left: 14%;
-      right: 14%;
-      bottom: -8px;
-      height: 2px;
-      border-radius: 999px;
-      background: var(--crimson);
-    }
 
     /* Character subtle realistic rim shadow & hover glow */
     .char-pop {
       opacity: 0;
       transform: translate(-50%, 6px);
-      transition: all 0.18s ease;
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
       pointer-events: none;
     }
 
     /* Arena Backdrops (subtle realistic obsidian lighting) */
     .scene-arena {
       background:
-        radial-gradient(circle at 50% 58%, rgba(224, 62, 82, 0.07), transparent 54%),
+        radial-gradient(circle at 50% 58%, rgba(255, 51, 72, 0.1), transparent 56%),
         linear-gradient(180deg, var(--bg-base) 0%, #090b0f 100%);
     }
     .scene-end {
       background:
         radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.26), transparent 55%),
-        radial-gradient(circle at 80% 70%, rgba(229, 57, 79, 0.14), transparent 48%),
+        radial-gradient(circle at 80% 70%, rgba(255, 51, 72, 0.14), transparent 48%),
         linear-gradient(180deg, #090614 0%, #150d29 55%, #070a12 100%);
     }
     .scene-emerald {
@@ -264,9 +250,9 @@
       position: fixed;
       z-index: 61;
       border-radius: 14px;
-      box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.78), 0 0 0 3px #e5394f, 0 0 28px rgba(229, 57, 79, 0.75);
+      box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.78), 0 0 0 3px #ff3348, 0 0 28px rgba(255, 51, 72, 0.75);
       pointer-events: none;
-      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: color 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tour-elevated {
       position: relative !important;
@@ -277,10 +263,10 @@
       z-index: 65;
       width: 295px;
       background: #0e1422;
-      border: 1px solid rgba(229, 57, 79, 0.65);
+      border: 1px solid rgba(255, 51, 72, 0.65);
       border-radius: 14px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7), 0 0 24px rgba(229, 57, 79, 0.2);
-      transition: all 0.25s ease;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 51, 72, 0.2);
+      transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
     }
 
     .toggle-track { transition: background-color 0.2s ease; }
@@ -348,7 +334,7 @@
       margin: -4.5px 0 0 -4.5px;
       border-radius: 9999px;
       background: #ff475e;
-      box-shadow: 0 0 8px #ff2e4c, 0 0 16px rgba(229, 57, 79, 0.85);
+      box-shadow: 0 0 8px #ff2e4c, 0 0 16px rgba(255, 51, 72, 0.85);
       pointer-events: none;
       z-index: 9999;
       will-change: transform;
@@ -361,8 +347,8 @@
       width: 24px; height: 24px;
       margin: -12px 0 0 -12px;
       border-radius: 9999px;
-      border: 1px solid rgba(229, 57, 79, 0.45);
-      background: radial-gradient(circle, rgba(229, 57, 79, 0.18) 0%, transparent 70%);
+      border: 1px solid rgba(255, 51, 72, 0.45);
+      background: radial-gradient(circle, rgba(255, 51, 72, 0.18) 0%, transparent 70%);
       pointer-events: none;
       z-index: 9998;
       will-change: transform;
@@ -381,7 +367,7 @@
       margin: -2.5px 0 0 -2.5px;
       border-radius: 9999px;
       background: #ff475e;
-      box-shadow: 0 0 6px rgba(229, 57, 79, 0.85);
+      box-shadow: 0 0 6px rgba(255, 51, 72, 0.85);
       pointer-events: none;
       z-index: 9997;
       will-change: transform, opacity;
@@ -390,8 +376,8 @@
 
     /* Attention pulse for the Install Modpack button (locked Mods feedback) */
     @keyframes installPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 79, 0.75), 0 4px 18px rgba(229, 57, 79, 0.28); transform: scale(1); }
-      50% { box-shadow: 0 0 0 12px rgba(229, 57, 79, 0), 0 8px 30px rgba(229, 57, 79, 0.65); transform: scale(1.05); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 51, 72, 0.75), 0 4px 18px rgba(255, 51, 72, 0.28); transform: scale(1); }
+      50% { box-shadow: 0 0 0 12px rgba(255, 51, 72, 0), 0 8px 30px rgba(255, 51, 72, 0.65); transform: scale(1.05); }
     }
     .pulse-install {
       animation: installPulse 0.9s ease-in-out 3;
@@ -453,25 +439,53 @@
 
     /* Ultra-wide & HiDPI scaling (1440p / 4K / 8K) */
     @media (min-width: 2200px) {
-      #modrinthGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+      .mod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
       #skinPresetGrid, #capePresetGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
       #accountsGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
     }
     @media (min-width: 3200px) {
-      #modrinthGrid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+      .mod-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
       #skinPresetGrid, #capePresetGrid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
       #accountsGrid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
     }
 
-    /* Smooth 0.5s GPU Blur-Dissolve Transition (Tabs, Right Panel, Looks Sub-Panels) */
-    @keyframes panelBlurIn {
-      0% { opacity: 0; transform: translateY(8px); filter: blur(5px); }
-      100% { opacity: 1; transform: translateY(0); filter: blur(0px); }
+    /* A closed page keeps its layout, so opening it again costs almost nothing */
+    .tab-view.hidden { display: block; position: absolute; inset: 0; margin-top: 0; content-visibility: hidden; pointer-events: none; }
+    .mod-grid.closed { position: absolute; left: 0; right: 0; top: 0; margin: 0 !important; content-visibility: hidden; pointer-events: none; }
+    .mod-grids { position: relative; }
+    /* The same width with and without the scrollbar, so nothing is laid out twice */
+    #tab-explore, #tab-looks, #tab-accounts { width: calc(100vw - 6px); }
+    .mod-blank { height: 170px; }
+    .mod-blank > * { display: block; border-radius: 8px; background: rgba(255, 255, 255, 0.05); height: 11px; margin-top: 12px; }
+    .mod-blank > i { width: 48px; height: 48px; margin: 0; border-radius: 12px; }
+    .mod-blank > b:nth-of-type(1) { width: 55%; }
+    .mod-blank > b:nth-of-type(3) { width: 80%; }
+
+    /* Tab groups: one marker that glides to the active tab (app.js: glideTabs) */
+    .seg, .seg-line { position: relative; isolation: isolate; }
+    .seg-mark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: -1;
+      pointer-events: none;
+      transform-origin: 0 0;
+      will-change: transform;
     }
-    .right-panel-anim, .tab-blur-in {
-      animation: panelBlurIn 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: opacity, transform, filter;
+    .seg > .seg-mark {
+      border-radius: 8px;
+      background: linear-gradient(180deg, #343a47 0%, #232833 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.35);
     }
+    .seg-line > .seg-mark { border-radius: 999px; background: linear-gradient(90deg, #ff6a4d, #f0213c); }
+    .brand-red { color: transparent; background: linear-gradient(175deg, #ff7a5c 12%, #ff3a4c 50%, #e0183a 90%); -webkit-background-clip: text; background-clip: text; }
+    #topAccountName { max-width: 6.5rem; }
+    @media (min-width: 1500px) { #topAccountName { max-width: 8.5rem; } }
+    @media (min-width: 1800px) { #topAccountName { max-width: 13rem; } }
+    /* The update button needs the room of the name in a small window */
+    @media (max-width: 1799px) { #launcherUpdateBtn:not(.hidden) ~ #accountDropdownWrap #openAccountsBtn > .text-left { display: none; } }
+    .seg-btn { color: var(--text-muted); font-weight: 600; cursor: pointer; white-space: nowrap; transition: color 0.2s ease; }
+    .seg-btn:hover, .seg-btn.active { color: #ffffff; }
 
     /* Looks 2-Level Hierarchy: Underline Skins/Capes vs Frosted Segmented Saved/Discover */
     .looks-underline-tab {
@@ -484,16 +498,7 @@
       transition: color 0.18s ease;
     }
     .looks-underline-tab:hover { color: #eef2f8; }
-    .looks-underline-tab.active { color: #ffffff; font-weight: 700; }
-    .looks-underline-tab.active::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; bottom: -1px;
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #e5394f, #ff7b8b);
-      box-shadow: 0 0 10px rgba(229, 57, 79, 0.55);
-    }
+    .looks-underline-tab.active { color: #ffffff; }
     .looks-seg-wrap {
       display: inline-flex;
       align-items: center;
@@ -510,17 +515,14 @@
       font-weight: 600;
       color: #8f9bb3;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
     .looks-seg-btn:hover { color: #ffffff; }
     .looks-seg-btn.active {
-      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      font-weight: 700;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.25);
     }
     .looks-style-chip {
       padding: 4px 10px;
@@ -532,14 +534,13 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.16s ease;
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, transform 0.16s ease, filter 0.16s ease;
     }
     .looks-style-chip:hover { color: #ffffff; background: rgba(255, 255, 255, 0.09); }
     .looks-style-chip.active {
-      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, #343a47 0%, #232833 100%);
+      border-color: rgba(255, 255, 255, 0.16);
     }
     .looks-anim-btn {
       padding: 5px 10px;
@@ -550,14 +551,13 @@
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, transform 0.16s ease, filter 0.16s ease;
     }
     .looks-anim-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.09); }
     .looks-anim-btn.active {
-      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, #343a47 0%, #232833 100%);
+      border-color: rgba(255, 255, 255, 0.16);
     }
 
     /* Window buttons */
@@ -577,7 +577,7 @@
       color: #ffffff;
     }
     .win-ctrl-btn.win-close:hover {
-      background: #e5394f;
+      background: #ff3348;
       color: #ffffff;
     }
   </style>
@@ -592,43 +592,43 @@
   <div id="launcherShell" class="flex-1 flex flex-col w-full h-full min-h-0 overflow-hidden select-none" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.06);">
 
     <!-- Top Integrated Custom Titlebar + Navbar (Pinned — Never Scrolls Away) -->
-    <header id="appHeader" class="relative z-30 h-16 pl-5 pr-3 lg:pl-7 lg:pr-4 bg-[#090c15]/[0.94] backdrop-blur-md border-b border-white/10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 shrink-0">
+    <header id="appHeader" class="relative z-30 h-[4.75rem] pl-5 pr-3 lg:pl-6 lg:pr-4 bg-[#090c15]/[0.94] border-b border-white/10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 shrink-0">
       <!-- Left: Brand -->
       <div class="flex items-center justify-self-start min-w-0">
-        <button id="brandHomeBtn" class="flex items-center gap-2.5 cursor-pointer shrink-0 whitespace-nowrap">
-          <img src="logo.png" alt="" width="40" height="40" class="w-10 h-10 shrink-0" draggable="false">
-          <span class="font-display text-2xl font-bold tracking-wide text-white whitespace-nowrap">SPRINT <b class="text-[#e5394f]">ENGINE</b></span>
+        <button id="brandHomeBtn" class="flex items-center gap-3 cursor-pointer shrink-0 whitespace-nowrap">
+          <img src="logo.png" alt="" width="64" height="64" class="w-12 h-12 min-[1500px]:w-14 min-[1500px]:h-14 shrink-0" draggable="false">
+          <span class="font-display text-[1.65rem] min-[1500px]:text-[2.15rem] leading-none font-bold tracking-wide text-white whitespace-nowrap">SPRINT <b class="brand-red">ENGINE</b></span>
         </button>
       </div>
 
       <!-- Center: Nav Links -->
-      <nav class="flex items-center justify-self-center gap-1.5 sm:gap-2.5 shrink-0">
-        <button data-tab="play" id="navPlay" class="top-tab active px-3.5 sm:px-4 py-2 text-sm font-semibold cursor-pointer whitespace-nowrap">Play</button>
-        <button data-tab="explore" id="navExplore" class="top-tab px-3.5 sm:px-4 py-2 text-sm font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
+      <nav id="topNav" class="seg-line flex items-center justify-self-center gap-0.5 min-[1500px]:gap-1.5 shrink-0">
+        <button data-tab="play" id="navPlay" class="top-tab active px-3 min-[1500px]:px-5 py-2.5 text-[0.95rem] min-[1500px]:text-[1.15rem] font-semibold cursor-pointer whitespace-nowrap">Play</button>
+        <button data-tab="explore" id="navExplore" class="top-tab px-3 min-[1500px]:px-5 py-2.5 text-[0.95rem] min-[1500px]:text-[1.15rem] font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
           <span>Mods</span>
           <i id="navExploreLock" data-lucide="lock" class="w-3.5 h-3.5 text-[#8f9bb3]"></i>
         </button>
-        <button data-tab="looks" id="navLooks" class="top-tab px-3.5 sm:px-4 py-2 text-sm font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="looks" id="navLooks" class="top-tab px-3 min-[1500px]:px-5 py-2.5 text-[0.95rem] min-[1500px]:text-[1.15rem] font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
           <span>Looks</span>
           <i id="navLooksLock" data-lucide="lock" class="w-3.5 h-3.5 text-[#8f9bb3]"></i>
         </button>
-        <button data-tab="accounts" id="navAccounts" class="top-tab px-3.5 sm:px-4 py-2 text-sm font-semibold cursor-pointer whitespace-nowrap">Accounts</button>
-        <button data-tab="settings" id="navSettings" class="top-tab px-3.5 sm:px-4 py-2 text-sm font-semibold cursor-pointer whitespace-nowrap">Settings</button>
+        <button data-tab="accounts" id="navAccounts" class="top-tab px-3 min-[1500px]:px-5 py-2.5 text-[0.95rem] min-[1500px]:text-[1.15rem] font-semibold cursor-pointer whitespace-nowrap">Accounts</button>
+        <button data-tab="settings" id="navSettings" class="top-tab px-3 min-[1500px]:px-5 py-2.5 text-[0.95rem] min-[1500px]:text-[1.15rem] font-semibold cursor-pointer whitespace-nowrap">Settings</button>
       </nav>
 
       <!-- Right Controls: Tutorial (?) + Active Account Switcher (with Google Link status) -->
       <div class="flex items-center justify-self-end gap-2">
-        <button id="launcherUpdateBtn" class="hidden engine-btn h-9 px-3.5 rounded-lg btn-crimson text-xs font-bold cursor-pointer whitespace-nowrap"><span class="hidden xl:inline font-medium opacity-80">Update available&ensp;</span>Restart now</button>
+        <button id="launcherUpdateBtn" class="hidden engine-btn h-9 px-3.5 rounded-lg btn-crimson text-xs font-bold cursor-pointer whitespace-nowrap"><span class="hidden min-[1800px]:inline font-medium opacity-80">Update available&ensp;</span>Restart now</button>
         <button id="headerHelpBtn" title="Interactive Tutorial" class="w-9 h-9 rounded-lg btn-ghost-pvp flex items-center justify-center text-sm font-bold text-[#8f9bb3] hover:text-white cursor-pointer">
           ?
         </button>
 
         <div id="accountDropdownWrap" class="relative">
           <button id="openAccountsBtn" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-[#101624] hover:bg-[#161f33] border border-[#222c41] hover:border-[#32415f] transition cursor-pointer">
-            <div id="topAvatarInitial" class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#e5394f] to-[#141b2c] border border-[#e5394f]/40 flex items-center justify-center text-xs font-bold text-white">P</div>
+            <div id="topAvatarInitial" class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#ff3348] to-[#141b2c] border border-[#ff3348]/40 flex items-center justify-center text-xs font-bold text-white">P</div>
             <div class="text-left leading-tight">
               <div class="flex items-center gap-1.5">
-                <span id="topAccountName" class="text-[13px] font-bold text-white">ProtonSir</span>
+                <span id="topAccountName" class="text-[13px] font-bold text-white truncate">ProtonSir</span>
                 <span id="topSyncDot" class="w-2 h-2 rounded-full bg-[#f5b942]" title="Not linked with Google"></span>
               </div>
               <div id="topAccountSub" class="text-[11px] text-[#8f9bb3]">Local</div>
@@ -642,13 +642,13 @@
             <div id="ddMainView" class="p-2.5 space-y-1.5">
               <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#101624] border border-[#222c41]">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div id="ddAvatarInitial" class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#e5394f] to-[#141b2c] border border-[#e5394f]/40 flex items-center justify-center text-xs font-bold text-white shrink-0">P</div>
+                  <div id="ddAvatarInitial" class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#ff3348] to-[#141b2c] border border-[#ff3348]/40 flex items-center justify-center text-xs font-bold text-white shrink-0">P</div>
                   <div class="min-w-0">
                     <div id="ddAccountName" class="text-xs font-bold text-white truncate">ProtonSir</div>
                     <div id="ddAccountSub" class="text-[10px] font-medium text-[#8f9bb3] truncate">Local</div>
                   </div>
                 </div>
-                <button id="ddSwitchBtn" class="px-2 py-1 rounded-lg border border-transparent hover:border-[#e5394f]/50 hover:bg-[#141b2c] text-[11px] font-semibold text-[#8f9bb3] hover:text-white flex items-center gap-0.5 transition cursor-pointer shrink-0">
+                <button id="ddSwitchBtn" class="px-2 py-1 rounded-lg border border-transparent hover:border-[#ff3348]/50 hover:bg-[#141b2c] text-[11px] font-semibold text-[#8f9bb3] hover:text-white flex items-center gap-0.5 transition cursor-pointer shrink-0">
                   <span>Switch</span>
                   <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                 </button>
@@ -658,7 +658,7 @@
 
               <button id="ddStatsBtn" class="w-full px-3 py-2 rounded-xl border border-transparent hover:border-[#222c41] hover:bg-[#141b2c] text-xs font-semibold text-[#eef2f8] flex items-center justify-between transition cursor-pointer">
                 <span class="flex items-center gap-2.5">
-                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#e5394f]"></i>
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#ff3348]"></i>
                   <span>Stats</span>
                 </span>
                 <span id="ddStatsHint" class="text-[10px] text-[#8f9bb3]">Leaderboard</span>
@@ -684,8 +684,8 @@
 
               <div class="border-t border-[#222c41]/80 my-1"></div>
 
-              <button id="ddManageAccountsBtn" class="w-full px-3 py-2 rounded-xl border border-transparent hover:border-[#e5394f]/45 hover:bg-[#141b2c] text-xs font-semibold text-white flex items-center gap-2.5 transition cursor-pointer">
-                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#e5394f]"></i>
+              <button id="ddManageAccountsBtn" class="w-full px-3 py-2 rounded-xl border border-transparent hover:border-[#ff3348]/45 hover:bg-[#141b2c] text-xs font-semibold text-white flex items-center gap-2.5 transition cursor-pointer">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#ff3348]"></i>
                 <span>Manage Accounts</span>
               </button>
 
@@ -714,7 +714,7 @@
     </header>
 
     <!-- Main Views (Only scrollable area so top navbar stays pinned on every tab) -->
-    <main id="appMain" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-0">
+    <main id="appMain" class="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-0">
 
       <!-- ==================== VIEW 1: PLAY (HOME: LEFT HERO + RIGHT LEADERBOARD/PROFILE/FRIENDS) ==================== -->
       <section id="tab-play" class="tab-view h-full">
@@ -754,11 +754,11 @@
             </div>
 
             <!-- Bottom Launch Control Bar -->
-            <div class="relative z-10 px-5 py-4 flex items-end justify-between gap-3 border-t border-white/10 bg-[#070a12]/[0.78] backdrop-blur-md shrink-0">
+            <div class="relative z-10 px-5 py-4 flex items-end justify-between gap-3 border-t border-white/10 bg-[#070a12]/[0.88] shrink-0">
               <div>
                 <div class="flex items-center gap-2.5">
-                  <h1 id="packNameHero" class="uppercase font-display text-3xl xl:text-4xl font-bold tracking-wide text-white leading-none">PVP PRACTICE</h1>
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#141b2c] text-[#e5394f] border border-[#222c41]">v7.5.8</span>
+                  <h1 id="packNameHero" class="uppercase font-display text-2xl xl:text-[1.9rem] font-bold tracking-wide text-white leading-none">PVP PRACTICE</h1>
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#ff3348]/[0.12] text-[#ff7a85] border border-[#ff3348]/40">v7.5.8</span>
                 </div>
                 <p class="text-[13px] text-[#8f98aa] mt-1.5">MC 1.21.11 &nbsp;/&nbsp; Fabric 0.20.1 </p>
               </div>
@@ -797,7 +797,7 @@
                     </div>
                     <span id="sessionTimerText" class="font-mono text-sm font-bold text-white">00:00</span>
                   </div>
-                  <button id="stopGameBtn" title="Click to stop Minecraft process" class="mt-2 w-full py-2 px-3 rounded-lg bg-[#e5394f] hover:bg-[#ff4d63] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                  <button id="stopGameBtn" title="Click to stop Minecraft process" class="mt-2 w-full py-2 px-3 rounded-lg bg-[#ff3348] hover:bg-[#ff4d63] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
                     <span class="w-3 h-3 rounded-sm bg-white inline-block"></span>
                     STOP (End Task)
                   </button>
@@ -810,11 +810,11 @@
           <div class="col-span-5 min-w-0 min-h-0 bg-[var(--bg-card)] flex flex-col overflow-hidden">
             <!-- Panel Header with Smart Toggle -->
             <div class="px-5 py-3 border-b border-white/[0.08] bg-[var(--bg-card)] flex items-center justify-between gap-2 shrink-0">
-              <div class="flex items-center gap-2">
-                <button id="rightTabBoard" class="px-3.5 py-2 rounded-xl text-[13px] font-bold bg-[#141b2c] text-white border border-white/[0.12] cursor-pointer">
+              <div id="rightTabs" class="seg flex items-center gap-1">
+                <button id="rightTabBoard" class="seg-btn active px-3 py-1.5 rounded-lg text-[13px]">
                   <span id="rightMainTitle">Leaderboard</span>
                 </button>
-                <button id="rightTabFriends" class="px-3.5 py-2 rounded-xl text-[13px] font-bold btn-emerald flex items-center gap-1.5 cursor-pointer">
+                <button id="rightTabFriends" class="seg-btn px-3 py-1.5 rounded-lg text-[13px] flex items-center gap-1.5">
                   <i data-lucide="users" class="w-4 h-4"></i>
                   <span>Friends</span>
                   <span id="friendsBadge" class="px-1.5 py-0.5 rounded-full bg-[#2fc96b] text-[#070a12] text-[10px] font-extrabold leading-none">2</span>
@@ -831,12 +831,12 @@
             <!-- SUB-PANEL A: LIVE LEADERBOARD -->
             <div id="rightPanelLeaderboard" class="flex-1 min-h-0 flex flex-col p-4 overflow-hidden">
               <div class="flex items-center justify-between mb-3 shrink-0">
-                <div class="flex items-center gap-1 bg-[#101624] p-1 rounded-xl border border-[#222c41]">
-                  <button data-lb="overall" class="lb-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#141b2c] text-white cursor-pointer">Overall</button>
-                  <button data-lb="today" class="lb-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8f9bb3] hover:text-white cursor-pointer">Today</button>
-                  <button data-lb="weekly" class="lb-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8f9bb3] hover:text-white cursor-pointer">This Week</button>
+                <div id="lbTabs" class="seg flex items-center gap-1 bg-[#101624] p-1 rounded-xl border border-[#222c41]">
+                  <button data-lb="overall" class="lb-seg-btn seg-btn active px-3 py-1.5 rounded-lg text-xs">Overall</button>
+                  <button data-lb="today" class="lb-seg-btn seg-btn px-3 py-1.5 rounded-lg text-xs">Today</button>
+                  <button data-lb="weekly" class="lb-seg-btn seg-btn px-3 py-1.5 rounded-lg text-xs">This Week</button>
                 </div>
-                <a href="https://pvp-practice.pages.dev/" target="_blank" rel="noopener noreferrer" class="open-site-link px-2.5 py-1 rounded-lg border border-transparent hover:border-[#e5394f]/50 hover:bg-[#141b2c] text-xs text-[#8f9bb3] hover:text-white font-mono inline-flex items-center gap-1.5 transition cursor-pointer" title="Open website in Chrome">
+                <a href="https://pvp-practice.pages.dev/" target="_blank" rel="noopener noreferrer" class="open-site-link px-2.5 py-1 rounded-lg border border-transparent hover:border-[#ff3348]/50 hover:bg-[#141b2c] text-xs text-[#8f9bb3] hover:text-white font-mono inline-flex items-center gap-1.5 transition cursor-pointer" title="Open website in Chrome">
                   <span>pvp-practice.pages.dev</span>
                   <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-75"></i>
                 </a>
@@ -850,7 +850,7 @@
                   <span>Your Global Standing</span>
                   <span id="pinnedNextDelta" class="text-[#f5b942] font-semibold">+18 pts to next rank</span>
                 </div>
-                <div id="pinnedMyRankRow" class="px-3.5 py-2.5 rounded-xl bg-[#161c2e] border border-[#e5394f]/70 shadow-[0_0_14px_rgba(229,57,79,0.2)] flex items-center justify-between gap-2"></div>
+                <div id="pinnedMyRankRow" class="px-3.5 py-2.5 rounded-xl bg-[#161c2e] border border-[#ff3348]/70 shadow-[0_0_14px_rgba(229,57,79,0.2)] flex items-center justify-between gap-2"></div>
               </div>
 
               <div id="lbFooterHint" class="mt-3 pt-3 border-t border-white/10 text-xs text-[#8f9bb3] flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -861,7 +861,7 @@
             <!-- SUB-PANEL B: MY PROFILE DATA (Flipped from Leaderboard button once Google-linked) -->
             <div id="rightPanelProfile" class="hidden flex-1 min-h-0 flex flex-col p-4 overflow-y-auto gap-3.5">
               <div class="flex items-center gap-4 p-4 rounded-xl bg-[#101624] border border-white/10 shrink-0">
-                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-[#e5394f] to-[#141b2c] border-2 border-[#f5b942] flex items-center justify-center font-display text-2xl font-bold text-white shrink-0" id="profAvatar">P</div>
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-[#ff3348] to-[#141b2c] border-2 border-[#f5b942] flex items-center justify-center font-display text-2xl font-bold text-white shrink-0" id="profAvatar">P</div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2">
                     <span id="profName" class="font-display text-2xl font-bold text-white truncate leading-tight">ProtonSir</span>
@@ -882,7 +882,7 @@
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#101624] border border-white/10 text-center">
                   <div class="text-[11px] font-semibold uppercase tracking-wider text-[#8f9bb3]">Streak</div>
-                  <div id="profStreak" class="font-display text-3xl font-bold text-[#e5394f] mt-1 leading-none">-</div>
+                  <div id="profStreak" class="font-display text-3xl font-bold text-[#ff3348] mt-1 leading-none">-</div>
                 </div>
               </div>
 
@@ -895,7 +895,7 @@
 
               <div class="mt-auto pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[#8f9bb3] shrink-0">
                 <span>Season 1: Obsidian Crown &bull; Ranked Sync</span>
-                <a href="https://pvp-practice.pages.dev/" target="_blank" rel="noopener noreferrer" class="open-site-link px-2.5 py-1 rounded-lg border border-transparent hover:border-[#e5394f]/50 hover:bg-[#141b2c] text-xs text-[#8f9bb3] hover:text-white font-mono inline-flex items-center gap-1.5 transition cursor-pointer" title="Open website in Chrome">
+                <a href="https://pvp-practice.pages.dev/" target="_blank" rel="noopener noreferrer" class="open-site-link px-2.5 py-1 rounded-lg border border-transparent hover:border-[#ff3348]/50 hover:bg-[#141b2c] text-xs text-[#8f9bb3] hover:text-white font-mono inline-flex items-center gap-1.5 transition cursor-pointer" title="Open website in Chrome">
                   <span>pvp-practice.pages.dev</span>
                   <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-75"></i>
                 </a>
@@ -904,10 +904,10 @@
 
             <!-- SUB-PANEL C: FRIENDS & RIVALS (Synced with Website) -->
             <div id="rightPanelFriends" class="hidden flex-1 min-h-0 flex flex-col p-4 overflow-hidden gap-3">
-              <div class="flex items-center gap-1.5 bg-[#101624] p-1 rounded-xl border border-[#222c41] shrink-0">
-                <button data-ftab="list" class="fr-seg-btn flex-1 py-2 rounded-lg text-[13px] font-semibold bg-[#141b2c] text-white cursor-pointer">Friends (<span id="friendsCountSpan">0</span>)</button>
-                <button data-ftab="requests" class="fr-seg-btn flex-1 py-2 rounded-lg text-[13px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer">Requests (<span id="reqCountSpan">2</span>)</button>
-                <button data-ftab="challenges" class="fr-seg-btn flex-1 py-2 rounded-lg text-[13px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer">Races</button>
+              <div id="friendTabs" class="seg flex items-center gap-1.5 bg-[#101624] p-1 rounded-xl border border-[#222c41] shrink-0">
+                <button data-ftab="list" class="fr-seg-btn seg-btn active flex-1 py-2 rounded-lg text-[13px]">Friends (<span id="friendsCountSpan">0</span>)</button>
+                <button data-ftab="requests" class="fr-seg-btn seg-btn flex-1 py-2 rounded-lg text-[13px]">Requests (<span id="reqCountSpan">2</span>)</button>
+                <button data-ftab="challenges" class="fr-seg-btn seg-btn flex-1 py-2 rounded-lg text-[13px]">Races</button>
               </div>
 
               <div id="friendsContent" class="space-y-2 flex-1 min-h-0 overflow-y-auto pr-1"></div>
@@ -963,12 +963,12 @@
               <i data-lucide="search" class="w-4 h-4 text-[#8f9bb3] absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input id="modSearchInput" type="text" aria-label="Search mods on Modrinth" placeholder="Search mods on Modrinth..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#101624] border border-white/10 text-sm text-white placeholder-[#8f9bb3] focus:outline-none focus:border-white/25 transition" />
             </div>
-            <div class="inline-flex items-center rounded-xl bg-[#0d1320] border border-[#222c41] p-1 gap-1">
-              <button id="browseModrinthBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#182236] text-[#2fc96b] border border-[#2fc96b]/40 cursor-pointer whitespace-nowrap transition flex items-center gap-1.5">
+            <div id="modSourceTabs" class="seg inline-flex items-center rounded-xl bg-[#0d1320] border border-[#222c41] p-1 gap-1">
+              <button id="browseModrinthBtn" class="seg-btn active px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
                 <i data-lucide="globe" class="w-3.5 h-3.5"></i> Modrinth
               </button>
-              <button id="filterInstalledBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8f9bb3] hover:text-white cursor-pointer whitespace-nowrap transition flex items-center gap-1.5">
-                <i data-lucide="package-check" class="w-3.5 h-3.5"></i> Installed (<span id="installedModCount">0</span>)
+              <button id="filterInstalledBtn" class="seg-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
+                <i data-lucide="package-check" class="w-3.5 h-3.5"></i> <span>Installed (<span id="installedModCount">0</span>)</span>
               </button>
             </div>
             <button id="openModsFolderBtn" title="Open folder" class="w-10 h-10 rounded-xl btn-ghost-pvp flex items-center justify-center text-[#98a6c0] hover:text-white cursor-pointer shrink-0">
@@ -977,22 +977,22 @@
           </div>
         </div>
 
-        <div id="modInstallBanner" class="hidden pvp-card border-[#e5394f]/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="modInstallBanner" class="hidden pvp-card border-[#ff3348]/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-4 h-4 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin shrink-0"></span>
+            <span class="w-4 h-4 rounded-full border-2 border-[#ff3348] border-t-transparent animate-spin shrink-0"></span>
             <div class="min-w-0">
               <div id="modInstallBannerTitle" class="text-xs font-bold text-white truncate">Installing from Modrinth...</div>
               <div id="modInstallBannerStep" class="text-[11px] text-[#8f9bb3] truncate">Checking compatible version...</div>
             </div>
           </div>
           <div class="flex items-center gap-2.5 sm:w-80 shrink-0">
-            <div class="flex-1 h-2 rounded-full bg-[#141b2c] overflow-hidden"><div id="modInstallBannerBar" class="h-full bg-gradient-to-r from-[#e5394f] to-[#2fc96b] w-0 transition-all duration-150"></div></div>
+            <div class="flex-1 h-2 rounded-full bg-[#141b2c] overflow-hidden"><div id="modInstallBannerBar" class="h-full bg-gradient-to-r from-[#ff3348] to-[#2fc96b] w-0 transition-all duration-150"></div></div>
             <span id="modInstallBannerPct" class="text-[11px] font-mono font-bold text-white w-9 text-right">0%</span>
-            <button id="modInstallCancelBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[#e5394f]/50 bg-[#e5394f]/10 text-[11px] font-bold text-[#ff6b7d] hover:bg-[#e5394f]/20 cursor-pointer transition whitespace-nowrap">Cancel</button>
+            <button id="modInstallCancelBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[#ff3348]/50 bg-[#ff3348]/10 text-[11px] font-bold text-[#ff6b7d] hover:bg-[#ff3348]/20 cursor-pointer transition whitespace-nowrap">Cancel</button>
           </div>
         </div>
 
-        <div id="modrinthGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5"></div>
+        <div class="mod-grids"><div id="modrinthGrid" class="mod-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5"></div></div>
         <div id="modrinthScrollFooter" class="py-5 pb-20 text-center text-xs text-[#8f9bb3] hidden"></div>
       </section>
 
@@ -1014,17 +1014,17 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-12 gap-4 h-[calc(100vh-176px)] min-h-[420px]">
+        <div class="grid grid-cols-12 gap-4 h-[calc(100vh-190px)] min-h-[420px]">
           <div class="col-span-7 min-w-0 pvp-card flex flex-col min-h-0 overflow-hidden">
             <div class="px-4 pt-2.5 pb-2 border-b border-white/10 flex items-center justify-between gap-2 shrink-0 flex-wrap">
               <!-- Level 1: Underline Primary Tabs (Skins | Capes) -->
-              <div class="flex items-center gap-4">
+              <div id="looksTabs" class="seg-line flex items-center gap-4">
                 <button id="looksTabSkinsBtn" class="looks-underline-tab active">Skins</button>
                 <button id="looksTabCapesBtn" class="looks-underline-tab">Capes</button>
               </div>
               <!-- Level 2: Frosted Segmented Mode Toggle (Saved | Discover) -->
               <div class="flex items-center gap-2.5">
-                <div class="looks-seg-wrap">
+                <div id="looksModeTabs" class="seg looks-seg-wrap">
                   <button id="looksModeSavedBtn" class="looks-seg-btn">Saved <span id="looksSavedCount" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-white">0</span></button>
                   <button id="looksModeDiscoverBtn" class="looks-seg-btn active">Discover</button>
                 </div>
@@ -1069,8 +1069,8 @@
             <div class="w-full flex items-center justify-between gap-2 mb-1.5 shrink-0 px-0.5">
               <div class="text-[10px] text-[#8f9bb3] uppercase tracking-wider font-bold">Live Preview &bull; Drag</div>
               <div class="flex items-center gap-1">
-                <button type="button" id="looksRemoveSkinBtn" title="Reset skin to default" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-[#e5394f]/20 border border-white/10 hover:border-[#e5394f]/40 text-[10px] font-semibold text-[#8f9bb3] hover:text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Remove Skin</button>
-                <button type="button" id="looksRemoveCapeBtn" title="Remove equipped cape" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-[#e5394f]/20 border border-white/10 hover:border-[#e5394f]/40 text-[10px] font-semibold text-[#8f9bb3] hover:text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Remove Cape</button>
+                <button type="button" id="looksRemoveSkinBtn" title="Reset skin to default" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-[#ff3348]/20 border border-white/10 hover:border-[#ff3348]/40 text-[10px] font-semibold text-[#8f9bb3] hover:text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Remove Skin</button>
+                <button type="button" id="looksRemoveCapeBtn" title="Remove equipped cape" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-[#ff3348]/20 border border-white/10 hover:border-[#ff3348]/40 text-[10px] font-semibold text-[#8f9bb3] hover:text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Remove Cape</button>
               </div>
             </div>
             <div id="looksPreviewBox" class="flex-1 min-h-[140px] w-full max-w-[260px] flex items-center justify-center p-2 rounded-2xl bg-[#070a12]/90 border border-white/10 mb-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden">
@@ -1105,7 +1105,7 @@
           <h2 class="font-display text-3xl font-bold text-white">SETTINGS</h2>
           <div class="relative sm:w-72">
             <i data-lucide="search" class="w-4 h-4 text-[#8f9bb3] absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="settingsSearchInput" type="text" aria-label="Search launcher settings" placeholder="Search launcher settings..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#101624] border border-[#222c41] text-sm text-white placeholder-[#8f9bb3] focus:outline-none focus:border-[#e5394f]" />
+            <input id="settingsSearchInput" type="text" aria-label="Search launcher settings" placeholder="Search launcher settings..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#101624] border border-[#222c41] text-sm text-white placeholder-[#8f9bb3] focus:outline-none focus:border-[#ff3348]" />
           </div>
         </div>
 
@@ -1120,7 +1120,7 @@
             </div>
             <div class="flex items-center gap-3 min-w-[210px]">
               <span id="ramValueLabel" class="px-2.5 py-1 rounded-lg bg-[#101624] border border-[#222c41] text-xs font-mono font-bold text-white">4.0 GB</span>
-              <input id="ramSlider" type="range" min="2" max="8" step="1" value="4" class="flex-1 accent-[#e5394f] cursor-pointer" />
+              <input id="ramSlider" type="range" min="2" max="8" step="1" value="4" class="flex-1 accent-[#ff3348] cursor-pointer" />
             </div>
           </div>
 
@@ -1164,7 +1164,7 @@
             </div>
             <div class="flex items-center gap-3 min-w-[200px]">
               <span id="simDlLabel" class="px-2.5 py-1 rounded-lg bg-[#101624] border border-[#222c41] text-xs font-mono font-bold text-white w-10 text-center">8</span>
-              <input id="simDlSlider" type="range" min="1" max="16" step="1" value="8" class="flex-1 accent-[#e5394f] cursor-pointer" />
+              <input id="simDlSlider" type="range" min="1" max="16" step="1" value="8" class="flex-1 accent-[#ff3348] cursor-pointer" />
             </div>
           </div>
 
@@ -1246,14 +1246,14 @@
 
           <!-- DANGER ZONE -->
           <div class="text-xs font-semibold text-[#e03e52] pt-4 pb-1 border-b border-[#e03e52]/30">Danger Zone</div>
-          <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#e5394f]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="clear data reset cache saves mods resource packs shaders">
+          <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#ff3348]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="clear data reset cache saves mods resource packs shaders">
             <div>
               <div class="text-sm font-semibold text-white">Clear Data &amp; Cache</div>
             </div>
-            <button id="clearDataBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp border-[#e5394f]/40 text-[#ff6b7d] text-xs font-bold cursor-pointer shrink-0">Clear...</button>
+            <button id="clearDataBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp border-[#ff3348]/40 text-[#ff6b7d] text-xs font-bold cursor-pointer shrink-0">Clear...</button>
           </div>
 
-          <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#e5394f]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="uninstall exe remove">
+          <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#ff3348]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="uninstall exe remove">
             <div>
               <div class="text-sm font-semibold text-white">Uninstall Sprint Engine</div>
             </div>
@@ -1263,7 +1263,7 @@
       </section>
 
       <!-- ==================== MODAL: CUSTOMIZE THEME & BACKGROUND ==================== -->
-      <div id="customizeModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md overflow-y-auto p-4">
+      <div id="customizeModal" class="hidden fixed inset-0 z-[65] bg-black/80 overflow-y-auto p-4">
         <div id="customizeModalPanel" class="w-full max-w-5xl mx-auto my-2 sm:my-6 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -1287,8 +1287,8 @@
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <button data-theme="arena" class="color-theme-card p-3 rounded-xl bg-[#101624] border-2 border-[#e5394f] text-left cursor-pointer transition hover:border-[#e5394f]/80">
-              <div class="h-8 rounded-lg mb-2" style="background: linear-gradient(135deg, #e5394f, #141b2c);"></div>
+            <button data-theme="arena" class="color-theme-card p-3 rounded-xl bg-[#101624] border-2 border-[#ff3348] text-left cursor-pointer transition hover:border-[#ff3348]/80">
+              <div class="h-8 rounded-lg mb-2" style="background: linear-gradient(135deg, #ff3348, #141b2c);"></div>
               <div class="text-xs font-bold text-white">Crimson</div>
               <div class="text-[10px] text-[#8f9bb3]">Default Obsidian</div>
             </button>
@@ -1308,7 +1308,7 @@
               <div class="text-[10px] text-[#8f9bb3]">Frost Glow</div>
             </button>
             <button data-theme="auto" id="autoColorThemeBtn" class="color-theme-card p-3 rounded-xl bg-[#101624] border-2 border-[#222c41] text-left cursor-pointer transition hover:border-[#f5b942]/70">
-              <div id="autoColorThemePreview" class="h-8 rounded-lg mb-2 flex items-center justify-center bg-gradient-to-r from-[#e5394f]/50 via-[#a855f7]/50 to-[#2fc96b]/50 border border-white/10">
+              <div id="autoColorThemePreview" class="h-8 rounded-lg mb-2 flex items-center justify-center bg-gradient-to-r from-[#ff3348]/50 via-[#a855f7]/50 to-[#2fc96b]/50 border border-white/10">
                 <i data-lucide="wand-2" class="w-4 h-4 text-white"></i>
               </div>
               <div class="text-xs font-bold text-white">Auto Match</div>
@@ -1323,28 +1323,28 @@
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-white">2. Home Background Image</div>
             </div>
-            <div class="flex items-center gap-1 bg-[#101624] p-1 rounded-xl border border-[#222c41] w-fit">
-              <button id="bgModeAdaptiveBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#141b2c] text-white border border-[#e5394f]/60 cursor-pointer">True Colors</button>
-              <button id="bgModeBlendBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer">Blended Monochrome</button>
+            <div id="bgModeTabs" class="seg flex items-center gap-1 bg-[#101624] p-1 rounded-xl border border-[#222c41] w-fit">
+              <button id="bgModeAdaptiveBtn" class="seg-btn active px-2.5 py-1 rounded-lg text-[11px]">True Colors</button>
+              <button id="bgModeBlendBtn" class="seg-btn px-2.5 py-1 rounded-lg text-[11px]">Blended Monochrome</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button id="defaultArenaImgBtn" class="rounded-2xl border-2 border-[#e5394f] aspect-video cursor-pointer text-left scene-arena p-4 flex flex-col justify-end transition">
+            <button id="defaultArenaImgBtn" class="rounded-2xl border-2 border-[#ff3348] aspect-video cursor-pointer text-left scene-arena p-4 flex flex-col justify-end transition">
               <span class="text-sm font-bold text-white">Default Obsidian Arena</span>
             </button>
 
             <div class="relative">
-              <label id="customBgCard" class="rounded-2xl border-2 border-dashed border-[#222c41] hover:border-[#e5394f] bg-[#101624] aspect-video flex flex-col items-center justify-center gap-2 text-[#8f9bb3] hover:text-white cursor-pointer transition relative overflow-hidden">
+              <label id="customBgCard" class="rounded-2xl border-2 border-dashed border-[#222c41] hover:border-[#ff3348] bg-[#101624] aspect-video flex flex-col items-center justify-center gap-2 text-[#8f9bb3] hover:text-white cursor-pointer transition relative overflow-hidden">
                 <img id="customBgThumb" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-55" />
-                <div class="relative z-10 flex flex-col items-center gap-1.5 px-3 py-2 rounded-xl bg-[#070a12]/70 backdrop-blur-sm">
-                  <i data-lucide="image-plus" class="w-5 h-5 text-[#e5394f]"></i>
+                <div class="relative z-10 flex flex-col items-center gap-1.5 px-3 py-2 rounded-xl bg-[#070a12]/70">
+                  <i data-lucide="image-plus" class="w-5 h-5 text-[#ff3348]"></i>
                   <span class="text-xs font-bold text-white" id="customBgLabelText">Upload Custom Image</span>
                   <span class="text-[10px] text-[#8f9bb3]">PNG, JPG, WebP</span>
                 </div>
                 <input id="customBgUpload" type="file" accept="image/*" class="hidden" />
               </label>
-              <button id="removeCustomBgBtn" class="hidden absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-[#070a12]/85 hover:bg-[#e5394f] border border-[#222c41] text-[10px] font-bold text-white cursor-pointer transition">
+              <button id="removeCustomBgBtn" class="hidden absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-[#070a12]/85 hover:bg-[#ff3348] border border-[#222c41] text-[10px] font-bold text-white cursor-pointer transition">
                 Remove
               </button>
             </div>
@@ -1372,14 +1372,14 @@
 
     <!-- Category bar at the bottom (outside tab-explore so tab-blur-in transform doesn't trap position:fixed) -->
     <div id="modCategoryDock" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30">
-      <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-2xl glass-dropdown shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-        <button data-cat="mods" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.12] text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5">
+      <div id="modCatTabs" class="seg flex items-center gap-1.5 px-2 py-1.5 rounded-2xl glass-dropdown shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+        <button data-cat="mods" class="mod-cat-btn seg-btn active px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
           <i data-lucide="box" class="w-3.5 h-3.5 text-[#58a6ff]"></i> Mods
         </button>
-        <button data-cat="resourcepacks" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-semibold text-[#8f9bb3] hover:text-white hover:bg-white/5 border border-transparent cursor-pointer transition flex items-center gap-1.5">
+        <button data-cat="resourcepacks" class="mod-cat-btn seg-btn px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
           <i data-lucide="image" class="w-3.5 h-3.5 text-[#f472b6]"></i> Resource Packs
         </button>
-        <button data-cat="shaders" class="mod-cat-btn px-4 py-2 rounded-xl text-xs font-semibold text-[#8f9bb3] hover:text-white hover:bg-white/5 border border-transparent cursor-pointer transition flex items-center gap-1.5">
+        <button data-cat="shaders" class="mod-cat-btn seg-btn px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#f5b942]"></i> Shaders
         </button>
       </div>
@@ -1390,7 +1390,7 @@
   <div id="tourHighlightRing" class="hidden tour-highlight-ring"></div>
   <div id="tourCallout" class="hidden tour-callout p-4">
     <div class="flex items-center justify-between mb-1.5">
-      <span id="tourStepBadge" class="text-[10px] font-bold uppercase tracking-widest text-[#e5394f]">STEP 1 OF 8</span>
+      <span id="tourStepBadge" class="text-[10px] font-bold uppercase tracking-widest text-[#ff3348]">STEP 1 OF 8</span>
       <button id="tourSkipBtn" class="text-[11px] text-[#8f9bb3] hover:text-white cursor-pointer">Skip tour</button>
     </div>
     <h4 id="tourTitle" class="font-display text-lg font-bold text-white leading-snug">Welcome to Sprint Engine</h4>
@@ -1404,16 +1404,16 @@
   <!-- ==================== MODALS ==================== -->
   <!-- Modpack Install Progress Modal -->
   <div id="packInstallModal" class="hidden fixed inset-0 z-[70] bg-[#050811]/[0.88] flex items-center justify-center p-4">
-    <div class="w-full max-w-md pvp-card border-[#e5394f]/50 p-6 space-y-4 shadow-2xl">
+    <div class="w-full max-w-md pvp-card border-[#ff3348]/50 p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
-        <img src="logo.png" alt="" width="44" height="44" class="w-11 h-11 shrink-0" draggable="false">
+        <img src="logo.png" alt="" width="56" height="56" class="w-14 h-14 shrink-0" draggable="false">
         <div>
           <h3 class="font-display text-xl font-bold text-white">Installing the modpack</h3>
           <p class="text-xs text-[#8f9bb3]">One-time setup &bull; Narrator Auto-Off</p>
         </div>
       </div>
       <div class="space-y-2">
-        <div class="flex justify-between text-xs"><span id="packStepLabel" class="text-white font-medium">Looking for modpack updates...</span><span id="packPctLabel" class="font-mono font-bold text-[#e5394f]">0%</span></div>
+        <div class="flex justify-between text-xs"><span id="packStepLabel" class="text-white font-medium">Looking for modpack updates...</span><span id="packPctLabel" class="font-mono font-bold text-[#ff3348]">0%</span></div>
         <div class="engine-meter"><div id="packProgressBar" class="w-0"></div></div>
         <div class="flex justify-between text-[11px] text-[#8f9bb3]"><span id="packFileCount">0 / 0 files</span><span>Modrinth CDN</span></div>
       </div>
@@ -1425,16 +1425,16 @@
 
   <!-- Launch Progress Modal (Minecraft / Fabric / Java 21 download before the game starts) -->
   <div id="launchProgressModal" class="hidden fixed inset-0 z-[71] bg-[#050811]/[0.88] flex items-center justify-center p-4">
-    <div class="w-full max-w-md pvp-card border-[#e5394f]/50 p-6 space-y-4 shadow-2xl">
+    <div class="w-full max-w-md pvp-card border-[#ff3348]/50 p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
-        <img src="logo.png" alt="" width="44" height="44" class="engine-logo w-11 h-11 shrink-0" draggable="false">
+        <img src="logo.png" alt="" width="56" height="56" class="engine-logo w-14 h-14 shrink-0" draggable="false">
         <div>
           <h3 class="font-display text-xl font-bold text-white">Starting the engine</h3>
           <p class="text-xs text-[#8f9bb3]">The first start takes 1&ndash;3 minutes</p>
         </div>
       </div>
       <div class="space-y-2">
-        <div class="flex justify-between text-xs"><span id="launchStepLabel" class="text-white font-medium">Preparing launch...</span><span id="launchPctLabel" class="font-mono font-bold text-[#e5394f]">0%</span></div>
+        <div class="flex justify-between text-xs"><span id="launchStepLabel" class="text-white font-medium">Preparing launch...</span><span id="launchPctLabel" class="font-mono font-bold text-[#ff3348]">0%</span></div>
         <div class="engine-meter"><div id="launchProgressBar" class="w-0"></div></div>
         <div class="flex justify-between text-[11px] text-[#8f9bb3]"><span id="launchDetailLabel">Minecraft 1.21.11 &bull; Fabric 0.20.1 &bull; Java 21</span></div>
       </div>
@@ -1443,16 +1443,16 @@
   </div>
 
   <!-- Add Account Modal (Microsoft First, Infinite Local Second) -->
-  <div id="addAccountModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="addAccountModal" class="hidden fixed inset-0 z-[70] bg-black/80 flex items-center justify-center p-4">
     <div class="w-full max-w-lg pvp-card p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-display text-2xl font-bold text-white">Add Minecraft Account</h3>
         <button id="closeAddAccModal" class="text-[#8f9bb3] hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div class="p-4 rounded-xl bg-[#101624] border-2 border-[#e5394f]/50 flex flex-col justify-between gap-4">
+        <div class="p-4 rounded-xl bg-[#101624] border-2 border-[#ff3348]/50 flex flex-col justify-between gap-4">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#e5394f]">Recommended</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#ff3348]">Recommended</span>
             <div class="text-base font-bold text-white mt-1">Microsoft Account</div>
           </div>
           <button id="addMsAccountBtn" class="w-full py-2.5 rounded-lg btn-crimson text-xs font-bold cursor-pointer">Sign in with Microsoft</button>
@@ -1461,7 +1461,7 @@
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#8f9bb3]">Unlimited Local</span>
             <div class="text-base font-bold text-white mt-1">Local Account</div>
-            <input id="newLocalUsername" type="text" aria-label="Local Minecraft username" placeholder="Minecraft IGN..." maxlength="16" class="mt-2.5 w-full px-3 py-2 rounded-lg bg-[#070a12] border border-[#222c41] text-xs text-white focus:outline-none focus:border-[#e5394f]" />
+            <input id="newLocalUsername" type="text" aria-label="Local Minecraft username" placeholder="Minecraft IGN..." maxlength="16" class="mt-2.5 w-full px-3 py-2 rounded-lg bg-[#070a12] border border-[#222c41] text-xs text-white focus:outline-none focus:border-[#ff3348]" />
           </div>
           <button id="addLocalAccountBtn" class="w-full py-2.5 rounded-lg btn-ghost-pvp text-xs font-bold cursor-pointer">Create Local Account</button>
         </div>
@@ -1470,7 +1470,7 @@
   </div>
 
   <!-- Google OAuth Modal (Open in Browser OR Copy Login Link + Skip) -->
-  <div id="googleLinkModal" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="googleLinkModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
     <div class="w-full max-w-md pvp-card p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -1484,7 +1484,7 @@
         <div class="flex items-center gap-1.5">
           <input id="googleOauthUrlInput" type="text" readonly value="https://pvp-practice.pages.dev/auth/launcher?session=pkce_9f3a8c" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#070a12] border border-[#222c41] text-[11px] font-mono text-[#8f9bb3] focus:outline-none" />
           <button id="copyLoginLinkBtn" class="px-3 py-1.5 rounded-lg btn-ghost-pvp text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
-            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#e5394f]"></i>
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#ff3348]"></i>
             <span>Copy Link</span>
           </button>
         </div>
@@ -1504,7 +1504,7 @@
   </div>
 
   <!-- Mod / Resource Pack / Shader Detail Modal -->
-  <div id="modDetailModal" class="hidden fixed inset-0 z-[72] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="modDetailModal" class="hidden fixed inset-0 z-[72] bg-black/80 flex items-center justify-center p-4">
     <div class="w-full max-w-4xl max-h-[90vh] flex flex-col pvp-card border-[#2b3752] overflow-hidden shadow-2xl select-text">
       <div class="p-5 border-b border-[#222c41] bg-[#0b101b] flex items-start justify-between gap-4 shrink-0">
         <div class="flex items-start gap-3.5 min-w-0">
@@ -1513,7 +1513,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="modDetailTitle" class="font-display text-2xl font-bold text-white leading-tight">Mod Title</h3>
               <span id="modDetailCatBadge" class="px-2 py-0.5 rounded-md bg-[#182236] border border-[#2b3752] text-[10px] font-bold text-[#9ec5ff] uppercase">MOD</span>
-              <span id="modDetailCoreBadge" class="hidden px-2 py-0.5 rounded-md bg-[#e5394f]/15 border border-[#e5394f]/40 text-[10px] font-bold text-[#ff6b7d] uppercase">CORE PACK</span>
+              <span id="modDetailCoreBadge" class="hidden px-2 py-0.5 rounded-md bg-[#ff3348]/15 border border-[#ff3348]/40 text-[10px] font-bold text-[#ff6b7d] uppercase">CORE PACK</span>
             </div>
             <div id="modDetailAuthor" class="text-xs text-[#8f9bb3] mt-1">by Author &bull; Modrinth Verified</div>
             <p id="modDetailSummary" class="text-xs text-[#c3cee2] mt-1.5 leading-relaxed"></p>
@@ -1535,13 +1535,13 @@
           </div>
         </div>
 
-        <div id="modDetailProgressWrap" class="hidden rounded-xl bg-[#101624] border border-[#e5394f]/40 p-3 space-y-1.5">
+        <div id="modDetailProgressWrap" class="hidden rounded-xl bg-[#101624] border border-[#ff3348]/40 p-3 space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span id="modDetailProgressStep" class="text-white font-medium truncate">Downloading...</span>
-            <span id="modDetailProgressPct" class="font-mono font-bold text-[#e5394f]">0%</span>
+            <span id="modDetailProgressPct" class="font-mono font-bold text-[#ff3348]">0%</span>
           </div>
           <div class="h-2 rounded-full bg-[#070a12] overflow-hidden">
-            <div id="modDetailProgressBar" class="h-full bg-gradient-to-r from-[#e5394f] to-[#2fc96b] w-0 transition-all duration-150"></div>
+            <div id="modDetailProgressBar" class="h-full bg-gradient-to-r from-[#ff3348] to-[#2fc96b] w-0 transition-all duration-150"></div>
           </div>
         </div>
 
@@ -1563,7 +1563,7 @@
   </div>
 
   <!-- Gallery Screenshot Lightbox (Full Zoom, Pan & Prev/Next) -->
-  <div id="modGalleryLightbox" class="hidden fixed inset-0 z-[80] bg-black/[0.92] backdrop-blur-md flex flex-col items-center justify-between p-4 select-none">
+  <div id="modGalleryLightbox" class="hidden fixed inset-0 z-[80] bg-black/[0.92] flex flex-col items-center justify-between p-4 select-none">
     <div class="w-full max-w-6xl flex items-center justify-between gap-3 z-20 shrink-0">
       <div class="flex items-center gap-1.5 bg-[#101624]/90 border border-[#2b3752] rounded-xl px-2 py-1.5">
         <button id="modLightboxZoomOut" type="button" title="Zoom Out (-)" class="w-8 h-8 rounded-lg hover:bg-[#1c2740] text-white font-bold text-base flex items-center justify-center cursor-pointer transition">&minus;</button>
@@ -1572,17 +1572,17 @@
         <button id="modLightboxZoomReset" type="button" title="Reset Zoom (0)" class="px-2.5 h-8 rounded-lg hover:bg-[#1c2740] text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer transition">Reset</button>
       </div>
       <div id="modLightboxCounter" class="text-xs font-mono text-[#8f9bb3]"></div>
-      <button id="closeModLightboxBtn" type="button" title="Close (Esc)" class="w-10 h-10 rounded-xl bg-[#141b2c] hover:bg-[#e5394f] border border-[#2b3752] text-white flex items-center justify-center cursor-pointer transition">
+      <button id="closeModLightboxBtn" type="button" title="Close (Esc)" class="w-10 h-10 rounded-xl bg-[#141b2c] hover:bg-[#ff3348] border border-[#2b3752] text-white flex items-center justify-center cursor-pointer transition">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
     </div>
 
     <div id="modLightboxStage" class="relative flex-1 w-full flex items-center justify-center overflow-hidden my-2">
-      <button id="modLightboxPrev" type="button" title="Previous" class="hidden absolute left-3 z-20 w-11 h-11 rounded-xl bg-[#101624]/85 hover:bg-[#e5394f] border border-[#2b3752] text-white flex items-center justify-center cursor-pointer transition">
+      <button id="modLightboxPrev" type="button" title="Previous" class="hidden absolute left-3 z-20 w-11 h-11 rounded-xl bg-[#101624]/85 hover:bg-[#ff3348] border border-[#2b3752] text-white flex items-center justify-center cursor-pointer transition">
         <i data-lucide="chevron-left" class="w-5 h-5"></i>
       </button>
       <img id="modLightboxImg" src="" alt="" draggable="false" class="max-w-[88vw] max-h-[76vh] rounded-xl border border-[#2b3752] shadow-2xl object-contain transition-transform duration-100 cursor-zoom-in" />
-      <button id="modLightboxNext" type="button" title="Next" class="hidden absolute right-3 z-20 w-11 h-11 rounded-xl bg-[#101624]/85 hover:bg-[#e5394f] border border-[#2b3752] text-white flex items-center justify-center cursor-pointer transition">
+      <button id="modLightboxNext" type="button" title="Next" class="hidden absolute right-3 z-20 w-11 h-11 rounded-xl bg-[#101624]/85 hover:bg-[#ff3348] border border-[#2b3752] text-white flex items-center justify-center cursor-pointer transition">
         <i data-lucide="chevron-right" class="w-5 h-5"></i>
       </button>
     </div>
@@ -1593,11 +1593,11 @@
   </div>
 
   <!-- Uninstall Modal -->
-  <div id="uninstallModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md pvp-card border-[#e5394f]/40 p-6 space-y-4">
+  <div id="uninstallModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-md pvp-card border-[#ff3348]/40 p-6 space-y-4">
       <h3 class="font-display text-xl font-bold text-white">Uninstall Sprint Engine?</h3>
       <label class="flex items-center gap-2 text-xs text-gray-300 bg-[#101624] p-3 rounded-xl border border-[#222c41] cursor-pointer">
-        <input id="keepSavesCheck" type="checkbox" checked class="accent-[#e5394f]" />
+        <input id="keepSavesCheck" type="checkbox" checked class="accent-[#ff3348]" />
         Keep local <span class="font-mono">saves/</span> &amp; <span class="font-mono">tiers.txt</span>
       </label>
       <div class="flex justify-end gap-2">
@@ -1608,8 +1608,8 @@
   </div>
 
   <!-- Why the game crashed -->
-  <div id="crashModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-lg pvp-card border-[#e5394f]/40 p-6 space-y-4">
+  <div id="crashModal" class="hidden fixed inset-0 z-[65] bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg pvp-card border-[#ff3348]/40 p-6 space-y-4">
       <h3 id="crashReason" class="font-display text-xl font-bold text-white"></h3>
       <div id="crashDetail" class="text-[11px] font-mono text-[#98a6c0] bg-[#101624] p-3 rounded-xl border border-[#222c41] break-words max-h-40 overflow-y-auto"></div>
       <div class="flex justify-end gap-2">
@@ -1621,7 +1621,7 @@
   </div>
 
   <!-- Screenshots -->
-  <div id="shotsModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 lg:p-8">
+  <div id="shotsModal" class="hidden fixed inset-0 z-[65] bg-black/80 flex items-center justify-center p-4 lg:p-8">
     <div class="w-full max-w-6xl h-full pvp-card p-5 flex flex-col gap-4 overflow-hidden">
       <div class="flex items-center justify-between gap-3 shrink-0">
         <h3 class="font-display text-2xl font-bold text-white leading-tight">SCREENSHOTS <span id="shotsCount" class="text-sm font-semibold text-[#8f9bb3]"></span></h3>
@@ -1635,8 +1635,8 @@
   </div>
 
   <!-- Clear Data & Cache Manager Modal -->
-  <div id="clearDataModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-xl pvp-card border-[#e5394f]/35 p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
+  <div id="clearDataModal" class="hidden fixed inset-0 z-[65] bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-xl pvp-card border-[#ff3348]/35 p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-start justify-between gap-3 shrink-0">
         <div>
           <h3 class="font-display text-2xl font-bold text-white leading-tight">CLEAR DATA &amp; CACHE</h3>
@@ -1645,9 +1645,9 @@
       </div>
 
       <!-- Mode Switcher: Clear Cache vs Clear Player & Extra Data -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/[0.04] border border-white/10 shrink-0">
-        <button type="button" id="clearModeCacheBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white/[0.12] text-white border border-white/20">Clear Cache (Safe)</button>
-        <button type="button" id="clearModeAllBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer text-[#8f9bb3] hover:text-white border border-transparent">Clear All / Select Data</button>
+      <div id="clearModeTabs" class="seg grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/[0.04] border border-white/10 shrink-0">
+        <button type="button" id="clearModeCacheBtn" class="seg-btn active px-3 py-2 rounded-lg text-xs">Clear Cache (Safe)</button>
+        <button type="button" id="clearModeAllBtn" class="seg-btn px-3 py-2 rounded-lg text-xs">Clear All / Select Data</button>
       </div>
 
       <!-- Always-Protected Guarantee Banner -->
@@ -1679,49 +1679,49 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 cursor-pointer transition">
-              <input id="cdCheckCache" type="checkbox" checked class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Launcher Cache &amp; Temp Files" />
+              <input id="cdCheckCache" type="checkbox" checked class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Launcher Cache &amp; Temp Files" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white">Launcher Cache &amp; Temp</div>
                 <div class="text-[10px] text-[#8f9bb3]">Temp downloads, diagnostics &amp; API cache</div>
               </div>
             </label>
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 cursor-pointer transition">
-              <input id="cdCheckExtraMods" type="checkbox" class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Extra Downloaded Mods" />
+              <input id="cdCheckExtraMods" type="checkbox" class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Extra Downloaded Mods" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white">Extra Downloaded Mods</div>
                 <div class="text-[10px] text-[#8f9bb3]">User-added Modrinth mods (core pack kept)</div>
               </div>
             </label>
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 cursor-pointer transition">
-              <input id="cdCheckResourcePacks" type="checkbox" class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Extra Resource Packs" />
+              <input id="cdCheckResourcePacks" type="checkbox" class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Extra Resource Packs" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white">Extra Resource Packs</div>
                 <div class="text-[10px] text-[#8f9bb3]">Downloaded texture packs in <span class="font-mono">resourcepacks/</span></div>
               </div>
             </label>
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 cursor-pointer transition">
-              <input id="cdCheckShaderPacks" type="checkbox" class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Extra Shader Packs" />
+              <input id="cdCheckShaderPacks" type="checkbox" class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Extra Shader Packs" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white">Extra Shader Packs</div>
                 <div class="text-[10px] text-[#8f9bb3]">Downloaded shaders in <span class="font-mono">shaderpacks/</span></div>
               </div>
             </label>
-            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#1a0d14]/70 hover:bg-[#1a0d14] border border-[#e5394f]/30 cursor-pointer transition">
-              <input id="cdCheckSaves" type="checkbox" class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Minecraft Worlds &amp; Saves" />
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#1a0d14]/70 hover:bg-[#1a0d14] border border-[#ff3348]/30 cursor-pointer transition">
+              <input id="cdCheckSaves" type="checkbox" class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Minecraft Worlds &amp; Saves" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-[#ff8fa0]">Minecraft Worlds &amp; Saves</div>
                 <div class="text-[10px] text-[#8f9bb3]">All singleplayer worlds in <span class="font-mono">saves/</span></div>
               </div>
             </label>
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 cursor-pointer transition">
-              <input id="cdCheckLogs" type="checkbox" class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Screenshots &amp; Game Logs" />
+              <input id="cdCheckLogs" type="checkbox" class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Screenshots &amp; Game Logs" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white">Screenshots &amp; Logs</div>
                 <div class="text-[10px] text-[#8f9bb3]"><span class="font-mono">screenshots/</span>, <span class="font-mono">logs/</span> &amp; crash reports</div>
               </div>
             </label>
             <label class="sm:col-span-2 flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 cursor-pointer transition">
-              <input id="cdCheckLooks" type="checkbox" class="clear-data-check mt-0.5 accent-[#e5394f]" data-label="Saved Custom Skins, Capes &amp; Backgrounds" />
+              <input id="cdCheckLooks" type="checkbox" class="clear-data-check mt-0.5 accent-[#ff3348]" data-label="Saved Custom Skins, Capes &amp; Backgrounds" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white">Saved Custom Skins, Capes &amp; Wallpapers</div>
                 <div class="text-[10px] text-[#8f9bb3]">Uploaded <span class="font-mono">.png</span> skins/capes, custom hero backgrounds &amp; Saved Looks list</div>
@@ -1731,7 +1731,7 @@
         </div>
 
         <!-- Step 2: Safety Confirmation + Countdown Timer -->
-        <div id="clearDataConfirmBox" class="hidden rounded-xl bg-[#220c14] border border-[#e5394f]/55 p-4 space-y-2.5">
+        <div id="clearDataConfirmBox" class="hidden rounded-xl bg-[#220c14] border border-[#ff3348]/55 p-4 space-y-2.5">
           <div class="text-xs font-bold text-[#ff6b7d] uppercase tracking-wider">Confirm Permanent Deletion</div>
           <p class="text-xs text-gray-200">Are you sure you want to delete the following items? This action cannot be undone:</p>
           <div id="clearDataConfirmList" class="text-xs font-semibold text-white bg-black/30 rounded-lg px-3 py-2 border border-white/10"></div>
@@ -1751,15 +1751,15 @@
   </div>
 
   <!-- Minimized pack progress pill (bottom bar) -->
-  <button id="packMiniPill" class="hidden fixed bottom-4 left-4 z-[75] px-4 py-3 rounded-xl bg-[#101624] border border-[#e5394f]/55 shadow-2xl text-left cursor-pointer max-w-xs">
-    <div class="flex items-center gap-2 text-xs font-bold text-white"><span class="w-2 h-2 rounded-full bg-[#f5b942] animate-pulse"></span><span>Installing the modpack</span><span id="packMiniPct" class="ml-auto font-mono text-[#e5394f]">0%</span></div>
+  <button id="packMiniPill" class="hidden fixed bottom-4 left-4 z-[75] px-4 py-3 rounded-xl bg-[#101624] border border-[#ff3348]/55 shadow-2xl text-left cursor-pointer max-w-xs">
+    <div class="flex items-center gap-2 text-xs font-bold text-white"><span class="w-2 h-2 rounded-full bg-[#f5b942] animate-pulse"></span><span>Installing the modpack</span><span id="packMiniPct" class="ml-auto font-mono text-[#ff3348]">0%</span></div>
     <div class="text-[10px] text-[#8f9bb3] mt-1 truncate" id="packMiniStep">Looking for modpack updates...</div>
-    <div class="h-1.5 rounded-full bg-[#141b2c] overflow-hidden mt-1.5"><div id="packMiniBar" class="h-full bg-gradient-to-r from-[#e5394f] to-[#f5b942] w-0 transition-all duration-150"></div></div>
+    <div class="h-1.5 rounded-full bg-[#141b2c] overflow-hidden mt-1.5"><div id="packMiniBar" class="h-full bg-gradient-to-r from-[#ff3348] to-[#f5b942] w-0 transition-all duration-150"></div></div>
   </button>
 
   <!-- Toast -->
-  <div id="toast" class="hidden pointer-events-none fixed bottom-5 right-5 z-[80] px-4 py-3 rounded-xl bg-[#101624] border border-[#e5394f]/45 shadow-2xl text-xs font-semibold text-white flex items-center gap-2.5 max-w-sm">
-    <i data-lucide="sparkles" class="w-4 h-4 text-[#e5394f] shrink-0"></i>
+  <div id="toast" class="hidden pointer-events-none fixed bottom-5 right-5 z-[80] px-4 py-3 rounded-xl bg-[#101624] border border-[#ff3348]/45 shadow-2xl text-xs font-semibold text-white flex items-center gap-2.5 max-w-sm">
+    <i data-lucide="sparkles" class="w-4 h-4 text-[#ff3348] shrink-0"></i>
     <span id="toastMsg">Ready</span>
   </div>
 

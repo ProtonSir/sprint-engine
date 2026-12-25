@@ -1,13 +1,13 @@
-- If the game crashes, the launcher says why. A mod you added that caused it can be turned off right there.
-- Mods you added can be turned on and off. Mod files you put into the folder yourself are listed too.
-- Your screenshots are in the launcher: look at them, copy or delete them.
-- Settings has buttons for the game, mods, screenshots and logs folders.
-- The Play page shows how long you have played.
-- Skins with slim arms, like ClownPierce, look right from behind with wide arms too. NotRexy_ has the right skin.
+- Switching pages, lists and tabs is much smoother, also on old computers. Mods and Looks open at once.
+- The launcher needs less of the processor while it is open.
+- Sprint Engine has its own logo: a player in full sprint, without a background.
+- New red with a gradient for the logo and the main buttons. The logo and the menu at the top are bigger.
+- The marker of the tabs glides to the tab you pick.
+- In a small window, a long account name no longer covers the menu.
 
 Version 2.0.3 and newer update to this one by themselves. **Coming from 2.0.2 or older?** Install it by hand, one last time.
 
-**Download:** `SprintEngine-Setup-2.1.0.exe` is the installer. `SprintEngine.exe` is the same launcher without an
+**Download:** `SprintEngine-Setup-2.1.2.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.
 
 The installer replaces an older version and keeps your accounts, settings and worlds.

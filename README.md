@@ -1,3 +1,5 @@
+<img src="branding/logo.svg" alt="" width="112">
+
 # Sprint Engine
 
 **Sprint Engine** is a free, open source Minecraft launcher for Windows. It installs Minecraft 1.21.11, Fabric, Java and
@@ -27,7 +29,7 @@ Every release is built by [GitHub Actions](.github/workflows/build-pc.yml) from 
 `SHA256SUMS.txt` lets you check your download:
 
 ```powershell
-Get-FileHash .\SprintEngine-Setup-2.1.0.exe
+Get-FileHash .\SprintEngine-Setup-2.1.2.exe
 ```
 
 **To uninstall,** use *Windows Settings > Apps > Sprint Engine*, or *Settings > Uninstall Launcher* in the launcher.

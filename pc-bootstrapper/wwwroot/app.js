@@ -117,7 +117,7 @@
     var text = String(msg == null ? '' : msg);
     if (!text) return;
     $('toastMsg').textContent = text;
-    el.style.borderColor = isError ? 'rgba(229, 57, 79, 0.85)' : 'rgba(229, 57, 79, 0.45)';
+    el.style.borderColor = isError ? 'rgba(255, 51, 72, 0.85)' : 'rgba(255, 51, 72, 0.45)';
     el.classList.remove('hidden');
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(function () { el.classList.add('hidden'); }, isError ? 5200 : 3200);
@@ -277,7 +277,7 @@
     if (presetSkinUrls[key]) return presetSkinUrls[key];
     var c = document.createElement('canvas');
     c.width = 64; c.height = 64;
-    var g = c.getContext('2d');
+    var g = c.getContext('2d', { willReadFrequently: true });
     g.clearRect(0, 0, 64, 64);
     var torso = preset.torso, accent = preset.accent, hairColor = hair || '#4a3222';
     var skin = '#c9906f', skinLight = shadeHex(skin, 1.14), skinDark = shadeHex(skin, 0.84), skinDeep = shadeHex(skin, 0.72);
@@ -388,7 +388,7 @@
     var c = document.createElement('canvas');
     c.width = texture ? 64 : 10;
     c.height = texture ? 32 : 16;
-    var g = c.getContext('2d');
+    var g = c.getContext('2d', { willReadFrequently: true });
     var ox = texture ? 1 : 0, oy = texture ? 1 : 0;
     function R(x, y, w, h, color) { g.fillStyle = color; g.fillRect(ox + x, oy + y, w, h); }
     if (id === 'migrator') {
@@ -542,7 +542,7 @@
         var s = 6, arm = slim ? 3 : 4;
         var c = document.createElement('canvas');
         c.width = 16 * s; c.height = 32 * s;
-        var g = c.getContext('2d');
+        var g = c.getContext('2d', { willReadFrequently: true });
         g.imageSmoothingEnabled = false;
         [[8, 8, 8, 8, 4, 0], [20, 20, 8, 12, 4, 8], [44, 20, arm, 12, 4 - arm, 8], [36, 52, arm, 12, 12, 8], [4, 20, 4, 12, 4, 20], [20, 52, 4, 12, 8, 20],
           [40, 8, 8, 8, 4, 0], [20, 36, 8, 12, 4, 8], [44, 36, arm, 12, 4 - arm, 8], [52, 52, arm, 12, 12, 8], [4, 36, 4, 12, 4, 20], [4, 52, 4, 12, 8, 20]
@@ -571,6 +571,12 @@
     });
   }
 
+  // The next time the page is drawn, this picture is asked for again.
+  function tryAgainLater(img) {
+    var card = img.closest('.group');
+    if (card) card.dataset.again = '1';
+  }
+
   function hydrateSkinThumbs(container) {
     if (!container) return;
     container.querySelectorAll('img[data-player-skin]').forEach(function (img) {
@@ -578,7 +584,7 @@
       if (skinThumbs[key]) { img.src = skinThumbs[key]; return; }
       loadPlayerSkin(key, true).then(function (r) { return drawSkinFront(r.dataUrl, r.slim); })
         .then(function (url) { skinThumbs[key] = url; img.src = url; })
-        .catch(function () { img.src = makeFallbackHeadUrl(img.dataset.name || key); });
+        .catch(function () { img.src = makeFallbackHeadUrl(img.dataset.name || key); tryAgainLater(img); });
     });
     container.querySelectorAll('img[data-own-skin]').forEach(function (img) {
       var item = state.savedSkins[Number(img.dataset.ownSkin)];
@@ -586,7 +592,7 @@
       if (skinThumbs[item.id]) { img.src = skinThumbs[item.id]; return; }
       ownSkinReady(item).then(function () { return drawSkinFront(item.dataUrl, item.slim); })
         .then(function (url) { skinThumbs[item.id] = url; img.src = url; })
-        .catch(function () { img.src = makeFallbackHeadUrl(item.name); });
+        .catch(function () { img.src = makeFallbackHeadUrl(item.name); tryAgainLater(img); });
     });
   }
 
@@ -652,7 +658,7 @@
         try {
           var c = document.createElement('canvas');
           c.width = 64; c.height = 32;
-          var g = c.getContext('2d');
+          var g = c.getContext('2d', { willReadFrequently: true });
           g.imageSmoothingEnabled = false;
           if (img.naturalWidth === 64 && img.naturalHeight === 32) g.drawImage(img, 0, 0);
           else if (img.naturalWidth === 128 && img.naturalHeight === 64) g.drawImage(img, 0, 0, 64, 32);
@@ -666,21 +672,20 @@
   }
 
   function makeFallbackHeadUrl(name) {
-    var c = document.createElement('canvas');
-    c.width = 48; c.height = 48;
-    var g = c.getContext('2d');
     var palette = ['#e5394f', '#2563eb', '#2fc96b', '#f59e0b', '#7c3aed', '#0ea5e9'];
     var idx = 0;
     for (var i = 0; i < name.length; i++) idx = (idx + name.charCodeAt(i)) % palette.length;
-    g.fillStyle = '#101624'; g.fillRect(0, 0, 48, 48);
-    g.fillStyle = palette[idx]; g.fillRect(4, 4, 40, 40);
-    g.fillStyle = '#0b0f19'; g.fillRect(12, 16, 6, 6); g.fillRect(30, 16, 6, 6);
-    g.fillStyle = '#eef2f8'; g.fillRect(14, 32, 20, 4);
-    return c.toDataURL('image/png');
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" shape-rendering="crispEdges"><path fill="#101624" d="M0 0h48v48H0z"/><path fill="' +
+      palette[idx] + '" d="M4 4h40v40H4z"/><path fill="#0b0f19" d="M12 16h6v6h-6zm18 0h6v6h-6z"/><path fill="#eef2f8" d="M14 32h20v4H14z"/></svg>');
   }
 
   // skinview3d lighting: bright, crisp Minecraft colors with clean 3D depth.
   function applySkinLighting(viewer) {
+    try {
+      viewer.playerObject.traverse(function (part) {
+        [].concat(part.material || []).forEach(function (m) { m.forceSinglePass = true; });
+      });
+    } catch (e0) { }
     try {
       if (viewer.globalLight) viewer.globalLight.intensity = 2.65;
       if (viewer.cameraLight) {
@@ -885,21 +890,24 @@
   var heroPoseAnim = null;
 
   function syncViewerRenderPause() {
-    var hidden = document.hidden;
+    var hidden = document.hidden || performance.now() < motionEnds; // a page is moving in
+    if (hidden && !document.hidden) setTimeout(syncViewerRenderPause, motionEnds - performance.now() + 5);
     try { if (heroViewer) heroViewer.renderPaused = hidden || (state.activeTab !== 'play'); } catch (e) { }
     try { if (looksViewer) looksViewer.renderPaused = hidden || (state.activeTab !== 'looks'); } catch (e) { }
   }
   document.addEventListener('visibilitychange', syncViewerRenderPause);
 
   // The figure moves slowly: 30 pictures a second are enough, all of them while the mouse is on it.
+  // A computer that needs long for one gets fewer, so the rest of the window stays quick.
   function drawLessWhenIdle(viewer) {
     var render = viewer.render.bind(viewer);
-    var last = 0;
+    var last = 0, cost = 0;
     viewer.render = function () {
       var now = performance.now();
-      if (now - last < 30 && !viewer.canvas.matches(':hover')) return;
+      if (now - last < Math.max(30, Math.min(66, cost * 5)) && !viewer.canvas.matches(':hover')) return;
       last = now;
       render();
+      cost = cost * 0.9 + (performance.now() - now) * 0.1;
     };
   }
 
@@ -1084,7 +1092,7 @@
   // ------------------------------------------------------------------ theme / settings DOM
 
   var presetAmbients = {
-    arena: ['229, 57, 79', '44, 180, 255'],
+    arena: ['255, 51, 72', '44, 180, 255'],
     end: ['168, 85, 247', '217, 70, 239'],
     emerald: ['47, 201, 107', '20, 184, 166'],
     cobalt: ['56, 189, 248', '37, 99, 235']
@@ -1179,16 +1187,14 @@
       var activeLayer = activeHeroBgLayer === 0 ? layers[0] : layers[1];
       if (activeLayer) activeLayer.style.opacity = getHeroBgTargetOpacity();
     }
+    bAdaptive.classList.toggle('active', mode === 'adaptive');
+    bBlend.classList.toggle('active', mode !== 'adaptive');
     if (mode === 'adaptive') {
       tint.style.background = 'radial-gradient(circle at 50% 45%, transparent 35%, rgba(7, 10, 18, 0.55) 100%)';
       tint.style.mixBlendMode = 'normal';
-      bAdaptive.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/[0.12] text-white border border-white/20 cursor-pointer';
-      bBlend.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer';
     } else {
       tint.style.background = 'radial-gradient(circle at 50% 55%, rgba(var(--ambient-1), 0.28), transparent 65%), linear-gradient(135deg, rgba(var(--ambient-1), 0.20), rgba(var(--ambient-2), 0.14))';
       tint.style.mixBlendMode = 'soft-light';
-      bBlend.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/[0.12] text-white border border-white/20 cursor-pointer';
-      bAdaptive.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer';
     }
   }
 
@@ -1206,7 +1212,7 @@
   function boostAmbientRgb(r, g, b) {
     var max = Math.max(r, g, b), min = Math.min(r, g, b);
     var l = (max + min) / 2;
-    if (max === min) return [229, 57, 79];
+    if (max === min) return [255, 51, 72];
     var d = max - min;
     var s = l > 127 ? d / (510 - max - min) : d / (max + min);
     var targetL = Math.max(115, Math.min(165, l));
@@ -1223,10 +1229,12 @@
     return [nr, ng, nb];
   }
 
+  var ambientSeen = {};
   function extractAmbientFromImage(url, fallbackPair, cb) {
     if (!url) { cb(fallbackPair[0], fallbackPair[1]); return; }
+    if (ambientSeen.url === url) { cb(ambientSeen.c1, ambientSeen.c2); return; }
     var done = false;
-    function finish(c1, c2) { if (!done) { done = true; cb(c1, c2); } }
+    function finish(c1, c2) { if (!done) { done = true; ambientSeen = { url: url, c1: c1, c2: c2 }; cb(c1, c2); } }
     var img = new Image();
     if (!/^data:/i.test(url)) img.crossOrigin = 'anonymous';
     img.onload = function () {
@@ -1277,7 +1285,7 @@
     var acc = getActiveAccount();
     var hasBg = !!(acc && acc.customBgUrl);
     var srcUrl = hasBg ? acc.customBgUrl : (acc ? skinUrlFor(acc) : '');
-    var fallback = hasBg ? ['168, 85, 247', '56, 189, 248'] : ['245, 185, 66', '229, 57, 79'];
+    var fallback = hasBg ? ['168, 85, 247', '56, 189, 248'] : ['245, 185, 66', '255, 51, 72'];
     var sub = $('autoColorThemeSub');
     if (sub) sub.textContent = hasBg ? 'Matched Image' : (acc ? 'Matched Skin' : 'Auto Arena');
     extractAmbientFromImage(srcUrl, fallback, function (c1, c2) {
@@ -1306,7 +1314,7 @@
     }
     document.querySelectorAll('.color-theme-card').forEach(function (x) {
       var on = x.dataset.theme === themeKey;
-      x.classList.toggle('border-[#e5394f]', on);
+      x.classList.toggle('border-[#ff3348]', on);
       x.classList.toggle('border-[#222c41]', !on);
     });
   }
@@ -1349,6 +1357,7 @@
 
   var carouselNodes = {};
   var prevAccountSides = {};
+  var stageWidth = 0;
 
   function renderCharacterCarousel() {
     var stage = $('charCarouselStage');
@@ -1376,7 +1385,16 @@
 
     var activeIdx = 0;
     for (var ai = 0; ai < state.accounts.length; ai++) if (state.accounts[ai].active) { activeIdx = ai; break; }
-    var stageW = stage.clientWidth || 680;
+    if (!stageWidth) {
+      stageWidth = stage.clientWidth || 680;
+      new ResizeObserver(function (list) {
+        var w = Math.round(list[0].contentRect.width);
+        if (!w || w === stageWidth) return;
+        stageWidth = w;
+        renderCharacterCarousel();
+      }).observe(stage);
+    }
+    var stageW = stageWidth;
     var spread = Math.min(205, Math.max(140, stageW * 0.30));
 
     var currentIds = {};
@@ -1428,8 +1446,8 @@
       node.style.pointerEvents = pe;
 
       var pillHtml = isCenter
-        ? '<span class="skins-pill char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/[0.92] hover:bg-[#e5394f] border border-[#e5394f]/65 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm flex items-center gap-1 transition-colors" style="pointer-events:auto;cursor:pointer"><span>&#10024; Skins &amp; Capes</span></span>'
-        : '<span class="char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/[0.92] border border-[#222c41] text-[10px] font-semibold text-white shadow-lg flex items-center gap-1" style="pointer-events:none"><span class="text-[#e5394f]">&#8646;</span> Switch</span>';
+        ? '<span class="skins-pill char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/[0.92] hover:bg-[#ff3348] border border-[#ff3348]/65 text-[10px] font-semibold text-white shadow-lg flex items-center gap-1 transition-colors" style="pointer-events:auto;cursor:pointer"><span>&#10024; Skins &amp; Capes</span></span>'
+        : '<span class="char-pop absolute -bottom-2 left-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0b0f19]/[0.92] border border-[#222c41] text-[10px] font-semibold text-white shadow-lg flex items-center gap-1" style="pointer-events:none"><span class="text-[#ff3348]">&#8646;</span> Switch</span>';
 
       var sidePose = offset < 0 ? 'left' : 'right';
       var prevSide = prevAccountSides[acc.id] || null;
@@ -1481,24 +1499,24 @@
     var verSpan = document.querySelector('#heroStage h1 + span');
     if (verSpan) verSpan.textContent = 'v' + state.packVersion;
     var heroSub = document.querySelector('#heroStage h1') ? document.querySelector('#heroStage h1').parentElement.parentElement.querySelector('p') : null;
-    if (heroSub) heroSub.innerHTML = 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion) + playTimeText(state.playSeconds);
+    if (heroSub) setHtml(heroSub, 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion) + playTimeText(state.playSeconds));
     var packTitle = document.querySelector('#packInstallModal h3');
     if (packTitle) packTitle.textContent = 'Installing ' + state.packName + ' v' + state.packVersion;
     if ($('packNameHero')) $('packNameHero').textContent = state.packName;
 
     if (!state.installed) {
-      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#f5b942]"></span> Modpack Not Installed';
+      setHtml(badge, '<span class="w-1.5 h-1.5 rounded-full bg-[#f5b942]"></span> Modpack Not Installed');
       installBtn.classList.remove('hidden');
       playGroup.classList.add('hidden');
       runningBox.classList.add('hidden');
       if (!state.running) { /* keep idle */ }
     } else if (state.running) {
-      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#2fc96b] animate-pulse"></span> Game Running';
+      setHtml(badge, '<span class="w-1.5 h-1.5 rounded-full bg-[#2fc96b] animate-pulse"></span> Game Running');
       installBtn.classList.add('hidden');
       playGroup.classList.add('hidden');
       runningBox.classList.remove('hidden');
     } else {
-      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#2fc96b]"></span> Ready (v' + esc(state.packVersion) + ')';
+      setHtml(badge, '<span class="w-1.5 h-1.5 rounded-full bg-[#2fc96b]"></span> Ready (v' + esc(state.packVersion) + ')');
       installBtn.classList.add('hidden');
       playGroup.classList.remove('hidden');
       runningBox.classList.add('hidden');
@@ -1511,11 +1529,11 @@
     // Play button: locked until at least 1 Minecraft account exists (Google is NOT required).
     var playBtn = $('playGameBtn');
     if (!acc) {
-      playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Add Account to Play';
-      playBtn.className = 'px-6 py-3.5 rounded-xl bg-[#141b2c] border border-[#32415f] text-[#8f9bb3] font-bold text-sm flex items-center gap-2 cursor-pointer hover:text-white hover:border-[#e5394f]/60 transition';
+      setHtml(playBtn, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Add Account to Play');
+      playBtn.className = 'px-6 py-3.5 rounded-xl bg-[#141b2c] border border-[#32415f] text-[#8f9bb3] font-bold text-sm flex items-center gap-2 cursor-pointer hover:text-white hover:border-[#ff3348]/60 transition';
       playBtn.dataset.locked = 'true';
     } else {
-      playBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg> Play';
+      setHtml(playBtn, '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg> Play');
       playBtn.className = 'engine-btn px-8 py-3.5 rounded-xl btn-crimson font-bold text-base flex items-center gap-2.5 cursor-pointer';
       playBtn.dataset.locked = 'false';
     }
@@ -1535,7 +1553,7 @@
       $('topAvatarInitial').textContent = '+';
       subEl.textContent = 'Add Account';
       subEl.className = 'text-[10px] text-[#f5b942]';
-      $('topSyncDot').className = 'w-2 h-2 rounded-full bg-[#e5394f]';
+      $('topSyncDot').className = 'w-2 h-2 rounded-full bg-[#ff3348]';
       $('topSyncDot').title = 'No account';
     }
 
@@ -1588,14 +1606,15 @@
     $('ddLinkedCount').textContent = state.accounts.filter(function (a) { return a.googleLinked; }).length + ' Synced';
 
     var list = $('ddAccountsList');
-    list.innerHTML = state.accounts.map(function (a) {
+    var fresh = setHtml(list, state.accounts.map(function (a) {
       return '<button data-dd-acc="' + esc(a.id) + '" class="dd-acc-item w-full p-2 rounded-xl border ' + (a.active ? 'border-white/20 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]' : 'border-transparent hover:border-white/10 hover:bg-white/[0.06]') + ' flex items-center justify-between gap-2 text-left transition cursor-pointer">' +
-        '<div class="flex items-center gap-2.5 min-w-0"><div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#e5394f] to-[#141b2c] border ' + (a.active ? 'border-white/30' : 'border-white/10') + ' flex items-center justify-center text-xs font-bold text-white shrink-0">' + accountFace(a) + '</div>' +
+        '<div class="flex items-center gap-2.5 min-w-0"><div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#ff3348] to-[#141b2c] border ' + (a.active ? 'border-white/30' : 'border-white/10') + ' flex items-center justify-center text-xs font-bold text-white shrink-0">' + accountFace(a) + '</div>' +
         '<div class="min-w-0"><div class="text-xs font-bold text-white truncate">' + esc(a.name) + '</div>' +
         '<div class="text-[10px] ' + (a.googleLinked ? 'text-[#2fc96b]' : 'text-[#8f9bb3]') + ' truncate">' + (a.googleLinked ? 'Synced with Google' : esc(a.type.split(' ')[0])) + '</div></div></div>' +
         (a.active ? '<span class="px-1.5 py-0.5 rounded bg-white/15 text-white text-[9px] font-bold uppercase shrink-0">Active</span>' : '<span class="w-2 h-2 rounded-full ' + (a.googleLinked ? 'bg-[#2fc96b]' : 'bg-white/20') + ' shrink-0"></span>') +
         '</button>';
-    }).join('');
+    }).join(''));
+    if (!fresh) return;
 
     list.querySelectorAll('.dd-acc-item').forEach(function (btn) {
       markBound(btn, 'click');
@@ -1614,9 +1633,7 @@
 
   function triggerRightPanelAnim(panelEl) {
     if (!panelEl) return;
-    panelEl.classList.remove('right-panel-anim');
-    void panelEl.offsetWidth;
-    panelEl.classList.add('right-panel-anim');
+    panelEl.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   }
 
   function renderRightPanel() {
@@ -1659,13 +1676,8 @@
     var isProfilePrimary = !!(acc && acc.googleLinked && state.rightPrimary === 'profile');
     mainTitle.textContent = isProfilePrimary ? 'My Profile' : 'Leaderboard';
 
-    if (state.rightTab === 'friends') {
-      tabBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.04] text-[#8f9bb3] hover:text-white border border-white/10 transition cursor-pointer';
-      tabFriends.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/[0.12] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center gap-1.5 transition cursor-pointer';
-    } else {
-      tabBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/[0.12] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition cursor-pointer';
-      tabFriends.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.04] text-[#8f9bb3] hover:text-white border border-white/10 flex items-center gap-1.5 transition cursor-pointer';
-    }
+    tabBoard.classList.toggle('active', state.rightTab !== 'friends');
+    tabFriends.classList.toggle('active', state.rightTab === 'friends');
 
     if (!acc || !acc.googleLinked) {
       toggleBtn.className = 'px-3 py-1.5 rounded-lg btn-crimson text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
@@ -1771,7 +1783,7 @@
   function renderAvatarInto(el, acc, uuid, skin, size) {
     if (!el) return;
     el.classList.add('overflow-hidden');
-    el.innerHTML = accountFaceHtml(acc) || avatarImgHtml(acc.name, uuid, skin, size || 64, 'w-full h-full object-cover block');
+    setHtml(el, accountFaceHtml(acc) || avatarImgHtml(acc.name, uuid, skin, size || 64, 'w-full h-full object-cover block'));
   }
 
   function refreshLeaderboard(filter) {
@@ -1818,10 +1830,10 @@
     var acc = getActiveAccount();
     var entries = Array.isArray(data.entries) ? data.entries : [];
     if (!entries.length) {
-      container.innerHTML = '<div class="text-center py-10 text-xs text-[#8f9bb3]">' +
-        (data.status === 'ok' ? 'No ranked players on this board yet.' : 'The rankings server cannot be reached right now. Try again in a minute.') + '</div>';
+      setHtml(container, '<div class="text-center py-10 text-xs text-[#8f9bb3]">' +
+        (data.status === 'ok' ? 'No ranked players on this board yet.' : 'The rankings server cannot be reached right now. Try again in a minute.') + '</div>');
     } else {
-      container.innerHTML = entries.map(function (p) {
+      setHtml(container, entries.map(function (p) {
         var isMe = !!(acc && p.name && p.name.toLowerCase() === acc.name.toLowerCase());
         var color = p.rank === 1 ? '#f5b942' : p.rank === 2 ? '#e2e8f0' : p.rank === 3 ? '#f97316' : '#8f9bb3';
         return '<div class="px-3.5 py-2.5 rounded-xl border transition ' + (isMe ? 'bg-white/[0.09] border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]' : 'bg-[#101624]/[0.88] border-white/[0.08] hover:bg-white/[0.05] hover:border-white/15') + ' flex items-center justify-between gap-2.5">' +
@@ -1831,7 +1843,7 @@
           '<div class="text-[11px] text-[#8f9bb3] mt-0.5">&#128293; ' + (p.streak || 0) + 'd streak</div></div></div>' +
           '<div class="flex items-center gap-2.5 shrink-0"><span class="font-mono text-[13px] font-bold text-white">' + fmtNum(p.points) + '</span>' +
           '<span class="px-2 py-0.5 rounded-md bg-[#f5b942]/15 text-[#f5b942] border border-[#f5b942]/30 text-[11px] font-bold">' + esc(p.tier || '-') + '</span></div></div>';
-      }).join('');
+      }).join(''));
     }
 
     // Sticky pinned "Your Global Standing" bar when the player's rank is outside Top 10.
@@ -1840,12 +1852,12 @@
       pinnedWrap.classList.remove('hidden');
       pinnedDelta.textContent = my.pointsToNext > 0 ? '+' + fmtNum(my.pointsToNext) + ' pts to #' + fmtNum(Math.max(1, my.rank - 1)) : 'Top 10 is within reach';
       pinnedRow.innerHTML = '<div class="flex items-center gap-3 min-w-0">' +
-        '<span class="font-display text-base font-bold text-[#e5394f] shrink-0">#' + fmtNum(my.rank) + '</span>' +
-        '<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#e5394f] to-[#141b2c] border border-[#e5394f]/60 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">' + avatarImgHtml(acc.name, my.uuid, my.skin, 64) + '</div>' +
+        '<span class="font-display text-base font-bold text-[#ff3348] shrink-0">#' + fmtNum(my.rank) + '</span>' +
+        '<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#ff3348] to-[#141b2c] border border-[#ff3348]/60 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">' + avatarImgHtml(acc.name, my.uuid, my.skin, 64) + '</div>' +
         '<div class="min-w-0"><div class="text-[13px] font-bold text-white truncate leading-snug">' + esc(acc.name) + ' <span class="text-[11px] font-semibold text-[#2fc96b]">(You)</span></div>' +
         '<div class="text-[11px] text-[#8f9bb3] mt-0.5">&#128293; ' + (my.streak || 0) + 'd streak &bull; ' + (acc.googleLinked ? 'Ranked' : 'Link Google to save') + '</div></div></div>' +
         '<div class="flex items-center gap-2.5 shrink-0"><span class="font-mono text-[13px] font-bold text-white">' + fmtNum(my.points) + '</span>' +
-        '<span class="px-2 py-0.5 rounded-md bg-[#e5394f]/20 text-[#ff6b7d] border border-[#e5394f]/40 text-[11px] font-bold">' + esc(my.tier || '-') + '</span></div>';
+        '<span class="px-2 py-0.5 rounded-md bg-[#ff3348]/20 text-[#ff6b7d] border border-[#ff3348]/40 text-[11px] font-bold">' + esc(my.tier || '-') + '</span></div>';
     } else {
       pinnedWrap.classList.add('hidden');
     }
@@ -1871,7 +1883,7 @@
   function mctierBadgeClass(t) {
     var i = mctierIndex(t);
     if (i >= 8) return 'bg-[#f5b942]/20 text-[#f5b942]';
-    if (i >= 6) return 'bg-[#e5394f]/20 text-[#ff6b7d]';
+    if (i >= 6) return 'bg-[#ff3348]/20 text-[#ff6b7d]';
     if (i >= 4) return 'bg-purple-500/20 text-purple-300';
     if (i >= 2) return 'bg-sky-500/20 text-sky-300';
     return 'bg-[#2fc96b]/15 text-[#8f9bb3]';
@@ -1896,7 +1908,7 @@
         : '<span class="px-2 py-0.5 rounded-md bg-[#141b2c] border border-[#222c41] text-[#8f9bb3] text-[11px] font-bold" title="Not played yet">&mdash;</span>';
       return '<div class="px-3 py-2.5 rounded-xl bg-[#101624] border border-white/[0.08] flex items-center justify-between gap-2"><span class="text-[13px] font-medium text-gray-200 truncate">' + esc(pair[1]) + '</span>' + badge + '</div>';
     }).join('');
-    var summaryTile = '<div class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#e5394f]/[0.12] to-[#101624] border border-[#e5394f]/30 flex items-center justify-between gap-2"><span class="text-[13px] font-semibold text-white truncate">Tiered</span><span class="px-2 py-0.5 rounded-md bg-[#e5394f]/20 text-[#ff6b7d] text-[11px] font-bold">' + playedCount + '/' + MCTIER_MODES.length + '</span></div>';
+    var summaryTile = '<div class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#ff3348]/[0.12] to-[#101624] border border-[#ff3348]/30 flex items-center justify-between gap-2"><span class="text-[13px] font-semibold text-white truncate">Tiered</span><span class="px-2 py-0.5 rounded-md bg-[#ff3348]/20 text-[#ff6b7d] text-[11px] font-bold">' + playedCount + '/' + MCTIER_MODES.length + '</span></div>';
     box.innerHTML = (playedCount > 0 ? '' : '<div class="col-span-full p-3 rounded-xl bg-[#101624] border border-[#222c41] text-xs text-[#8f9bb3]">No MCTiers mode ranks cached for ' + esc(my.name || 'this player') + ' yet. Play a ranked match to get a tier.</div>') + cards + summaryTile;
   }
 
@@ -1976,16 +1988,8 @@
     var mb = $('browseModrinthBtn');
     var ib = $('filterInstalledBtn');
     var inp = $('modSearchInput');
-    if (mb) {
-      mb.className = !state.onlyInstalledMods
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#182236] text-[#2fc96b] border border-[#2fc96b]/40 cursor-pointer whitespace-nowrap transition flex items-center gap-1.5'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8f9bb3] hover:text-white border border-transparent cursor-pointer whitespace-nowrap transition flex items-center gap-1.5';
-    }
-    if (ib) {
-      ib.className = state.onlyInstalledMods
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/[0.12] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] cursor-pointer whitespace-nowrap transition flex items-center gap-1.5'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8f9bb3] hover:text-white border border-transparent cursor-pointer whitespace-nowrap transition flex items-center gap-1.5';
-    }
+    if (mb) mb.classList.toggle('active', !state.onlyInstalledMods);
+    if (ib) ib.classList.toggle('active', !!state.onlyInstalledMods);
     if (inp) {
       var catLabel = state.modCategory === 'resourcepacks' ? 'resource packs' : (state.modCategory === 'shaders' ? 'shaders' : 'mods');
       inp.placeholder = state.onlyInstalledMods ? ('Filter installed ' + catLabel + '...') : ('Search ' + catLabel + ' on Modrinth...');
@@ -2068,7 +2072,7 @@
       btn.textContent = busy.mode === 'removing' ? 'Removing...' : ('Installing ' + Math.round(busy.pct || 0) + '%');
     } else if (d.installed) {
       btn.disabled = false;
-      btn.className = 'px-4 py-2 rounded-xl bg-[#e5394f]/15 hover:bg-[#e5394f] text-[#ff6b7d] hover:text-white border border-[#e5394f]/45 text-xs font-bold cursor-pointer transition min-w-[110px]';
+      btn.className = 'px-4 py-2 rounded-xl bg-[#ff3348]/15 hover:bg-[#ff3348] text-[#ff6b7d] hover:text-white border border-[#ff3348]/45 text-xs font-bold cursor-pointer transition min-w-[110px]';
       btn.textContent = 'Remove';
     } else {
       btn.disabled = false;
@@ -2119,6 +2123,7 @@
     if (isRemoving) {
       send('modrinthRemove', { projectId: pid, query: state.modQuery, category: state.modCategory }, 120000).then(function (list) {
         delete state.modBusy[pid];
+        markInstalled(pid, false);
         applyModsList(list);
         if (state.activeModDetail && (state.activeModDetail.projectId === pid || state.activeModDetail.id === pid)) {
           state.activeModDetail.installed = false;
@@ -2146,6 +2151,7 @@
           updateModDetailAction();
           return;
         }
+        markInstalled(pid, true);
         applyModsList(list);
         if (state.activeModDetail && (state.activeModDetail.projectId === pid || state.activeModDetail.id === pid)) {
           state.activeModDetail.installed = true;
@@ -2318,7 +2324,7 @@
     }
 
     if ($('modDetailBody')) {
-      $('modDetailBody').innerHTML = '<div class="flex items-center gap-2 text-[#8f9bb3] py-4"><span class="w-4 h-4 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin inline-block"></span><span>Loading full details &amp; screenshots from Modrinth...</span></div>';
+      $('modDetailBody').innerHTML = '<div class="flex items-center gap-2 text-[#8f9bb3] py-4"><span class="w-4 h-4 rounded-full border-2 border-[#ff3348] border-t-transparent animate-spin inline-block"></span><span>Loading full details &amp; screenshots from Modrinth...</span></div>';
     }
     var seq = ++state.modDetailSeq;
     send('modrinthDetails', { projectId: pid }, 30000).then(function (det) {
@@ -2358,7 +2364,7 @@
         var galItems = det.gallery.slice(0, 12).map(function (g) { return { url: g.url, caption: g.title || g.description || '' }; });
         $('modDetailGalleryWrap').classList.remove('hidden');
         $('modDetailGallery').innerHTML = galItems.map(function (g, idx) {
-          return '<button type="button" data-img-idx="' + idx + '" data-img-url="' + esc(g.url) + '" data-img-cap="' + esc(g.caption) + '" class="mod-gal-thumb shrink-0 rounded-xl overflow-hidden border border-[#222c41] hover:border-[#e5394f] transition cursor-pointer bg-[#070a12]">' +
+          return '<button type="button" data-img-idx="' + idx + '" data-img-url="' + esc(g.url) + '" data-img-cap="' + esc(g.caption) + '" class="mod-gal-thumb shrink-0 rounded-xl overflow-hidden border border-[#222c41] hover:border-[#ff3348] transition cursor-pointer bg-[#070a12]">' +
             '<img src="' + esc(g.url) + '" alt="" class="h-28 w-48 object-cover block" loading="lazy" /></button>';
         }).join('');
         $('modDetailGallery').querySelectorAll('.mod-gal-thumb').forEach(function (t) {
@@ -2404,10 +2410,33 @@
     });
   }
 
+  // Each list has its own grid. The closed ones stay ready, so a switch only shows another grid.
+  var modGrids = {};
+  function modGrid() {
+    var key = (state.onlyInstalledMods ? 'own ' : '') + state.modCategory;
+    var open = $('modrinthGrid');
+    var grid = modGrids[key];
+    if (!grid) {
+      if (!Object.keys(modGrids).length) grid = open;
+      else {
+        grid = document.createElement('div');
+        grid.className = open.className;
+        open.parentNode.insertBefore(grid, open.nextSibling);
+      }
+      modGrids[key] = grid;
+    }
+    if (grid !== open) {
+      open.removeAttribute('id');
+      open.classList.add('closed');
+      grid.id = 'modrinthGrid';
+      grid.classList.remove('closed');
+    }
+    return grid;
+  }
+
   function renderModrinth() {
     var q = ($('modSearchInput').value || '').trim().toLowerCase();
-    var grid = $('modrinthGrid');
-    if (!grid) return;
+    var grid = modGrid();
     updateModsModeUI();
     renderModInstallBanner();
 
@@ -2429,9 +2458,9 @@
     }
 
     if (!state.onlyInstalledMods && state.modsLoading && !items.length) {
-      grid.innerHTML = '<div class="col-span-full pvp-card p-10 text-center text-xs text-[#8f9bb3] flex items-center justify-center gap-2.5">' +
-        '<span class="w-4 h-4 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin inline-block"></span>' +
-        '<span>Loading verified Modrinth results...</span></div>';
+      var blank = [];
+      for (var b = 0; b < 12; b++) blank.push({ key: 'blank ' + b, html: '<div class="mod-blank pvp-card p-4"><i></i><b></b><b></b><b></b></div>' });
+      syncCards(grid, blank);
       return;
     }
 
@@ -2455,7 +2484,7 @@
 
     var mcVer = state.mcVersion || '1.21.11';
     var catTag = state.modCategory === 'resourcepacks' ? (mcVer + ' Pack') : (state.modCategory === 'shaders' ? (mcVer + ' Iris') : ('Fabric ' + mcVer));
-    grid.innerHTML = items.map(function (m) {
+    var cards = items.map(function (m) {
       var fallbackIcon = makeFallbackHeadUrl(m.name || 'M');
       var iconSrc = m.icon ? esc(m.icon) : fallbackIcon;
       var pid = m.projectId || m.id;
@@ -2465,60 +2494,62 @@
         actionHtml = '<span class="text-xs font-semibold text-[#2fc96b] inline-flex items-center gap-1">&#10003; Installed</span>';
       } else if (busy) {
         var pctTxt = busy.mode === 'removing' ? 'Removing...' : ('Installing ' + Math.round(busy.pct || 0) + '%');
-        actionHtml = '<button disabled data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#182236] text-white border border-[#e5394f]/55 flex items-center gap-1.5 cursor-wait">' +
-          '<span class="w-3 h-3 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin inline-block"></span>' + esc(pctTxt) + '</button>';
+        actionHtml = '<button disabled data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#182236] text-white border border-[#ff3348]/55 flex items-center gap-1.5 cursor-wait">' +
+          '<span class="w-3 h-3 rounded-full border-2 border-[#ff3348] border-t-transparent animate-spin inline-block"></span>' + esc(pctTxt) + '</button>';
       } else if (m.installed) {
         actionHtml = '<div class="flex items-center gap-2.5">' +
           (m.enabled === undefined ? '<span class="text-xs font-semibold text-[#2fc96b]">&#10003; Installed</span>' :
           '<button data-switch-mod="' + esc(m.id) + '" data-on="' + m.enabled + '" title="' + (m.enabled ? 'On' : 'Off') + '" class="switch-mod-btn w-10 h-5 rounded-full p-0.5 transition cursor-pointer ' + (m.enabled ? 'bg-[#2fc96b]' : 'bg-[#222c41]') + '"><span class="block w-4 h-4 rounded-full bg-white transition' + (m.enabled ? ' translate-x-5' : '') + '"></span></button>') +
-          '<button data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#e5394f]/15 hover:bg-[#e5394f] text-[#ff6b7d] hover:text-white border border-[#e5394f]/40 cursor-pointer transition">Remove</button>' +
+          '<button data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#ff3348]/15 hover:bg-[#ff3348] text-[#ff6b7d] hover:text-white border border-[#ff3348]/40 cursor-pointer transition">Remove</button>' +
           '</div>';
       } else {
         actionHtml = '<button data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-4 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition btn-crimson">Install</button>';
       }
-      return '<div data-card-mod-id="' + esc(m.id) + '" class="mod-card pvp-card p-4 flex flex-col justify-between gap-3 hover:border-[#3a4b6e] transition duration-200 ' + (m.own ? '' : 'hover:-translate-y-0.5 cursor-pointer') + '">' +
+      return { key: (state.onlyInstalledMods ? 'own ' : '') + state.modCategory + ' ' + m.id, html: '<div data-card-mod-id="' + esc(m.id) + '" class="mod-card pvp-card p-4 flex flex-col justify-between gap-3 hover:border-[#3a4b6e] transition duration-200 ' + (m.own ? '' : 'hover:-translate-y-0.5 cursor-pointer') + '">' +
         '<div class="flex items-start gap-3.5' + (m.enabled === false ? ' opacity-50' : '') + '">' +
-        '<img src="' + iconSrc + '" data-fallback="' + fallbackIcon + '" alt="" class="w-12 h-12 rounded-xl object-cover bg-[#101624] border border-white/10 shrink-0" />' +
+        '<img src="' + iconSrc + '" data-fallback="' + fallbackIcon + '" alt="" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover bg-[#101624] border border-white/10 shrink-0" />' +
         '<div class="min-w-0 flex-1">' +
         '<div class="flex items-center justify-between gap-1.5">' +
         '<div class="text-[15px] font-bold text-white truncate" title="' + esc(m.name) + '">' + esc(m.name) + '</div>' +
-        (m.core ? '<span class="px-2 py-0.5 rounded bg-[#e5394f]/15 text-[#ff6b7d] border border-[#e5394f]/35 text-[10px] font-bold shrink-0">CORE</span>' : '') +
+        (m.core ? '<span class="px-2 py-0.5 rounded bg-white/[0.06] text-[#8f9bb3] border border-white/10 text-[10px] font-bold shrink-0">CORE</span>' : '') +
         '</div>' +
         '<div class="text-xs text-[#8f9bb3] mt-0.5 truncate">' + (m.downloads ? ('&#8595; ' + esc(m.downloads) + ' &bull; ') : '') + esc(m.author || 'Modrinth') + ' &bull; ' + catTag + '</div>' +
         '<p class="text-xs text-[#98a6c0] mt-1.5 line-clamp-2 leading-relaxed">' + esc(m.desc || '') + '</p>' +
         '</div></div>' +
         '<div class="flex items-center justify-between pt-2.5 border-t border-white/[0.08]">' + (m.own ? '<span></span>' : '<span class="text-xs text-[#2fc96b] font-medium">&#10003; Modrinth Verified</span>') +
-        actionHtml + '</div></div>';
-    }).join('');
+        actionHtml + '</div></div>' };
+    });
 
-    bindImageFallbacks(grid);
-    grid.querySelectorAll('.mod-card').forEach(function (card) {
+    syncCards(grid, cards, function (card) {
+      bindImageFallbacks(card);
       card.addEventListener('click', function () {
         var mod = findModById(card.dataset.cardModId);
         if (mod && !mod.own) openModDetailModal(mod);
       });
-    });
-    grid.querySelectorAll('.switch-mod-btn').forEach(function (btn) {
-      markBound(btn, 'click');
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        btn.disabled = true;
-        var mod = findAddedMod(btn.dataset.switchMod);
-        switchMod(btn.dataset.switchMod, btn.dataset.on !== 'true', mod && mod.name).catch(function () { btn.disabled = false; });
-      });
-    });
-    grid.querySelectorAll('.toggle-mod-btn').forEach(function (btn) {
-      markBound(btn, 'click');
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var mod = findModById(btn.dataset.modId);
-        if (!mod) {
-          showToast('Could not locate mod item. Refreshing list...', true);
-          loadMods();
-          return;
-        }
-        installOrRemoveMod(mod);
-      });
+      var onOff = card.querySelector('.switch-mod-btn');
+      if (onOff) {
+        markBound(onOff, 'click');
+        onOff.addEventListener('click', function (e) {
+          e.stopPropagation();
+          onOff.disabled = true;
+          var mod = findAddedMod(onOff.dataset.switchMod);
+          switchMod(onOff.dataset.switchMod, onOff.dataset.on !== 'true', mod && mod.name).catch(function () { }).then(function () { onOff.disabled = false; });
+        });
+      }
+      var action = card.querySelector('.toggle-mod-btn');
+      if (action) {
+        markBound(action, 'click');
+        action.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var mod = findModById(action.dataset.modId);
+          if (!mod) {
+            showToast('Could not locate mod item. Refreshing list...', true);
+            loadMods();
+            return;
+          }
+          installOrRemoveMod(mod);
+        });
+      }
     });
 
     var mFooter = $('modrinthScrollFooter');
@@ -2529,7 +2560,7 @@
         mFooter.classList.remove('hidden');
         var catLabel = state.modCategory === 'resourcepacks' ? 'resource packs' : (state.modCategory === 'shaders' ? 'shaders' : 'mods');
         if (state.modsLoadingMore) {
-          mFooter.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin inline-block"></span>Loading more ' + catTag + ' ' + catLabel + '...</span>';
+          mFooter.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full border-2 border-[#ff3348] border-t-transparent animate-spin inline-block"></span>Loading more ' + catTag + ' ' + catLabel + '...</span>';
         } else if (state.modsHasMore) {
           mFooter.innerHTML = '<div class="inline-flex flex-col items-center gap-2.5"><span>Showing ' + items.length + (state.modsTotalHits ? (' of ' + fmtNum(state.modsTotalHits)) : '') + ' compatible ' + catTag + ' ' + catLabel + '</span><button type="button" id="loadMoreModsBtn" class="px-4 py-1.5 rounded-xl btn-ghost-pvp text-xs font-semibold hover:text-white cursor-pointer">Load More</button></div>';
           var lmb = $('loadMoreModsBtn');
@@ -2542,6 +2573,11 @@
         }
       }
     }
+  }
+
+  function rememberModList(list) {
+    if (state.modQuery || !modLists[state.modCategory]) return;
+    modLists[state.modCategory] = { results: state.modsResults.slice(), totalHits: list.totalHits, hasMore: list.hasMore };
   }
 
   function applyModsList(list, append) {
@@ -2558,6 +2594,7 @@
         if (!seen[key]) { seen[key] = true; state.modsResults.push(r); }
       });
     }
+    if (!append && list.results) rememberModList(list);
     state.modsTotalHits = Number(list.totalHits || state.modsResults.length || 0);
     state.modsHasMore = !!list.hasMore;
     state.modsSearchError = list.searchError || '';
@@ -2565,21 +2602,45 @@
     state.coreFiles = state.modsCore.length;
   }
 
+  var modLists = {}; // category -> the last list without a search text
+
+  // The remembered lists know about a mod that was just installed or removed.
+  function markInstalled(id, on) {
+    Object.keys(modLists).forEach(function (category) {
+      modLists[category].results.forEach(function (m) { if ((m.projectId || m.id) === id) m.installed = on; });
+    });
+  }
+
   function loadMods() {
     var seq = ++state.modsRequestSeq;
     var query = ($('modSearchInput').value || '').trim();
+    var category = state.modCategory;
+    var known = query ? null : modLists[category];
     state.modQuery = query;
-    state.modsLoading = true;
     state.modsLoadingMore = false;
-    state.modsHasMore = false;
-    state.modsTotalHits = 0;
-    state.modsSearchError = '';
+    if (known) applyModsList({ core: state.modsCore, extra: state.modsExtra, results: known.results.slice(), totalHits: known.totalHits, hasMore: known.hasMore });
+    else {
+      state.modsHasMore = false;
+      state.modsTotalHits = 0;
+      state.modsSearchError = '';
+    }
+    state.modsLoading = !known; // a known list can be used while the newest one is on its way
     renderModrinth();
-    send('modsList', { query: query, category: state.modCategory, offset: 0, limit: 24 }).then(function (list) {
+    if (known && known.fresh) { known.fresh = false; return; }
+    send('modsList', { query: query, category: category, offset: 0, limit: 24 }).then(function (list) {
+      if (!query && !list.searchError) modLists[category] = Object.assign(list, { results: list.results || [] });
       if (seq !== state.modsRequestSeq) return;
       state.modsLoading = false;
+      if (known && (state.modsLoadingMore || state.modsResults.length > known.results.length)) { // more was loaded in between
+        state.modsCore = list.core || state.modsCore;
+        state.modsExtra = list.extra || state.modsExtra;
+        afterMotion(renderModrinth);
+        return;
+      }
+      if (list.searchError && known) list = Object.assign({}, known, { core: list.core, extra: list.extra });
       applyModsList(list, false);
-      renderModrinth();
+      afterMotion(renderModrinth);
+      prepareModLists();
     }).catch(function (err) {
       if (seq !== state.modsRequestSeq) return;
       state.modsLoading = false;
@@ -2587,6 +2648,74 @@
       renderModrinth();
       showToast(state.modsSearchError, true);
     });
+  }
+
+  // Fills one grid of a category while the page is closed.
+  function prepareModGrid(category, own) {
+    if (state.activeTab === 'explore' || state.modQuery || !modLists[category]) return;
+    var keep = ['modCategory', 'onlyInstalledMods', 'modsResults', 'modsHasMore', 'modsTotalHits', 'modsSearchError', 'mods'];
+    var was = keep.map(function (k) { return state[k]; });
+    state.modCategory = category;
+    state.onlyInstalledMods = own;
+    state.modsResults = modLists[category].results || [];
+    state.modsHasMore = !!modLists[category].hasMore;
+    state.modsSearchError = '';
+    renderModrinth();
+    void $('modrinthGrid').offsetHeight;
+    keep.forEach(function (k, i) { state[k] = was[i]; });
+    modGrid();
+    updateModsModeUI();
+  }
+
+  // Gets the first page of each category in a quiet moment, so opening it shows the list without a wait.
+  var modListsAsked = {};
+  function prepareModLists() {
+    if (!state.installed) return;
+    var next = ['mods', 'resourcepacks', 'shaders'].filter(function (c) { return !modLists[c] && !modListsAsked[c]; })[0];
+    if (!next) return;
+    modListsAsked[next] = true;
+    send('modsList', { query: '', category: next, offset: 0, limit: 24 }).then(function (list) {
+      if (!list.searchError && !modLists[next]) {
+        list.fresh = true;
+        (list.results || []).slice(0, 16).forEach(function (m) { if (m.icon) new Image().src = m.icon; });
+        modLists[next] = list;
+        state.modsCore = list.core || state.modsCore;
+        state.modsExtra = list.extra || state.modsExtra;
+        [false, true].forEach(function (own, i) {
+          setTimeout(function () { requestIdleCallback(function () { prepareModGrid(next, own); }, { timeout: 3000 }); }, 150 + 250 * i);
+        });
+      }
+      setTimeout(prepareModLists, 900);
+    }).catch(function () { });
+  }
+
+  // Builds the other pages in small quiet steps while they are hidden, so the first visit is as quick as the next.
+  function preparePages() {
+    var steps = [
+      prepareModLists,
+      function () { if (state.accounts.length && state.activeTab !== 'looks') renderLooks(); },
+      function () { if (state.activeTab !== 'accounts') renderAccounts(); },
+      function () {
+        var acc = getActiveAccount(), canvas = $('looksSkinCanvas');
+        if (acc && canvas && !looksViewer) ensureLooksViewer(canvas, skinUrlFor(acc, acc.skin), capeUrlFor(acc, acc.cape));
+      },
+      function () { try { if (looksViewer && state.activeTab !== 'looks') looksViewer.render(); } catch (e) { } }
+    ].concat(['explore', 'looks', 'accounts', 'settings'].map(function (name) {
+      return function () { var first = $('tab-' + name).firstElementChild; if (first) void first.offsetHeight; };
+    }));
+    (function next() {
+      requestIdleCallback(function () {
+        steps.shift()();
+        if (steps.length) setTimeout(next, 120);
+      }, { timeout: 4000 });
+    })();
+  }
+
+  // Runs work after the page move has ended, so nothing gets in its way.
+  var motionEnds = 0;
+  function afterMotion(work) {
+    var wait = motionEnds - performance.now();
+    if (wait > 0) setTimeout(work, wait); else work();
   }
 
   function loadMoreMods() {
@@ -2608,6 +2737,38 @@
   }
 
   // ------------------------------------------------------------------ looks
+
+  // Sets the content only when it is new.
+  function setHtml(el, html) {
+    if (el.shownHtml === html && el.shownNode && el.firstChild === el.shownNode) return false;
+    el.innerHTML = html;
+    el.shownHtml = html;
+    el.shownNode = el.firstChild;
+    return true;
+  }
+
+  // Draws a list of cards. A card that looks the same as before keeps its element, so switching between lists
+  // does not build everything again. onNew gets each new element once.
+  function syncCards(grid, cards, onNew) {
+    var kept = grid.cardCache || (grid.cardCache = new Map());
+    var nodes = cards.map(function (card) {
+      var old = kept.get(card.key);
+      if (old && old.html === card.html) {
+        kept.delete(card.key);
+        kept.set(card.key, old); // newest last
+        return old.node;
+      }
+      var box = document.createElement('template');
+      box.innerHTML = card.html;
+      var node = box.content.firstElementChild;
+      if (onNew) onNew(node);
+      kept.set(card.key, { html: card.html, node: node });
+      return node;
+    });
+    var same = grid.childNodes.length === nodes.length && nodes.every(function (n, i) { return grid.childNodes[i] === n; });
+    if (!same) grid.replaceChildren.apply(grid, nodes);
+    for (var it = kept.keys(); kept.size > Math.max(160, nodes.length * 2);) kept.delete(it.next().value);
+  }
 
   function bindImageFallbacks(root) {
     if (!root) return;
@@ -2965,6 +3126,9 @@
     var capeSearchRow = $('capeSearchBarRow');
     if (capeSearchRow) capeSearchRow.classList.toggle('hidden', isSavedMode);
 
+    var fresh = [];
+    function keepNew(node) { fresh.push(node); }
+    function eachNew(sel, work) { fresh.forEach(function (n) { n.querySelectorAll(sel).forEach(work); }); }
     var sGrid = $('skinPresetGrid');
     var sFooter = $('skinScrollFooter');
     if (isSavedMode) {
@@ -2975,16 +3139,16 @@
           '<div class="text-sm font-bold text-white">No Saved Skins Yet</div>' +
           '<p class="text-xs text-[#8f9bb3]">Save a skin in Discover, or upload your own .png.</p></div>';
       } else {
-        sGrid.innerHTML = list.map(function (s, idx) {
+        syncCards(sGrid, list.map(function (s, idx) {
           var picture = s.dataUrl ? 'data-own-skin="' + idx + '"' : 'data-player-skin="' + esc(s.uuid || s.ign || s.name) + '" data-name="' + esc(s.name) + '"';
           var on = !!(acc && acc.skin === 'custom' && acc.skinName === s.name);
-          return '<div class="relative group">' +
+          return { key: 'saved ' + (s.id || s.name) + ' ' + idx, html: '<div class="relative group">' +
             '<button type="button" data-saved-skin-idx="' + idx + '" class="saved-skin-pick-btn w-full p-2.5 rounded-xl border ' + (on ? 'bg-white/[0.09] border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]' : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 hover:bg-white/[0.06]') + ' text-left cursor-pointer transition">' +
-            '<div class="w-full h-24 rounded-lg mb-2 flex items-center justify-center bg-[#070a12]/70 overflow-hidden"><img ' + picture + ' alt="" class="h-24 object-contain" /></div>' +
+            '<div class="w-full h-24 rounded-lg mb-2 flex items-center justify-center bg-[#070a12]/70 overflow-hidden"><img ' + picture + ' alt="" decoding="async" class="h-24 object-contain" /></div>' +
             '<div class="text-xs font-bold text-white truncate pr-5">' + esc(s.name) + '</div>' +
             '<div class="text-[10px] text-[#8f9bb3] truncate">' + esc(s.tag || 'Saved') + '</div></button>' +
-            '<button type="button" data-unsave-skin-idx="' + idx + '" title="Remove from Saved" class="unsave-skin-btn absolute top-2 right-2 w-6 h-6 rounded-lg bg-[#0b0f19]/85 border border-white/15 text-[11px] text-[#8f9bb3] hover:text-white hover:bg-[#e5394f] flex items-center justify-center cursor-pointer transition">&times;</button></div>';
-        }).join('');
+            '<button type="button" data-unsave-skin-idx="' + idx + '" title="Remove from Saved" class="unsave-skin-btn absolute top-2 right-2 w-6 h-6 rounded-lg bg-[#0b0f19]/85 border border-white/15 text-[11px] text-[#8f9bb3] hover:text-white hover:bg-[#ff3348] flex items-center justify-center cursor-pointer transition">&times;</button></div>' };
+        }), keepNew);
       }
     } else {
       var filteredSkins = getFilteredDiscoverSkins();
@@ -2994,17 +3158,17 @@
       if (!visibleSkins.length) {
         sGrid.innerHTML = '<div class="col-span-full pvp-surface p-6 text-center text-xs text-[#8f9bb3]">Not in the gallery. Press Search to look up "' + esc(state.skinFilterQuery) + '" as a player.</div>';
       } else {
-        sGrid.innerHTML = visibleSkins.map(function (s) {
+        syncCards(sGrid, visibleSkins.map(function (s) {
           var on = !!(acc && acc.skin === 'custom' && acc.skinName === s.ign);
           var saved = isSkinSaved(s.ign);
           var player = s.uuid || s.ign;
-          return '<div class="relative group">' +
+          return { key: s.ign, html: '<div class="relative group">' +
             '<button type="button" data-skin-player="' + player + '" class="skin-pick-btn w-full p-2.5 rounded-xl border ' + (on ? 'bg-white/[0.09] border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]' : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 hover:bg-white/[0.06]') + ' text-left cursor-pointer transition">' +
-            '<div class="w-full h-24 rounded-lg mb-2 flex items-center justify-center bg-[#070a12]/70 overflow-hidden"><img data-player-skin="' + player + '" data-name="' + s.ign + '" alt="" class="h-24 object-contain" /></div>' +
+            '<div class="w-full h-24 rounded-lg mb-2 flex items-center justify-center bg-[#070a12]/70 overflow-hidden"><img data-player-skin="' + player + '" data-name="' + s.ign + '" alt="" decoding="async" class="h-24 object-contain" /></div>' +
             '<div class="text-xs font-bold text-white truncate">' + esc(s.ign) + '</div>' +
             '<div class="text-[10px] text-[#8f9bb3] truncate">' + esc(s.known ? s.known + ' \u2022 ' + s.tag : s.tag) + '</div></button>' +
-            '<button type="button" data-save-skin="' + s.ign + '" title="' + (saved ? 'Remove from Saved' : 'Save Skin') + '" class="save-skin-btn absolute top-2 right-2 w-6 h-6 rounded-lg border text-[11px] flex items-center justify-center cursor-pointer transition ' + (saved ? 'bg-white/15 border-white/30 text-[#f5b942]' : 'bg-[#0b0f19]/80 border-white/10 text-[#8f9bb3] hover:text-white hover:border-white/25') + '">' + (saved ? '&#9733;' : '&#9734;') + '</button></div>';
-        }).join('');
+            '<button type="button" data-save-skin="' + s.ign + '" title="' + (saved ? 'Remove from Saved' : 'Save Skin') + '" class="save-skin-btn absolute top-2 right-2 w-6 h-6 rounded-lg border text-[11px] flex items-center justify-center cursor-pointer transition ' + (saved ? 'bg-white/15 border-white/30 text-[#f5b942]' : 'bg-[#0b0f19]/80 border-white/10 text-[#8f9bb3] hover:text-white hover:border-white/25') + '">' + (saved ? '&#9733;' : '&#9734;') + '</button></div>' };
+        }), keepNew);
       }
       if (sFooter) {
         sFooter.classList.remove('hidden');
@@ -3020,7 +3184,8 @@
         $('looksLibraryHint').textContent = isOffline ? (visibleSkins.length + ' Offline Skins') : (filteredSkins.length + ' Skins');
       }
     }
-    hydrateSkinThumbs(sGrid);
+    fresh.forEach(hydrateSkinThumbs);
+    sGrid.querySelectorAll('[data-again]').forEach(function (card) { delete card.dataset.again; hydrateSkinThumbs(card); });
 
     var cGrid = $('capePresetGrid');
     if (isSavedMode) {
@@ -3030,16 +3195,16 @@
           '<div class="text-sm font-bold text-white">No Saved Capes Yet</div>' +
           '<p class="text-xs text-[#8f9bb3]">Save a cape in Discover, or upload your own .png.</p></div>';
       } else {
-        cGrid.innerHTML = cList.map(function (c, idx) {
+        syncCards(cGrid, cList.map(function (c, idx) {
           var prev = c.dataUrl ? '' : makeCapePreviewUrl(c.id);
           var on = (activeCapeId === c.id) || !!(acc && c.dataUrl && acc.capeUrl === c.dataUrl);
-          return '<div class="relative group">' +
+          return { key: 'saved ' + c.name + idx, html: '<div class="relative group">' +
             '<button type="button" data-saved-cape-idx="' + idx + '" class="saved-cape-pick-btn w-full p-2.5 rounded-xl border ' + (on ? 'bg-white/[0.09] border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]' : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 hover:bg-white/[0.06]') + ' text-left cursor-pointer transition">' +
             '<div class="w-full h-20 rounded-lg mb-2 flex items-center justify-center bg-[#070a12]/70 overflow-hidden">' +
             (c.dataUrl ? '<div style="width:40px;height:64px;overflow:hidden;position:relative"><img src="' + esc(c.dataUrl) + '" alt="" style="position:absolute;left:-4px;top:-4px;width:256px;height:128px;image-rendering:pixelated" /></div>' : '<img src="' + prev + '" alt="" style="width:40px;height:64px;image-rendering:pixelated" />') +
             '</div><div class="text-xs font-bold text-white truncate pr-5">' + esc(c.name) + '</div><div class="text-[10px] text-[#8f9bb3] truncate">' + esc(c.tag || 'Saved') + '</div></button>' +
-            '<button type="button" data-unsave-cape-idx="' + idx + '" title="Remove from Saved" class="unsave-cape-btn absolute top-2 right-2 w-6 h-6 rounded-lg bg-[#0b0f19]/85 border border-white/15 text-[11px] text-[#8f9bb3] hover:text-white hover:bg-[#e5394f] flex items-center justify-center cursor-pointer transition">&times;</button></div>';
-        }).join('');
+            '<button type="button" data-unsave-cape-idx="' + idx + '" title="Remove from Saved" class="unsave-cape-btn absolute top-2 right-2 w-6 h-6 rounded-lg bg-[#0b0f19]/85 border border-white/15 text-[11px] text-[#8f9bb3] hover:text-white hover:bg-[#ff3348] flex items-center justify-center cursor-pointer transition">&times;</button></div>' };
+        }), keepNew);
       }
     } else {
       var capeQ = (state.capeFilterQuery || '').trim();
@@ -3051,18 +3216,18 @@
       if (!discoverCapes.length) {
         cGrid.innerHTML = '<div class="col-span-full pvp-surface p-6 text-center text-xs text-[#8f9bb3]">No built-in capes matched "' + esc(capeQ) + '". Press Search to look up a player.</div>';
       } else {
-        cGrid.innerHTML = discoverCapes.map(function (c) {
+        syncCards(cGrid, discoverCapes.map(function (c) {
           var on = activeCapeId === c.id;
           var saved = isCapeSaved(c.id);
           var prev = makeCapePreviewUrl(c.id);
-          return '<div class="relative group">' +
+          return { key: c.id, html: '<div class="relative group">' +
             '<button type="button" data-cape="' + c.id + '" class="cape-pick-btn w-full p-2.5 rounded-xl border ' + (on ? 'bg-white/[0.09] border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]' : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 hover:bg-white/[0.06]') + ' text-left cursor-pointer transition">' +
             '<div class="w-full h-20 rounded-lg mb-2 flex items-center justify-center bg-[#070a12]/70 overflow-hidden">' +
             '<img src="' + prev + '" alt="" style="width:40px;height:64px;image-rendering:pixelated" />' +
             '</div><div class="text-xs font-bold text-white truncate">' + esc(c.name) + '</div><div class="text-[10px] text-[#8f9bb3] truncate">' + esc(c.tag) + '</div></button>' +
             '<button type="button" data-save-cape-id="' + esc(c.id) + '" data-save-cape-name="' + esc(c.name) + '" data-save-cape-tag="' + esc(c.tag) + '" title="' + (saved ? 'Remove from Saved' : 'Save Cape') + '" class="save-cape-btn absolute top-2 right-2 w-6 h-6 rounded-lg border text-[11px] flex items-center justify-center cursor-pointer transition ' + (saved ? 'bg-white/15 border-white/30 text-[#f5b942]' : 'bg-[#0b0f19]/80 border-white/10 text-[#8f9bb3] hover:text-white hover:border-white/25') + '">' + (saved ? '&#9733;' : '&#9734;') + '</button>' +
-            '</div>';
-        }).join('');
+            '</div>' };
+        }), keepNew);
       }
       if ($('looksLibraryHint') && isCapesTab) {
         $('looksLibraryHint').textContent = discoverCapes.length + ' Capes';
@@ -3101,16 +3266,18 @@
     var canvas = $('looksSkinCanvas');
     var skinUrl = state.looksSkinPreviewUrl || skinUrlFor(acc, activeSkinId);
     var capeUrl = state.looksCapePreviewUrl || capeUrlFor(acc, activeCapeId);
-    if (canvas) ensureLooksViewer(canvas, skinUrl, capeUrl);
+    if (canvas && looksViewer) ensureLooksViewer(canvas, skinUrl, capeUrl);
+    else if (canvas) afterMotion(function () { if (!looksViewer && state.activeTab === 'looks') ensureLooksViewer(canvas, skinUrl, capeUrl); });
 
-    sGrid.querySelectorAll('.skin-pick-btn').forEach(function (b) {
+    eachNew('.skin-pick-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function () {
+        var acc = getActiveAccount();
         if (!acc) { showToast('Add a Minecraft account first.', true); return; }
         applyPlayerSkin(b.dataset.skinPlayer, b);
       });
     });
-    sGrid.querySelectorAll('.save-skin-btn').forEach(function (b) {
+    eachNew('.save-skin-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -3120,14 +3287,14 @@
         showToast(added ? p.ign + ' saved.' : p.ign + ' removed from Saved.');
       });
     });
-    sGrid.querySelectorAll('.saved-skin-pick-btn').forEach(function (b) {
+    eachNew('.saved-skin-pick-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function () {
         var item = state.savedSkins[Number(b.dataset.savedSkinIdx)];
         if (item) applySavedSkinItem(item, b);
       });
     });
-    sGrid.querySelectorAll('.unsave-skin-btn').forEach(function (b) {
+    eachNew('.unsave-skin-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -3140,9 +3307,10 @@
         }
       });
     });
-    cGrid.querySelectorAll('.cape-pick-btn').forEach(function (b) {
+    eachNew('.cape-pick-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function () {
+        var acc = getActiveAccount();
         if (!acc) { showToast('Add a Minecraft account first.', true); return; }
         clearLooksSearch('cape');
         if (b.dataset.capeCustom) { showToast('Your custom cape is active.'); return; }
@@ -3150,7 +3318,7 @@
         send('setCape', { accountId: acc.id, cape: b.dataset.cape }).catch(function (err) { showToast(err.message, true); });
       });
     });
-    cGrid.querySelectorAll('.save-cape-btn').forEach(function (b) {
+    eachNew('.save-cape-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -3162,9 +3330,10 @@
         showToast(added ? ('Saved ' + name + ' to Saved capes!') : ('Removed ' + name + ' from Saved.'));
       });
     });
-    cGrid.querySelectorAll('.saved-cape-pick-btn').forEach(function (b) {
+    eachNew('.saved-cape-pick-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function () {
+        var acc = getActiveAccount();
         if (!acc) { showToast('Add a Minecraft account first.', true); return; }
         clearLooksSearch('cape');
         var item = state.savedCapes[Number(b.dataset.savedCapeIdx)];
@@ -3177,7 +3346,7 @@
         }
       });
     });
-    cGrid.querySelectorAll('.unsave-cape-btn').forEach(function (b) {
+    eachNew('.unsave-cape-btn', function (b) {
       markBound(b, 'click');
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -3216,15 +3385,15 @@
     grid.innerHTML = state.accounts.map(function (a) {
       return '<div class="pvp-card p-4 border ' + (a.active ? 'border-white/25 bg-white/[0.04] shadow-[0_0_24px_rgba(255,255,255,0.06),inset_0_1px_0_rgba(255,255,255,0.16)]' : 'border-white/[0.09]') + ' flex flex-col justify-between gap-3.5">' +
         '<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-3 min-w-0">' +
-        '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e5394f] to-[#141b2c] flex items-center justify-center font-bold text-white shrink-0">' + accountFace(a) + '</div>' +
+        '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff3348] to-[#141b2c] flex items-center justify-center font-bold text-white shrink-0">' + accountFace(a) + '</div>' +
         '<div class="min-w-0"><div class="text-sm font-bold text-white truncate">' + esc(a.name) + '</div><div class="text-[11px] text-[#8f9bb3]">' + esc(a.type) + '</div></div></div>' +
         (a.googleLinked ? '<span class="px-2 py-0.5 rounded bg-[#2fc96b]/15 text-[#2fc96b] border border-[#2fc96b]/35 text-[10px] font-bold shrink-0">Google Synced</span>' : '<span class="px-2 py-0.5 rounded bg-[#f5b942]/15 text-[#f5b942] text-[10px] font-bold shrink-0">Not Linked</span>') +
         '</div><div class="flex flex-col gap-2">' +
-        '<button data-link-acc="' + esc(a.id) + '" class="link-google-acc-btn w-full py-2 rounded-lg text-xs font-bold cursor-pointer ' + (accountAsk === 'unlink ' + a.id ? 'bg-[#e5394f]/20 text-[#ff6b7d] border border-[#e5394f]/60' : a.googleLinked ? 'btn-emerald' : 'btn-crimson') + '">' +
+        '<button data-link-acc="' + esc(a.id) + '" class="link-google-acc-btn w-full py-2 rounded-lg text-xs font-bold cursor-pointer ' + (accountAsk === 'unlink ' + a.id ? 'bg-[#ff3348]/20 text-[#ff6b7d] border border-[#ff3348]/60' : a.googleLinked ? 'btn-emerald' : 'btn-crimson') + '">' +
         (accountAsk === 'unlink ' + a.id ? 'Click again to Unlink Google?' : a.googleLinked ? '&#10003; Synced to Website (Unlink)' : 'Link with Google (Sync Stats)') + '</button>' +
         '<div class="flex items-center gap-2">' +
         '<button data-select-acc="' + esc(a.id) + '" class="select-acc-btn flex-1 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">' + (a.active ? 'Currently Active' : 'Switch to Account') + '</button>' +
-        '<button data-remove-acc="' + esc(a.id) + '" data-remove-name="' + esc(a.name) + '" title="Remove Account" class="remove-acc-btn px-3 py-2 rounded-lg bg-[#e5394f]/10 hover:bg-[#e5394f] text-[#ff6b7d] hover:text-white border border-[#e5394f]/35 text-xs font-bold transition cursor-pointer shrink-0">' + (accountAsk === 'remove ' + a.id ? 'Confirm?' : 'Remove') + '</button>' +
+        '<button data-remove-acc="' + esc(a.id) + '" data-remove-name="' + esc(a.name) + '" title="Remove Account" class="remove-acc-btn px-3 py-2 rounded-lg bg-[#ff3348]/10 hover:bg-[#ff3348] text-[#ff6b7d] hover:text-white border border-[#ff3348]/35 text-xs font-bold transition cursor-pointer shrink-0">' + (accountAsk === 'remove ' + a.id ? 'Confirm?' : 'Remove') + '</button>' +
         '</div></div></div>';
     }).join('');
 
@@ -3263,6 +3432,62 @@
 
   // ------------------------------------------------------------------ tabs and tour
 
+  // One marker per tab group glides to the tab with the class "active". It also follows when a label or the
+  // window changes size, and then it jumps without the animation.
+  function glideTabs(group) {
+    var line = group.classList.contains('seg-line');
+    var mark = document.createElement('span');
+    var shown = null;
+    mark.className = 'seg-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    group.insertBefore(mark, group.firstChild);
+    var boxes = new Map(), at = null, moving = null;
+    var nav = group.id === 'topNav';
+    function measure() {
+      group.querySelectorAll(':scope > button').forEach(function (tab) {
+        var w = tab.offsetWidth;
+        if (!w) { boxes.delete(tab); return; }
+        var inset = nav ? parseFloat(getComputedStyle(tab).paddingLeft) : 0;
+        boxes.set(tab, {
+          x: tab.offsetLeft + inset, y: tab.offsetTop + (line ? tab.offsetHeight + (nav ? 6 : -1) : 0),
+          w: w - inset * 2, h: line ? 3 : tab.offsetHeight
+        });
+      });
+    }
+    // Uses the measured places: a click must not make the browser lay out the page.
+    function place() {
+      var tab = group.querySelector(':scope > button.active');
+      var to = tab && boxes.get(tab);
+      if (!to) { shown = at = null; mark.style.opacity = '0'; return; }
+      if (at && shown === tab && at.x === to.x && at.y === to.y && at.w === to.w && at.h === to.h) return;
+      var from = shown && shown !== tab ? at : null;
+      if (from && moving && moving.playState === 'running') {
+        var m = new DOMMatrix(getComputedStyle(mark).transform);
+        from = { x: m.e, w: at.w * m.a };
+      }
+      if (moving) { moving.cancel(); moving = null; }
+      var put = 'translate(' + to.x + 'px,' + to.y + 'px)';
+      mark.style.width = to.w + 'px';
+      mark.style.height = to.h + 'px';
+      mark.style.transform = put;
+      mark.style.opacity = '1';
+      if (from) {
+        moving = mark.animate([{ transform: 'translate(' + from.x + 'px,' + to.y + 'px) scaleX(' + from.w / to.w + ')' }, { transform: put + ' scaleX(1)' }],
+          { duration: 320, easing: 'cubic-bezier(0.3, 1.18, 0.4, 1)' });
+      }
+      shown = tab;
+      at = to;
+    }
+    new MutationObserver(function (list) {
+      if (list.some(function (m) { return m.target !== mark; })) place();
+    }).observe(group, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    var sizes = new ResizeObserver(function () { measure(); place(); });
+    sizes.observe(group);
+    group.querySelectorAll(':scope > button').forEach(function (b) { sizes.observe(b); });
+    measure();
+    place();
+  }
+
   function switchTab(tabName, fromTour) {
     if (tabName === 'mods') tabName = 'explore';
     if (tabName === 'customize') { openCustomizeModal(); return; }
@@ -3284,22 +3509,21 @@
     state.activeTab = tabName;
     var mainEl = $('appMain');
     if (mainEl) mainEl.scrollTop = 0;
-    document.querySelectorAll('.tab-view').forEach(function (s) { s.classList.add('hidden'); s.classList.remove('tab-blur-in'); });
     var el = $('tab-' + tabName);
+    document.querySelectorAll('.tab-view').forEach(function (s) { s.classList.toggle('hidden', s !== el); });
     if (el) {
-      el.classList.remove('hidden');
-      void el.offsetWidth;
-      el.classList.add('tab-blur-in');
+      motionEnds = performance.now() + 240;
+      triggerRightPanelAnim(el);
     }
     document.querySelectorAll('.top-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tabName); });
     var modDock = $('modCategoryDock');
     if (modDock) modDock.classList.toggle('hidden', tabName !== 'explore');
     syncViewerRenderPause();
-    if (tabName === 'explore') { renderModrinth(); loadMods(); }
+    if (tabName === 'explore') loadMods();
     if (tabName === 'looks') renderLooks();
     if (tabName === 'accounts') renderAccounts();
     if (tabName === 'play') {
-      renderHomeState();
+      afterMotion(renderHomeState);
       if (!state.lbCache[state.lbFilter]) refreshLeaderboard(state.lbFilter);
     }
     if (!fromTour && state.tourStep >= 0) {
@@ -3468,15 +3692,15 @@
       thumb.classList.remove('hidden');
       removeBtn.classList.remove('hidden');
       $('customBgLabelText').textContent = 'Change Custom Image';
-      if (card) { card.classList.remove('border-[#222c41]'); card.classList.add('border-[#e5394f]'); }
-      if (arena) { arena.classList.remove('border-[#e5394f]'); arena.classList.add('border-[#222c41]'); }
+      if (card) { card.classList.remove('border-[#222c41]'); card.classList.add('border-[#ff3348]'); }
+      if (arena) { arena.classList.remove('border-[#ff3348]'); arena.classList.add('border-[#222c41]'); }
     } else {
       thumb.classList.add('hidden');
       thumb.removeAttribute('src');
       removeBtn.classList.add('hidden');
       $('customBgLabelText').textContent = 'Upload Custom Image';
-      if (card) { card.classList.remove('border-[#e5394f]'); card.classList.add('border-[#222c41]'); }
-      if (arena) { arena.classList.remove('border-[#222c41]'); arena.classList.add('border-[#e5394f]'); }
+      if (card) { card.classList.remove('border-[#ff3348]'); card.classList.add('border-[#222c41]'); }
+      if (arena) { arena.classList.remove('border-[#222c41]'); arena.classList.add('border-[#ff3348]'); }
     }
   }
 
@@ -3692,6 +3916,7 @@
     if (!state.ready) {
       state.ready = true;
       if (window.__pvpTest) window.__pvpTest.ready = true;
+      setTimeout(preparePages, 1500);
       if (!state.settings.tutorialDone && state.accounts.length === 0) {
         setTimeout(function () { if (state.ready && state.tourStep < 0) startInteractiveTour(); }, 600);
       }
@@ -4062,6 +4287,7 @@
     bind('stopGameBtn', 'click', triggerStopGame);
 
     // Right panel tabs + toggles
+    document.querySelectorAll('.seg, .seg-line').forEach(glideTabs);
     bind('rightTabBoard', 'click', function () { if (state.rightTab === 'primary') return; state.rightTab = 'primary'; renderRightPanel(); });
     bind('rightTabFriends', 'click', function () { if (state.rightTab === 'friends') return; state.rightTab = 'friends'; refreshFriends(false); renderRightPanel(); });
     bind('profileBoardToggleBtn', 'click', function () {
@@ -4078,7 +4304,7 @@
       btn.addEventListener('click', function () {
         state.lbFilter = btn.dataset.lb;
         document.querySelectorAll('.lb-seg-btn').forEach(function (b) {
-          b.className = b === btn ? 'lb-seg-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-[#141b2c] text-white cursor-pointer' : 'lb-seg-btn px-2.5 py-1 rounded text-[11px] font-semibold text-[#8f9bb3] hover:text-white cursor-pointer';
+          b.classList.toggle('active', b === btn);
         });
         renderLeaderboard();
         refreshLeaderboard(state.lbFilter);
@@ -4089,7 +4315,7 @@
       btn.addEventListener('click', function () {
         state.friendsTab = btn.dataset.ftab;
         document.querySelectorAll('.fr-seg-btn').forEach(function (b) {
-          b.className = b === btn ? 'fr-seg-btn flex-1 py-1.5 rounded text-xs font-semibold bg-[#141b2c] text-white cursor-pointer' : 'fr-seg-btn flex-1 py-1.5 rounded text-xs font-semibold text-[#8f9bb3] hover:text-white cursor-pointer';
+          b.classList.toggle('active', b === btn);
         });
         renderFriends();
       });
@@ -4283,7 +4509,6 @@
     });
     bind('browseModrinthBtn', 'click', function () {
       state.onlyInstalledMods = false;
-      renderModrinth();
       loadMods();
     });
     bind('filterInstalledBtn', 'click', function () {
@@ -4295,12 +4520,9 @@
       btn.addEventListener('click', function () {
         state.modCategory = btn.dataset.cat;
         document.querySelectorAll('.mod-cat-btn').forEach(function (b) {
-          b.className = b === btn
-            ? 'mod-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.12] text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition flex items-center gap-1.5'
-            : 'mod-cat-btn px-4 py-2 rounded-xl text-xs font-semibold text-[#8f9bb3] hover:text-white hover:bg-white/5 border border-transparent cursor-pointer transition flex items-center gap-1.5';
+          b.classList.toggle('active', b === btn);
         });
         state.modsResults = [];
-        renderModrinth();
         loadMods();
       });
     });
@@ -4677,14 +4899,8 @@
       var isCache = clearDataMode === 'cache';
       if ($('clearCachePanel')) $('clearCachePanel').classList.toggle('hidden', !isCache);
       if ($('clearAllPanel')) $('clearAllPanel').classList.toggle('hidden', isCache);
-      if ($('clearModeCacheBtn')) {
-        $('clearModeCacheBtn').className = 'px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer ' +
-          (isCache ? 'bg-white/[0.12] text-white border border-white/20' : 'text-[#8f9bb3] hover:text-white border border-transparent');
-      }
-      if ($('clearModeAllBtn')) {
-        $('clearModeAllBtn').className = 'px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer ' +
-          (!isCache ? 'bg-[#e5394f]/20 text-white border border-[#e5394f]/45' : 'text-[#8f9bb3] hover:text-white border border-transparent');
-      }
+      if ($('clearModeCacheBtn')) $('clearModeCacheBtn').classList.toggle('active', isCache);
+      if ($('clearModeAllBtn')) $('clearModeAllBtn').classList.toggle('active', !isCache);
       if ($('startClearConfirmBtn')) {
         $('startClearConfirmBtn').textContent = isCache ? 'Continue to Clear Cache' : 'Continue to Delete Selected';
       }

@@ -13,25 +13,21 @@ namespace SprintEngine;
 public sealed class SplashForm : Form
 {
     private const int DesignWidth = 446, DesignHeight = 330, LogoSize = 144, LogoTop = 34;
-    private const double FadeInMs = 160, SwordMs = 420, NameFromMs = 140, NameMs = 460, FullMs = 110, FadeOutMs = 180;
+    private const double FadeInMs = 160, RunMs = 460, NameFromMs = 140, NameMs = 460, FullMs = 110, FadeOutMs = 180;
+    private const double StreakSplit = 0.27; // between the two streaks of the logo
     private const int Blocks = 22, BlockWidth = 8, BlockGap = 2, BlockHeight = 8;
-
-    /// <summary>Flying pixels of the logo: x, y in the 512 px drawing and opacity (same list as branding/make_logo.py).</summary>
-    private static readonly (float X, float Y, float Alpha)[] Trail =
-    {
-        (376, 256, .55f), (400, 280, .35f), (352, 304, .4f), (376, 328, .22f), (328, 352, .25f),
-        (232, 88, .5f), (208, 112, .35f), (184, 88, .22f), (160, 136, .25f), (424, 328, .14f),
-    };
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 15 };
     private readonly bool _animate = AnimationsEnabled();
-    private readonly SolidBrush _trailBrush = new(Color.White), _nameBrush = new(Color.White);
+    private readonly SolidBrush _meterBrush = new(Color.White), _nameBrush = new(Color.White);
     private readonly StringFormat _format = new(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap };
+    private readonly System.Drawing.Imaging.ColorMatrix _fade = new();
+    private readonly System.Drawing.Imaging.ImageAttributes _streakLook = new();
     private Font? _title;
     private float _firstWidth, _secondWidth;
     private Bitmap? _background;
-    private Bitmap? _sword;
+    private Bitmap? _runner, _streaks;
     private volatile bool _closeRequested;
     private volatile string _status = "Starting the engine";
     private double _progress = -1;
@@ -117,7 +113,8 @@ public sealed class SplashForm : Form
             _secondWidth = g.MeasureString("Engine", _title, PointF.Empty, _format).Width;
         }
         _background = DrawBackground();
-        _sword = LoadLayer("splash/sword.png");
+        _runner = LoadLayer("splash/runner.png");
+        _streaks = LoadLayer("splash/streaks.png");
         _clock.Restart();
         _timer.Start();
     }
@@ -145,34 +142,27 @@ public sealed class SplashForm : Form
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
-        if (_background == null || _sword == null)
+        if (_background == null || _runner == null || _streaks == null)
             return;
         g.DrawImageUnscaled(_background, 0, 0);
 
         double now = _animate ? _clock.Elapsed.TotalMilliseconds : 10_000;
         int logo = Px(LogoSize), left = (ClientSize.Width - logo) / 2, top = Px(LogoTop);
-        float unit = logo / 512f;
 
-        // The sword thrusts in from the lower left, then the pixels around it glitter.
-        double t = Math.Min(1, now / SwordMs);
-        double eased = 1 - Math.Pow(1 - t, 4);
-        int shift = (int)Math.Round((1 - eased) * logo * 0.3);
-        using (var tile = RoundedRect(new RectangleF(left, top, logo, logo), logo * 0.22f))
+        // The runner sprints in from the left; the streaks follow and keep flying past while the launcher loads.
+        double t = Math.Min(1, now / RunMs), eased = 1 - Math.Pow(1 - t, 4);
+        int away = (int)Math.Round((1 - eased) * logo * 0.7);
+        for (int i = 0; i < 2; i++)
         {
-            GraphicsState state = g.Save();
-            if (shift > 0)
-                g.SetClip(tile);
-            g.DrawImageUnscaled(_sword, left - shift, top + shift);
-            g.Restore(state);
+            // The picture has the long streak in its upper part and the short one below it.
+            int from = i == 0 ? 0 : (int)Math.Round(logo * StreakSplit), to = i == 0 ? (int)Math.Round(logo * StreakSplit) : logo;
+            double wave = _animate ? Math.Sin(now / 170 + i * 2.2) : 0;
+            _fade.Matrix33 = (float)Math.Clamp(t * t * (0.8 + 0.2 * wave), 0, 1);
+            _streakLook.SetColorMatrix(_fade);
+            var place = new Rectangle(left - away * 2 + (int)Math.Round(wave * logo * 0.03), top + from, logo, to - from);
+            g.DrawImage(_streaks, place, 0, from, logo, to - from, GraphicsUnit.Pixel, _streakLook);
         }
-        for (int i = 0; i < Trail.Length; i++)
-        {
-            (float x, float y, float alpha) = Trail[i];
-            double glitter = _animate ? 0.65 + 0.5 * Math.Sin(now / 260 + i * 1.9) : 1;
-            int a = (int)Math.Clamp(255 * alpha * glitter * t, 0, 255);
-            _trailBrush.Color = Color.FromArgb(a, 255, 255, 255);
-            g.FillRectangle(_trailBrush, left + (int)Math.Round(x * unit), top + (int)Math.Round(y * unit), (int)Math.Round(24 * unit), (int)Math.Round(24 * unit));
-        }
+        g.DrawImageUnscaled(_runner, left - away, top);
 
         DrawName(g, now);
         DrawMeter(g);
@@ -193,7 +183,7 @@ public sealed class SplashForm : Form
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         _nameBrush.Color = Color.FromArgb(alpha, 238, 241, 246);
         g.DrawString("Sprint ", _title, _nameBrush, x - away, Px(194), _format);
-        _nameBrush.Color = Color.FromArgb(alpha, 224, 62, 82);
+        _nameBrush.Color = Color.FromArgb(alpha, 255, 51, 72);
         g.DrawString("Engine", _title, _nameBrush, x + _firstWidth + away, Px(194), _format);
     }
 
@@ -217,9 +207,9 @@ public sealed class SplashForm : Form
             double part = Math.Clamp(lit - i, 0, 1);
             if (part <= 0)
                 continue;
-            Color c = i >= Blocks - 5 ? Color.FromArgb(255, 122, 134) : Color.FromArgb(224, 62, 82);
-            _trailBrush.Color = Color.FromArgb((int)(255 * part), c);
-            g.FillRectangle(_trailBrush, block);
+            Color c = i >= Blocks - 5 ? Color.FromArgb(255, 130, 122) : Color.FromArgb(255, 51, 72);
+            _meterBrush.Color = Color.FromArgb((int)(255 * part), c);
+            g.FillRectangle(_meterBrush, block);
         }
     }
 
@@ -241,7 +231,7 @@ public sealed class SplashForm : Form
     /// <summary>Everything that does not move, drawn once.</summary>
     private Bitmap DrawBackground()
     {
-        int w = ClientSize.Width, h = ClientSize.Height, logo = Px(LogoSize);
+        int w = ClientSize.Width, h = ClientSize.Height;
         var bitmap = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
         using Graphics g = Graphics.FromImage(bitmap);
         g.Clear(BackColor);
@@ -249,11 +239,9 @@ public sealed class SplashForm : Form
         using (var glow = new GraphicsPath())
         {
             glow.AddEllipse(w * 0.5f - w * 0.6f, h * 0.32f - w * 0.6f, w * 1.2f, w * 1.2f);
-            using var brush = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(52, 19, 29), SurroundColors = new[] { BackColor } };
+            using var brush = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(28, 17, 22), SurroundColors = new[] { BackColor } };
             g.FillPath(brush, glow);
         }
-        using (Bitmap tile = LoadLayer("splash/tile.png"))
-            g.DrawImageUnscaled(tile, (w - logo) / 2, Px(LogoTop));
         return bitmap;
     }
 
@@ -273,18 +261,6 @@ public sealed class SplashForm : Form
 
     private int Px(double design) => (int)Math.Round(design * DeviceDpi / 96.0);
 
-    private static GraphicsPath RoundedRect(RectangleF r, float radius)
-    {
-        float d = radius * 2;
-        var path = new GraphicsPath();
-        path.AddArc(r.Left, r.Top, d, d, 180, 90);
-        path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
-        path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-        path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
-        path.CloseFigure();
-        return path;
-    }
-
     /// <summary>Windows Settings > Accessibility > Visual effects > Animation effects.</summary>
     private static bool AnimationsEnabled()
     {
@@ -300,13 +276,15 @@ public sealed class SplashForm : Form
         if (disposing)
         {
             _timer.Dispose();
-            _trailBrush.Dispose();
+            _meterBrush.Dispose();
             _nameBrush.Dispose();
             _title?.Dispose();
             _small?.Dispose();
             _format.Dispose();
             _background?.Dispose();
-            _sword?.Dispose();
+            _runner?.Dispose();
+            _streaks?.Dispose();
+            _streakLook.Dispose();
         }
         base.Dispose(disposing);
     }
