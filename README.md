@@ -29,7 +29,7 @@ Every release is built by [GitHub Actions](.github/workflows/build-pc.yml) from 
 `SHA256SUMS.txt` lets you check your download:
 
 ```powershell
-Get-FileHash .\SprintEngine-Setup-2.1.2.exe
+Get-FileHash .\SprintEngine-Setup-2.1.3.exe
 ```
 
 **To uninstall,** use *Windows Settings > Apps > Sprint Engine*, or *Settings > Uninstall Launcher* in the launcher.
