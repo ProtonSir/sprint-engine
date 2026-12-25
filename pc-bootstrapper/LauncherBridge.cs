@@ -36,6 +36,8 @@ public sealed class LauncherBridge : IDisposable
     private CancellationTokenSource? _updateDownload;
     private (UpdateInfo Info, string File)? _readyUpdate;
     private bool _updateLoop;
+    private readonly SemaphoreSlim _thumbs = new(3);
+    private string _crashFile = "";
 
     public AccountManager Accounts => _accounts;
     public LauncherConfig Config => _config;
@@ -65,6 +67,8 @@ public sealed class LauncherBridge : IDisposable
         _google.Completed += OnGoogleCompleted;
         Log.Info("Game data folder: " + AppPaths.GameDir);
         Log.Info("Accounts: " + _accounts.List().Count + ", active: " + (_accounts.Active?.Name ?? "none"));
+
+        CountPlayTime(LastGameLogUtc());
 
         if (_config.LastPackSyncUtc > 0)
             _lastPackSyncUtc = DateTimeOffset.FromUnixTimeSeconds(_config.LastPackSyncUtc);
@@ -248,6 +252,49 @@ public sealed class LauncherBridge : IDisposable
                 _modrinth.Remove(GetString(d, "projectId"));
                 return await ModsListAsync(GetString(d, "query"), GetString(d, "category"));
 
+            case "modToggle":
+                NoGameRunning();
+                GameFiles.SetEnabled(GetString(d, "id"), GetBool(d, "on", true));
+                return new { extra = AddedModEntries() };
+
+            case "modRemoveOwn":
+                NoGameRunning();
+                GameFiles.RemoveOwnFile(GetString(d, "id"));
+                return new { extra = AddedModEntries() };
+
+            case "screenshots":
+                return GameFiles.Screenshots();
+
+            case "screenshotThumb":
+                await _thumbs.WaitAsync();
+                try { return new { dataUrl = await Task.Run(() => GameFiles.Thumbnail(GetString(d, "name"))) }; }
+                finally { _thumbs.Release(); }
+
+            case "screenshotCopy":
+            {
+                string name = GetString(d, "name");
+                _form.Invoke(() => GameFiles.CopyScreenshot(name));
+                return new { ok = true };
+            }
+
+            case "screenshotShow":
+                GameFiles.ShowScreenshot(GetString(d, "name"));
+                return new { ok = true };
+
+            case "screenshotDelete":
+                GameFiles.DeleteScreenshot(GetString(d, "name"));
+                return GameFiles.Screenshots();
+
+            case "openFolder":
+                GameFiles.OpenFolder(GetString(d, "folder"));
+                return new { ok = true };
+
+            case "openCrashReport":
+                if (!File.Exists(_crashFile))
+                    throw new InvalidOperationException("The report is not there anymore.");
+                Process.Start("notepad.exe", "\"" + _crashFile + "\"").Dispose();
+                return new { ok = true };
+
             case "setSetting":
                 return ApplySetting(GetString(d, "key"), d);
 
@@ -397,6 +444,7 @@ public sealed class LauncherBridge : IDisposable
         return new
         {
             packName = PackName(managed),
+            playSeconds = _config.PlaySeconds,
             packVersion = string.IsNullOrWhiteSpace(_config.InstalledPackVersion) ? "7.5.8" : _config.InstalledPackVersion,
             mcVersion = string.IsNullOrWhiteSpace(_config.InstalledMcVersion) ? "1.21.11" : _config.InstalledMcVersion,
             fabricVersion = string.IsNullOrWhiteSpace(_config.InstalledFabricVersion) ? "0.20.1" : _config.InstalledFabricVersion,
@@ -843,9 +891,47 @@ public sealed class LauncherBridge : IDisposable
         return new { cancelled };
     }
 
+    private void NoGameRunning()
+    {
+        if (GameIsRunning)
+            throw new InvalidOperationException("Close Minecraft first.");
+    }
+
+    private static DateTime LastGameLogUtc() => File.GetLastWriteTimeUtc(Path.Combine(AppPaths.GameDir, "logs", "latest.log"));
+
+    /// <summary>Adds the game that just ended. If the launcher closed before it, the game's log says when that was.</summary>
+    private void CountPlayTime(DateTime endedUtc)
+    {
+        if (_config.GameStartedUtc <= 0)
+            return;
+        long seconds = new DateTimeOffset(endedUtc).ToUnixTimeSeconds() - _config.GameStartedUtc;
+        if (seconds is > 0 and < 48 * 3600)
+            _config.PlaySeconds += seconds;
+        _config.GameStartedUtc = 0;
+        ConfigStore.Save(_config);
+    }
+
+    private CrashInfo? ReadCrash(DateTime startedUtc)
+    {
+        try
+        {
+            CrashInfo? crash = CrashReader.Read(AppPaths.GameDir, startedUtc,
+                GameFiles.AddedMods(ManagedFilesStore.Load(), ExtraModsStore.Load()).Where(m => m.Enabled).ToList());
+            _crashFile = crash?.File ?? "";
+            if (crash != null) Log.Info($"Crash: {crash.Reason} mod={crash.ModId} file={Path.GetFileName(crash.File)}");
+            return crash;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("The crash could not be read: " + ex.Message);
+            return null;
+        }
+    }
+
     private async Task WatchGameAsync(Process process, int launchingDelayMs)
     {
         bool windowReady = false;
+        DateTime startedUtc = DateTime.UtcNow;
         try
         {
             if (IsSelfTest)
@@ -878,6 +964,8 @@ public sealed class LauncherBridge : IDisposable
             if (!process.HasExited)
             {
                 _phase = "running";
+                _config.GameStartedUtc = new DateTimeOffset(startedUtc).ToUnixTimeSeconds();
+                ConfigStore.Save(_config);
                 Log.Info("Game phase: Running (window visible). PID=" + process.Id);
                 SendEvent("gamePhase", new { phase = "running", pid = process.Id });
                 if (!IsSelfTest)
@@ -905,8 +993,18 @@ public sealed class LauncherBridge : IDisposable
                 _phase = "idle";
             }
             Log.Info($"Game process exited. PID={process.Id} exitCode={code} stoppedByUser={wasStopped}");
-            _recheckGame = code != 0 && !wasStopped && !windowReady && !IsSelfTest;
-            SendEvent("gameExited", new { pid = process.Id, exitCode = code, stopped = wasStopped, noWindow = _recheckGame });
+            CountPlayTime(DateTime.UtcNow);
+            CrashInfo? crash = code != 0 && !wasStopped && !IsSelfTest ? ReadCrash(startedUtc) : null;
+            _recheckGame = code != 0 && !wasStopped && !windowReady && crash == null && !IsSelfTest;
+            SendEvent("gameExited", new
+            {
+                pid = process.Id,
+                exitCode = code,
+                stopped = wasStopped,
+                noWindow = _recheckGame,
+                playSeconds = _config.PlaySeconds,
+                crash = crash == null ? null : new { reason = crash.Reason, detail = crash.Detail, modId = crash.ModId, modName = crash.ModName },
+            });
             _ = Task.Run(async () =>
             {
                 try { await CheckLauncherUpdateAsync(); }
@@ -1277,25 +1375,47 @@ public sealed class LauncherBridge : IDisposable
         return new
         {
             core = CoreModEntries(managed).ToList(),
-            extra = extra.Select(e => new
-            {
-                id = e.ProjectId,
-                projectId = e.ProjectId,
-                name = e.Title,
-                author = "Modrinth",
-                cat = e.Category,
-                downloads = "",
-                installed = true,
-                core = false,
-                desc = "Installed from Modrinth (" + e.Path + ").",
-                icon = _modrinth.GetCachedIcon(e.ProjectId),
-            }).ToList(),
+            extra = AddedModEntries(),
             results,
             totalHits = page?.TotalHits ?? results.Count,
             offset,
             hasMore = page?.HasMore ?? false,
             searchError,
         };
+    }
+
+    /// <summary>Everything that is not part of the pack: from Modrinth, or a mod file the player put into the folder.</summary>
+    private List<object> AddedModEntries()
+    {
+        List<ExtraModRecord> extras = ExtraModsStore.Load();
+        List<LocalMod> files = GameFiles.AddedMods(ManagedFilesStore.Load(), extras);
+        return files.Select(m => (object)new
+        {
+            id = m.Id,
+            projectId = m.FromModrinth ? m.Id : "",
+            name = m.Name,
+            author = m.FromModrinth ? "Modrinth" : "Your file",
+            cat = "mods",
+            downloads = "",
+            installed = true,
+            core = false,
+            own = !m.FromModrinth,
+            enabled = m.Enabled,
+            desc = m.Description.Length > 0 ? m.Description : m.FileName,
+            icon = m.FromModrinth && _modrinth.GetCachedIcon(m.Id) is { Length: > 0 } icon ? icon : m.Icon,
+        }).Concat(extras.Where(e => !files.Any(f => f.Id == e.ProjectId)).Select(e => (object)new
+        {
+            id = e.ProjectId,
+            projectId = e.ProjectId,
+            name = e.Title,
+            author = "Modrinth",
+            cat = e.Category,
+            downloads = "",
+            installed = true,
+            core = false,
+            desc = Path.GetFileName(e.Path),
+            icon = _modrinth.GetCachedIcon(e.ProjectId),
+        })).ToList();
     }
 
     private async Task<object> ModrinthDetailsAsync(string projectId)

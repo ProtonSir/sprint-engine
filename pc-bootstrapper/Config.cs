@@ -51,6 +51,13 @@ public sealed class LauncherConfig
     [JsonPropertyName("preferred_browser")]
     public string PreferredBrowser { get; set; } = "chrome";
 
+    [JsonPropertyName("play_seconds")]
+    public long PlaySeconds { get; set; }
+
+    /// <summary>When the running game started (Unix time). Still there at the next start if the launcher closed before the game.</summary>
+    [JsonPropertyName("game_started_utc")]
+    public long GameStartedUtc { get; set; }
+
     [JsonPropertyName("game_dir")]
     public string GameDir { get; set; } = "";
 

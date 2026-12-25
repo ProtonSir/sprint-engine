@@ -102,7 +102,13 @@
   }
 
   function formatTimer(sec) {
-    return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    var h = Math.floor(sec / 3600);
+    return (h ? h + ':' : '') + String(Math.floor(sec / 60) % 60).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }
+
+  function playTimeText(sec) {
+    if (!(sec >= 60)) return '';
+    return ' &bull; ' + (sec < 3600 ? Math.floor(sec / 60) + ' min' : Math.floor(sec / 3600) + ' h') + ' played';
   }
 
   function showToast(msg, isError) {
@@ -218,7 +224,7 @@
     { ign: '1PSD1', tag: 'Indian', uuid: '637ecbe711ce4d8689c0103d64a3d691', known: 'PSD1', kw: '1psd1 psd1 lifesteal pvp india' },
     { ign: 'ezio18rip', tag: 'Indian', uuid: '1cffb40cbd344908bd4d12148e2be10c', kw: 'ezio himlands india' },
     { ign: 'NotStevee', tag: 'Indian', uuid: 'df08df68b47b4b799ca5461b410de5e1', kw: 'not stevee pvp india' },
-    { ign: 'notrexy', tag: 'Indian', uuid: '215743c03b294f88912d49f759a00265', kw: 'not rexy pvp india' }
+    { ign: 'NotRexy_', tag: 'Indian', uuid: '071469b570ad43cb9c3e95342b8ba17c', known: 'NotRexy', kw: 'not rexy pvp india' }
   ];
 
   // Real cape library: every cape is drawn as pixel art (64x32 texture + 10x16 preview).
@@ -1475,7 +1481,7 @@
     var verSpan = document.querySelector('#heroStage h1 + span');
     if (verSpan) verSpan.textContent = 'v' + state.packVersion;
     var heroSub = document.querySelector('#heroStage h1') ? document.querySelector('#heroStage h1').parentElement.parentElement.querySelector('p') : null;
-    if (heroSub) heroSub.innerHTML = 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion);
+    if (heroSub) heroSub.innerHTML = 'Minecraft ' + esc(state.mcVersion) + ' &bull; Fabric ' + esc(state.fabricVersion) + playTimeText(state.playSeconds);
     var packTitle = document.querySelector('#packInstallModal h3');
     if (packTitle) packTitle.textContent = 'Installing ' + state.packName + ' v' + state.packVersion;
     if ($('packNameHero')) $('packNameHero').textContent = state.packName;
@@ -2072,8 +2078,32 @@
     updateModDetailProgress();
   }
 
+  function findAddedMod(id) {
+    return (state.modsExtra || []).filter(function (m) { return m.id === id; })[0] || null;
+  }
+
+  function applyAddedMods(res) {
+    state.modsExtra = res.extra || [];
+    state.mods = [].concat(state.modsCore, state.modsExtra, state.modsResults);
+    renderModrinth();
+  }
+
+  function switchMod(id, on, name) {
+    return send('modToggle', { id: id, on: on }).then(function (res) {
+      applyAddedMods(res);
+      showToast((name || 'Mod') + (on ? ' is on.' : ' is off.'));
+    }).catch(function (err) { showToast(err.message, true); throw err; });
+  }
+
   function installOrRemoveMod(mod) {
     if (!mod || mod.core) return;
+    if (mod.own) {
+      send('modRemoveOwn', { id: mod.id }).then(function (res) {
+        applyAddedMods(res);
+        showToast(mod.name + ' is in the Recycle Bin.');
+      }).catch(function (err) { showToast(err.message, true); });
+      return;
+    }
     var pid = mod.projectId || mod.id;
     if (!pid || state.modBusy[pid]) return;
     var isRemoving = !!mod.installed;
@@ -2381,7 +2411,7 @@
     updateModsModeUI();
     renderModInstallBanner();
 
-    var installedAll = [].concat(state.modsCore || [], state.modsExtra || []);
+    var installedAll = [].concat(state.modsExtra || [], state.modsCore || []);
     var installedInCat = installedAll.filter(function (m) {
       return (m.cat || 'mods') === state.modCategory;
     });
@@ -2439,14 +2469,15 @@
           '<span class="w-3 h-3 rounded-full border-2 border-[#e5394f] border-t-transparent animate-spin inline-block"></span>' + esc(pctTxt) + '</button>';
       } else if (m.installed) {
         actionHtml = '<div class="flex items-center gap-2.5">' +
-          '<span class="text-xs font-semibold text-[#2fc96b]">&#10003; Installed</span>' +
+          (m.enabled === undefined ? '<span class="text-xs font-semibold text-[#2fc96b]">&#10003; Installed</span>' :
+          '<button data-switch-mod="' + esc(m.id) + '" data-on="' + m.enabled + '" title="' + (m.enabled ? 'On' : 'Off') + '" class="switch-mod-btn w-10 h-5 rounded-full p-0.5 transition cursor-pointer ' + (m.enabled ? 'bg-[#2fc96b]' : 'bg-[#222c41]') + '"><span class="block w-4 h-4 rounded-full bg-white transition' + (m.enabled ? ' translate-x-5' : '') + '"></span></button>') +
           '<button data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#e5394f]/15 hover:bg-[#e5394f] text-[#ff6b7d] hover:text-white border border-[#e5394f]/40 cursor-pointer transition">Remove</button>' +
           '</div>';
       } else {
         actionHtml = '<button data-mod-id="' + esc(m.id) + '" class="toggle-mod-btn px-4 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition btn-crimson">Install</button>';
       }
-      return '<div data-card-mod-id="' + esc(m.id) + '" class="mod-card pvp-card p-4 flex flex-col justify-between gap-3 hover:border-[#3a4b6e] hover:-translate-y-0.5 transition duration-200 cursor-pointer">' +
-        '<div class="flex items-start gap-3.5">' +
+      return '<div data-card-mod-id="' + esc(m.id) + '" class="mod-card pvp-card p-4 flex flex-col justify-between gap-3 hover:border-[#3a4b6e] transition duration-200 ' + (m.own ? '' : 'hover:-translate-y-0.5 cursor-pointer') + '">' +
+        '<div class="flex items-start gap-3.5' + (m.enabled === false ? ' opacity-50' : '') + '">' +
         '<img src="' + iconSrc + '" data-fallback="' + fallbackIcon + '" alt="" class="w-12 h-12 rounded-xl object-cover bg-[#101624] border border-white/10 shrink-0" />' +
         '<div class="min-w-0 flex-1">' +
         '<div class="flex items-center justify-between gap-1.5">' +
@@ -2456,7 +2487,7 @@
         '<div class="text-xs text-[#8f9bb3] mt-0.5 truncate">' + (m.downloads ? ('&#8595; ' + esc(m.downloads) + ' &bull; ') : '') + esc(m.author || 'Modrinth') + ' &bull; ' + catTag + '</div>' +
         '<p class="text-xs text-[#98a6c0] mt-1.5 line-clamp-2 leading-relaxed">' + esc(m.desc || '') + '</p>' +
         '</div></div>' +
-        '<div class="flex items-center justify-between pt-2.5 border-t border-white/[0.08]"><span class="text-xs text-[#2fc96b] font-medium">&#10003; Modrinth Verified</span>' +
+        '<div class="flex items-center justify-between pt-2.5 border-t border-white/[0.08]">' + (m.own ? '<span></span>' : '<span class="text-xs text-[#2fc96b] font-medium">&#10003; Modrinth Verified</span>') +
         actionHtml + '</div></div>';
     }).join('');
 
@@ -2464,7 +2495,16 @@
     grid.querySelectorAll('.mod-card').forEach(function (card) {
       card.addEventListener('click', function () {
         var mod = findModById(card.dataset.cardModId);
-        if (mod) openModDetailModal(mod);
+        if (mod && !mod.own) openModDetailModal(mod);
+      });
+    });
+    grid.querySelectorAll('.switch-mod-btn').forEach(function (btn) {
+      markBound(btn, 'click');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        btn.disabled = true;
+        var mod = findAddedMod(btn.dataset.switchMod);
+        switchMod(btn.dataset.switchMod, btn.dataset.on !== 'true', mod && mod.name).catch(function () { btn.disabled = false; });
       });
     });
     grid.querySelectorAll('.toggle-mod-btn').forEach(function (btn) {
@@ -3506,6 +3546,96 @@
     renderHomeState();
   }
 
+  // ------------------------------------------------------------------ crash
+
+  var crash = null;
+  function openCrashModal(c) {
+    crash = c;
+    $('crashReason').textContent = c.reason;
+    $('crashDetail').textContent = c.detail || '';
+    $('crashDetail').classList.toggle('hidden', !c.detail);
+    var memory = /Settings/.test(c.reason);
+    $('crashFixBtn').classList.toggle('hidden', !c.modId && !memory);
+    $('crashFixBtn').textContent = c.modId ? 'Turn off ' + c.modName : 'Open Settings';
+    $('crashModal').classList.remove('hidden');
+  }
+
+  function closeCrashModal() { $('crashModal').classList.add('hidden'); }
+
+  // ------------------------------------------------------------------ screenshots
+
+  var SHOT_ICONS = {
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    show: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    del: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
+  };
+  var shotThumbs = {}, shotWatcher = null;
+
+  function openShots() {
+    $('shotsModal').classList.remove('hidden');
+    send('screenshots').then(renderShots).catch(function (err) { showToast(err.message, true); });
+  }
+
+  function closeShots() {
+    $('shotsModal').classList.add('hidden');
+    if (shotWatcher) shotWatcher.disconnect();
+    $('shotsGrid').innerHTML = '';
+  }
+
+  function shotButton(what, title) {
+    return '<button data-shot-do="' + what + '" title="' + title + '" class="w-8 h-8 rounded-lg bg-[#070a12]/80 border border-white/15 text-[#c9d2e3] hover:text-white flex items-center justify-center cursor-pointer">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + SHOT_ICONS[what] + '</svg></button>';
+  }
+
+  function renderShots(res) {
+    var items = res.items || [], grid = $('shotsGrid');
+    $('shotsCount').textContent = items.length || '';
+    if (!items.length) {
+      grid.innerHTML = '<div class="col-span-full p-10 text-center text-xs text-[#8f9bb3]">No screenshots yet. Press F2 in the game.</div>';
+      return;
+    }
+    var big = items.map(function (s) {
+      return { url: 'https://screenshots.sprintengine.example/' + encodeURIComponent(s.name) + '?v=' + s.time, caption: new Date(s.time).toLocaleString() };
+    });
+    grid.innerHTML = items.map(function (s, i) {
+      return '<div data-shot="' + i + '" class="group relative aspect-video rounded-xl overflow-hidden bg-[#101624] border border-white/10 hover:border-white/30 transition cursor-pointer">' +
+        '<img alt="" class="w-full h-full object-cover"' + (shotThumbs[s.name + s.time] ? ' src="' + shotThumbs[s.name + s.time] + '"' : '') + ' />' +
+        '<div class="absolute top-2 right-2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition">' + shotButton('copy', 'Copy') + shotButton('show', 'Show in folder') + shotButton('del', 'Move to Recycle Bin') + '</div>' +
+        '<div class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-[11px] text-white bg-[#070a12]/70">' + esc(big[i].caption) + '</div></div>';
+    }).join('');
+
+    if (shotWatcher) shotWatcher.disconnect();
+    shotWatcher = new IntersectionObserver(function (seen) {
+      seen.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        shotWatcher.unobserve(e.target);
+        var s = items[e.target.dataset.shot], key = s.name + s.time;
+        if (shotThumbs[key]) return;
+        send('screenshotThumb', { name: s.name }).then(function (r) {
+          shotThumbs[key] = r.dataUrl;
+          e.target.querySelector('img').src = r.dataUrl;
+        }).catch(function () { });
+      });
+    }, { root: grid, rootMargin: '300px' });
+
+    grid.querySelectorAll('[data-shot]').forEach(function (tile) {
+      shotWatcher.observe(tile);
+      var i = Number(tile.dataset.shot), name = items[i].name;
+      tile.addEventListener('click', function () { openModLightbox(big[i].url, big[i].caption, big, i); });
+      tile.querySelectorAll('[data-shot-do]').forEach(function (b) {
+        markBound(b, 'click');
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var what = b.dataset.shotDo;
+          send({ copy: 'screenshotCopy', show: 'screenshotShow', del: 'screenshotDelete' }[what], { name: name }).then(function (r) {
+            if (what === 'copy') showToast('Copied.');
+            if (what === 'del') { renderShots(r); showToast('Moved to the Recycle Bin.'); }
+          }).catch(function (err) { showToast(err.message, true); });
+        });
+      });
+    });
+  }
+
   // ------------------------------------------------------------------ bridge events
 
   function applyState(s) {
@@ -3522,6 +3652,7 @@
     state.mcVersion = s.mcVersion || state.mcVersion;
     state.fabricVersion = s.fabricVersion || state.fabricVersion;
     state.gameDir = s.gameDir || state.gameDir;
+    state.playSeconds = s.playSeconds || 0;
     state.accounts = Array.isArray(s.accounts) ? s.accounts : [];
     state.settings = Object.assign({}, state.settings, s.settings || {});
     if (Array.isArray(s.mods) && !state.modsCore.length) state.modsCore = s.mods.filter(function (m) { return m.core; });
@@ -3732,8 +3863,10 @@
       case 'gameExited':
         hideLaunchProgress();
         state.phase = data.stopped ? 'stopped' : 'idle';
+        state.playSeconds = data.playSeconds || state.playSeconds;
         if (!data.stopped) {
-          if (data.noWindow) showToast('Minecraft could not start. Press Play to check the game files and try again.', true);
+          if (data.crash) openCrashModal(data.crash);
+          else if (data.noWindow) showToast('Minecraft could not start. Press Play to check the game files and try again.', true);
           else if (data.exitCode && data.exitCode !== 0) showToast('Minecraft closed with exit code ' + data.exitCode + '.', true);
           else showToast('Minecraft closed.');
         }
@@ -4037,6 +4170,28 @@
     });
     bind('quickModsBtn', 'click', function () { switchTab('mods'); });
     bind('quickLooksBtn', 'click', function () { switchTab('looks'); });
+    bind('quickShotsBtn', 'click', openShots);
+    bind('closeShotsBtn', 'click', closeShots);
+    bind('shotsModal', 'click', function (e) { if (e.target === $('shotsModal')) closeShots(); });
+    bind('crashCloseBtn', 'click', closeCrashModal);
+    bind('crashReportBtn', 'click', function () {
+      send('openCrashReport').catch(function (err) { showToast(err.message, true); });
+    });
+    bind('crashFixBtn', 'click', function () {
+      closeCrashModal();
+      if (crash.modId) switchMod(crash.modId, false, crash.modName).catch(function () { });
+      else switchTab('settings');
+    });
+    function openFolder(folder) {
+      send('openFolder', { folder: folder }).catch(function (err) { showToast(err.message, true); });
+    }
+    document.querySelectorAll('.open-folder-btn').forEach(function (b) {
+      markBound(b, 'click');
+      b.addEventListener('click', function () { openFolder(b.dataset.folder); });
+    });
+    bind('openModsFolderBtn', 'click', function () {
+      openFolder({ resourcepacks: 'resourcepacks', shaders: 'shaderpacks' }[state.modCategory] || 'mods');
+    });
     document.querySelectorAll('.color-theme-card').forEach(function (c) {
       markBound(c, 'click');
       c.addEventListener('click', function () {
@@ -4200,7 +4355,7 @@
     document.addEventListener('keydown', function (e) {
       var lb = $('modGalleryLightbox');
       if (!lb || lb.classList.contains('hidden')) return;
-      if (e.key === 'Escape') closeModLightbox();
+      if (e.key === 'Escape') { closeModLightbox(); e.stopImmediatePropagation(); }
       else if (e.key === 'ArrowLeft') showLightboxIndex(lbState.index - 1);
       else if (e.key === 'ArrowRight') showLightboxIndex(lbState.index + 1);
       else if (e.key === '+' || e.key === '=') setLightboxZoom(lbState.scale + 0.5);
@@ -4660,6 +4815,8 @@
         var m = $(mid);
         if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
       });
+      if (!$('shotsModal').classList.contains('hidden')) closeShots();
+      closeCrashModal();
       if ($('clearDataModal') && !$('clearDataModal').classList.contains('hidden')) closeClearDataModal();
       if ($('customizeModal') && !$('customizeModal').classList.contains('hidden')) closeCustomizeModal();
       if (!$('googleLinkModal').classList.contains('hidden')) closeGoogleModal();

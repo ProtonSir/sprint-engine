@@ -18,6 +18,13 @@ public static class DiagnosticsService
         if (File.Exists(AppPaths.LogPath))
             AddText(zip, "logs/bootstrapper.log", Redact(File.ReadAllText(AppPaths.LogPath), config, accounts));
 
+        string gameLog = Path.Combine(AppPaths.GameDir, "logs", "latest.log");
+        if (File.Exists(gameLog))
+            AddText(zip, "logs/minecraft.log", Redact(NoChat(ReadShared(gameLog)), config, accounts));
+        var crashDir = new DirectoryInfo(Path.Combine(AppPaths.GameDir, "crash-reports"));
+        if (crashDir.Exists && crashDir.EnumerateFiles("*.txt").MaxBy(f => f.LastWriteTimeUtc) is { } crash)
+            AddText(zip, "logs/last-crash.txt", Redact(ReadShared(crash.FullName), config, accounts));
+
         // Redacted config: drop user names, e-mails and tokens.
         var redactedConfig = new Dictionary<string, object?>
         {
@@ -89,13 +96,26 @@ public static class DiagnosticsService
         return zipPath;
     }
 
+    private static string NoChat(string log) => string.Join('\n', log.Split('\n').Where(l => !l.Contains("[CHAT]", StringComparison.Ordinal)));
+
+    /// <summary>The game can still be writing to its log.</summary>
+    private static string ReadShared(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
     private static string Redact(string text, LauncherConfig config, AccountManager accounts)
     {
         foreach (Account a in accounts.List())
         {
             if (!string.IsNullOrWhiteSpace(a.Name) && a.Name.Length >= 3)
                 text = text.Replace(a.Name, "REDACTED", StringComparison.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(a.Uuid))
+                text = text.Replace(a.Uuid, "REDACTED", StringComparison.OrdinalIgnoreCase);
         }
+        text = Regex.Replace(text, @"(?i)([\\/]Users[\\/]+)[^\\/\s""]+", "$1REDACTED");
         text = Regex.Replace(text, @"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "REDACTED");
         text = Regex.Replace(text, @"(?i)(authorization|token|password|secret)\s*[:=]\s*\S+", "$1=REDACTED");
         return text;

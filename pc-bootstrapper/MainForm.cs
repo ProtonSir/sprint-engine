@@ -11,6 +11,7 @@ public sealed class MainForm : Form
     private const string AppHost = "sprintengine.example";
     private const string OldAppHost = "pvppractice.local"; // until 2.0.2
     private const string FilesHost = "userfiles.sprintengine.example";
+    private const string ScreenshotsHost = "screenshots.sprintengine.example";
 
     private readonly CliOptions _options;
     private readonly WebView2 _web = new();
@@ -279,6 +280,7 @@ public sealed class MainForm : Form
             File.WriteAllText(movedMark, "");
 
             _bridge = new LauncherBridge(_options, this);
+            core.SetVirtualHostNameToFolderMapping(ScreenshotsHost, GameFiles.ScreenshotsDir, CoreWebView2HostResourceAccessKind.DenyCors);
 
             core.WebMessageReceived += (_, e) =>
             {

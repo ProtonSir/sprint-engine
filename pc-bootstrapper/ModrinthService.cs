@@ -465,6 +465,8 @@ public sealed class ModrinthService
         };
 
         List<ExtraModRecord> all = ExtraModsStore.Load();
+        foreach (ExtraModRecord old in all.Where(r => r.ProjectId == projectId && r.Path != relative))
+            DeleteFileQuietly(Path.Combine(AppPaths.GameDir, old.Path.Replace('/', Path.DirectorySeparatorChar)));
         all.RemoveAll(r => r.ProjectId == projectId);
         all.Add(record);
         ExtraModsStore.Save(all);

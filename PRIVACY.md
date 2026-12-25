@@ -10,8 +10,9 @@ your logs or a list of your programs to anyone.
 Settings, accounts and logs are saved in %AppData%\PvPPractice. The game is in the PvPPracticeData folder.
 (Both folders keep the launcher's old name, PvP Practice.)
 Sign-in data for Microsoft and for the PvP Practice website is saved there too, only so you stay signed in.
-"Create report" in Settings only makes a zip file on your PC. Nothing is uploaded. Your accounts'
-player names, e-mail addresses and sign-ins are taken out of it, but it can still show other things, like folder names.
+"Create report" in Settings only makes a zip file on your PC, with the logs of the launcher and of the last game. Nothing
+is uploaded. Your accounts' player names, e-mail addresses and sign-ins and the game's chat are taken out of it, but it
+can still show other things, like folder names, other players' names or the servers you joined.
 Look at it before you share it.
 
 ## What the launcher connects to

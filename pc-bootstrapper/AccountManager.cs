@@ -119,17 +119,18 @@ public sealed class AccountManager
         }
     }
 
-    /// <summary>A skin saved by launcher 2.0.2 or older: find out how wide its arms are, and store it the way the game shows it.</summary>
+    /// <summary>A skin saved by an older launcher: find out how wide its arms are, and store it the way the game shows it.</summary>
     private static void UpgradeSkin(Account a)
     {
-        if (a.Skin != "custom" || a.SkinSlim != null || string.IsNullOrWhiteSpace(a.SkinPath)) return;
+        if (a.Skin != "custom" || a.SkinSlim == true || string.IsNullOrWhiteSpace(a.SkinPath)) return;
         string file = Path.Combine(AppPaths.UserFilesDir, a.SkinPath.Split('?')[0].Replace('/', Path.DirectorySeparatorChar));
         try
         {
             if (!File.Exists(file)) return;
             byte[] png = File.ReadAllBytes(file);
-            a.SkinSlim = SkinImage.LooksSlim(png);
-            File.WriteAllBytes(file, SkinImage.Normalize(png));
+            bool slim = SkinImage.LooksSlim(png);
+            if (a.SkinSlim == null || slim) File.WriteAllBytes(file, SkinImage.Normalize(png));
+            a.SkinSlim ??= slim;
         }
         catch (Exception ex)
         {
@@ -343,6 +344,7 @@ public sealed class AccountManager
     {
         Account? account = Find(id) ?? throw new InvalidOperationException("Account not found.");
         account.SkinSlim = slim;
+        UpgradeSkin(account);
         Save();
     }
 

@@ -58,6 +58,7 @@ public static class PlayerSkins
         try
         {
             if (File.Exists(file)) kept = JsonSerializer.Deserialize<PlayerSkin>(await File.ReadAllTextAsync(file));
+            if (kept != null) kept = kept with { Png = SkinImage.Normalize(kept.Png) }; // it may be from an older launcher
             if (kept != null && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < KeepFor) return kept;
         }
         catch (Exception ex)
@@ -130,7 +131,7 @@ public static class SkinImage
 {
     /// <summary>
     /// What Minecraft does with a downloaded skin: an old 64x32 skin becomes 64x64 (left arm and leg are mirrored), and the
-    /// body itself has no see-through pixels. Without this such a skin has holes in the game.
+    /// body itself has no see-through pixels. Without this such a skin has holes in the game. LooksSlim must be asked before.
     /// </summary>
     public static byte[] Normalize(byte[] png)
     {
@@ -159,6 +160,13 @@ public static class SkinImage
         Change(skin, 0, 0, 32, 16, c => Color.FromArgb(255, c));
         Change(skin, 0, 16, 64, 32, c => Color.FromArgb(255, c));
         Change(skin, 16, 48, 48, 64, c => Color.FromArgb(255, c));
+
+        // With wide arms, the columns a slim skin does not use are the back of the arms: they get the color beside them.
+        if (LooksSlim(png))
+            foreach (var (x, y, h) in new[] { (54, 20, 12), (50, 16, 4), (46, 52, 12), (42, 48, 4), (54, 36, 12), (50, 32, 4), (62, 52, 12), (58, 48, 4) })
+                for (int j = y; j < y + h; j++)
+                    for (int i = x; i < x + 2; i++)
+                        skin.SetPixel(i, j, skin.GetPixel(x - 1, j));
 
         using var output = new MemoryStream();
         skin.Save(output, ImageFormat.Png);
