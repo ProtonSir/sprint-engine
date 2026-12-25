@@ -3154,6 +3154,17 @@
 
   // ------------------------------------------------------------------ accounts
 
+  // Remove and Unlink ask once more. Kept here and not in the button: the list can be drawn again in between.
+  var accountAsk = '', accountAskTimer = 0;
+  function askedBefore(what) {
+    var yes = accountAsk === what;
+    clearTimeout(accountAskTimer);
+    accountAsk = yes ? '' : what;
+    if (!yes) accountAskTimer = setTimeout(function () { accountAsk = ''; renderAccounts(); }, 4000);
+    renderAccounts();
+    return yes;
+  }
+
   function renderAccounts() {
     var grid = $('accountsGrid');
     if (state.accounts.length === 0) {
@@ -3169,10 +3180,11 @@
         '<div class="min-w-0"><div class="text-sm font-bold text-white truncate">' + esc(a.name) + '</div><div class="text-[11px] text-[#8f9bb3]">' + esc(a.type) + '</div></div></div>' +
         (a.googleLinked ? '<span class="px-2 py-0.5 rounded bg-[#2fc96b]/15 text-[#2fc96b] border border-[#2fc96b]/35 text-[10px] font-bold shrink-0">Google Synced</span>' : '<span class="px-2 py-0.5 rounded bg-[#f5b942]/15 text-[#f5b942] text-[10px] font-bold shrink-0">Not Linked</span>') +
         '</div><div class="flex flex-col gap-2">' +
-        '<button data-link-acc="' + esc(a.id) + '" class="link-google-acc-btn w-full py-2 rounded-lg text-xs font-bold cursor-pointer ' + (a.googleLinked ? 'btn-emerald' : 'btn-crimson') + '">' + (a.googleLinked ? '&#10003; Synced to Website (Unlink)' : 'Link with Google (Sync Stats)') + '</button>' +
+        '<button data-link-acc="' + esc(a.id) + '" class="link-google-acc-btn w-full py-2 rounded-lg text-xs font-bold cursor-pointer ' + (accountAsk === 'unlink ' + a.id ? 'bg-[#e5394f]/20 text-[#ff6b7d] border border-[#e5394f]/60' : a.googleLinked ? 'btn-emerald' : 'btn-crimson') + '">' +
+        (accountAsk === 'unlink ' + a.id ? 'Click again to Unlink Google?' : a.googleLinked ? '&#10003; Synced to Website (Unlink)' : 'Link with Google (Sync Stats)') + '</button>' +
         '<div class="flex items-center gap-2">' +
         '<button data-select-acc="' + esc(a.id) + '" class="select-acc-btn flex-1 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer">' + (a.active ? 'Currently Active' : 'Switch to Account') + '</button>' +
-        '<button data-remove-acc="' + esc(a.id) + '" data-remove-name="' + esc(a.name) + '" title="Remove Account" class="remove-acc-btn px-3 py-2 rounded-lg bg-[#e5394f]/10 hover:bg-[#e5394f] text-[#ff6b7d] hover:text-white border border-[#e5394f]/35 text-xs font-bold transition cursor-pointer shrink-0">Remove</button>' +
+        '<button data-remove-acc="' + esc(a.id) + '" data-remove-name="' + esc(a.name) + '" title="Remove Account" class="remove-acc-btn px-3 py-2 rounded-lg bg-[#e5394f]/10 hover:bg-[#e5394f] text-[#ff6b7d] hover:text-white border border-[#e5394f]/35 text-xs font-bold transition cursor-pointer shrink-0">' + (accountAsk === 'remove ' + a.id ? 'Confirm?' : 'Remove') + '</button>' +
         '</div></div></div>';
     }).join('');
 
@@ -3192,20 +3204,7 @@
         for (var i = 0; i < state.accounts.length; i++) if (state.accounts[i].id === b.dataset.linkAcc) acc = state.accounts[i];
         if (!acc) return;
         if (!acc.googleLinked) { openGoogleModal(acc); return; }
-        if (b.dataset.confirmUnlink !== '1') {
-          b.dataset.confirmUnlink = '1';
-          b.textContent = 'Click again to Unlink Google?';
-          b.className = 'link-google-acc-btn w-full py-2 rounded-lg text-xs font-bold cursor-pointer bg-[#e5394f]/20 text-[#ff6b7d] border border-[#e5394f]/60';
-          setTimeout(function () {
-            if (b.dataset.confirmUnlink === '1') {
-              b.dataset.confirmUnlink = '';
-              b.innerHTML = '&#10003; Synced to Website (Unlink)';
-              b.className = 'link-google-acc-btn w-full py-2 rounded-lg text-xs font-bold cursor-pointer btn-emerald';
-            }
-          }, 4000);
-          return;
-        }
-        b.dataset.confirmUnlink = '';
+        if (!askedBefore('unlink ' + acc.id)) return;
         send('unlinkGoogle', { id: acc.id }).then(function () { showToast('Unlinked Google from "' + acc.name + '".'); }).catch(function (err) { showToast(err.message, true); });
       });
     });
@@ -3214,15 +3213,7 @@
       b.addEventListener('click', function () {
         var id = b.dataset.removeAcc;
         var name = b.dataset.removeName || 'account';
-        if (b.dataset.confirmRemove !== '1') {
-          b.dataset.confirmRemove = '1';
-          b.textContent = 'Confirm?';
-          setTimeout(function () {
-            if (b.dataset.confirmRemove === '1') { b.dataset.confirmRemove = ''; b.textContent = 'Remove'; }
-          }, 4000);
-          return;
-        }
-        b.dataset.confirmRemove = '';
+        if (!askedBefore('remove ' + id)) return;
         send('removeAccount', { id: id }).then(function () {
           showToast('Removed account "' + name + '".');
         }).catch(function (err) { showToast(err.message, true); });
