@@ -1,8 +1,9 @@
-- The name "Sprint Engine" at the top of the launcher has a new font.
+- Settings: the groups have large headings now, so they stand out from the options.
+- The update screen shows how far the download is, in percent.
 
 Version 2.0.3 and newer update to this one by themselves. **Coming from 2.0.2 or older?** Install it by hand, one last time.
 
-**Download:** `SprintEngine-Setup-2.1.4.exe` is the installer. `SprintEngine.exe` is the same launcher without an
+**Download:** `SprintEngine-Setup-2.1.5.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.
 
 The installer replaces an older version and keeps your accounts, settings and worlds.

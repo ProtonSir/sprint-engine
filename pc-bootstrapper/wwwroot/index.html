@@ -139,6 +139,9 @@
     #leaderboardRows > div:hover { background: rgba(255, 255, 255, 0.035) !important; }
 
     /* Prototype Hairline Settings Rows */
+    .settings-group { padding: 1.75rem 0 0.125rem 0.25rem; font: 700 1.5rem/1.2 var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
+    .settings-group:first-child { padding-top: 0.5rem; }
+    #settingsList .setting-row.pvp-card:has(+ .settings-group) { border-bottom-color: transparent !important; }
     #settingsList .setting-row.pvp-card {
       background: transparent !important;
       border: 0 !important;
@@ -1116,7 +1119,7 @@
 
         <div class="space-y-2.5" id="settingsList">
           <!-- LAUNCH -->
-          <div class="text-xs font-semibold text-[#eef1f6] pt-2 pb-1 border-b border-white/[0.12]">Launch</div>
+          <h3 class="settings-group"><span class="brand-red">Launch</span></h3>
 
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="ram memory allocation default">
             <div>
@@ -1161,7 +1164,7 @@
           </div>
 
           <!-- DOWNLOADS -->
-          <div class="text-xs font-semibold text-[#eef1f6] pt-4 pb-1 border-b border-white/[0.12]">Downloads</div>
+          <h3 class="settings-group"><span class="brand-red">Downloads</span></h3>
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="simultaneous downloads network speed connection">
             <div>
               <div class="text-sm font-semibold text-white">Simultaneous Downloads</div>
@@ -1174,7 +1177,7 @@
           </div>
 
           <!-- GENERAL & ADVANCED -->
-          <div class="text-xs font-semibold text-[#eef1f6] pt-4 pb-1 border-b border-white/[0.12]">General &amp; Browser</div>
+          <h3 class="settings-group"><span class="brand-red">General &amp; Browser</span></h3>
           <div class="setting-row pvp-card p-4 flex items-center justify-between gap-3" data-keywords="cursor red dot glow mouse custom">
             <div>
               <div class="text-sm font-semibold text-white">Glowing Red Dot Cursor</div>
@@ -1206,14 +1209,14 @@
           </div>
 
           <!-- LAUNCHER UPDATE -->
-          <div class="text-xs font-semibold text-[#eef1f6] pt-4 pb-1 border-b border-white/[0.12]">Updates</div>
+          <h3 class="settings-group"><span class="brand-red">Updates</span></h3>
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="update version launcher new upgrade">
             <div class="text-sm font-semibold text-white">Sprint Engine <span id="launcherVersionLabel" class="font-mono font-normal text-[#8f9bb3]"></span></div>
             <button id="checkLauncherUpdateBtn" class="px-4 py-2 rounded-lg btn-ghost-pvp text-xs font-semibold cursor-pointer shrink-0">Check for updates</button>
           </div>
 
           <!-- REPAIR -->
-          <div class="text-xs font-semibold text-[#eef1f6] pt-4 pb-1 border-b border-white/[0.12]">Repair &amp; Diagnostics</div>
+          <h3 class="settings-group"><span class="brand-red">Repair &amp; Diagnostics</span></h3>
           <div class="setting-row pvp-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="diagnostic report logs errors">
             <div>
               <div class="text-sm font-semibold text-white">Diagnostic report</div>
@@ -1250,7 +1253,7 @@
           </div>
 
           <!-- DANGER ZONE -->
-          <div class="text-xs font-semibold text-[#e03e52] pt-4 pb-1 border-b border-[#e03e52]/30">Danger Zone</div>
+          <h3 class="settings-group"><span class="brand-red">Danger Zone</span></h3>
           <div class="setting-row rounded-2xl bg-[#1a0d14] border border-[#ff3348]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-keywords="clear data reset cache saves mods resource packs shaders">
             <div>
               <div class="text-sm font-semibold text-white">Clear Data &amp; Cache</div>

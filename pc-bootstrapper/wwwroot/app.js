@@ -4997,8 +4997,12 @@
     });
     bind('settingsSearchInput', 'input', function (e) {
       var q = (e.target.value || '').toLowerCase();
-      document.querySelectorAll('.setting-row').forEach(function (r) {
-        r.classList.toggle('hidden', !!q && !(r.textContent + ' ' + (r.dataset.keywords || '')).toLowerCase().includes(q));
+      var group = null;
+      Array.from($('settingsList').children).forEach(function (r) {
+        if (!r.classList.contains('setting-row')) { group = r; r.classList.toggle('hidden', !!q); return; }
+        var found = !q || (r.textContent + ' ' + (r.dataset.keywords || '')).toLowerCase().includes(q);
+        r.classList.toggle('hidden', !found);
+        if (found && group) group.classList.remove('hidden');
       });
     });
 

@@ -70,7 +70,7 @@ public sealed class SplashForm : Form
         return handle;
     }
 
-    /// <summary>The line under the meter. With a progress (0 to 1) the meter shows that. Safe to call from any thread.</summary>
+    /// <summary>The line under the meter. With a progress (0 to 1) the meter and a percentage show that. Safe to call from any thread.</summary>
     public void SetStatus(string status, double progress)
     {
         Volatile.Write(ref _progress, progress);
@@ -167,6 +167,9 @@ public sealed class SplashForm : Form
         DrawName(g, now);
         DrawMeter(g);
         string status = _status;
+        double progress = Volatile.Read(ref _progress);
+        if (progress >= 0)
+            status += " " + (int)(Math.Clamp(progress, 0, 1) * 100) + "%";
         _nameBrush.Color = Color.FromArgb(143, 152, 170);
         g.DrawString(status, _small!, _nameBrush, (ClientSize.Width - g.MeasureString(status, _small!, PointF.Empty, _format).Width) / 2, Px(281), _format);
     }
