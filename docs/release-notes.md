@@ -1,14 +1,8 @@
-- The launcher no longer hangs or shows you as offline when one of the download servers is down. Updates come through.
-- Switching pages, lists and tabs is much smoother, also on old computers. Mods and Looks open at once.
-- The launcher needs less of the processor while it is open.
-- Sprint Engine has its own logo: a player in full sprint, without a background.
-- New red with a gradient for the logo and the main buttons. The logo and the menu at the top are bigger.
-- The marker of the tabs glides to the tab you pick.
-- In a small window, a long account name no longer covers the menu.
+- The name "Sprint Engine" at the top of the launcher has a new font.
 
 Version 2.0.3 and newer update to this one by themselves. **Coming from 2.0.2 or older?** Install it by hand, one last time.
 
-**Download:** `SprintEngine-Setup-2.1.3.exe` is the installer. `SprintEngine.exe` is the same launcher without an
+**Download:** `SprintEngine-Setup-2.1.4.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.
 
 The installer replaces an older version and keeps your accounts, settings and worlds.
