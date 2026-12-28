@@ -9,6 +9,7 @@
   var state = {
     ready: false,
     installed: false,
+    mayPlay: false,
     running: false,
     installing: false,
     phase: 'idle',
@@ -1532,16 +1533,17 @@
     lockExplore.classList.toggle('hidden', state.installed);
     if (lockLooks) lockLooks.classList.toggle('hidden', state.accounts.length > 0);
 
-    // Play button: locked until at least 1 Minecraft account exists (Google is NOT required).
+    // Play button: locked until a Microsoft account that owns Minecraft is signed in (Google is NOT required).
     var playBtn = $('playGameBtn');
-    if (!acc) {
-      setHtml(playBtn, 'Add account to play');
+    var mayPlay = acc && state.mayPlay;
+    if (!mayPlay) {
+      setHtml(playBtn, 'Sign in to play');
       playBtn.dataset.locked = 'true';
     } else {
       setHtml(playBtn, '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h3v2h3v2h3v2h3v2h3v2h-3v2h-3v2h-3v2H8v2H5z"/></svg> Play');
       playBtn.dataset.locked = 'false';
     }
-    playBtn.className = 'engine-btn h-[3.75rem] btn-hot flex items-center justify-center gap-3 cursor-pointer whitespace-nowrap ' + (acc ? 'w-60 text-xl' : 'px-7 text-base');
+    playBtn.className = 'engine-btn h-[3.75rem] btn-hot flex items-center justify-center gap-3 cursor-pointer whitespace-nowrap ' + (mayPlay ? 'w-60 text-xl' : 'px-7 text-base');
 
     // Active account header (uses synced website avatar from cached JSON when available)
     var subEl = $('topAccountSub');
@@ -3819,6 +3821,7 @@
     var prevActive = getActiveAccount();
     var prevKey = prevActive ? prevActive.id + '|' + prevActive.name + '|' + (prevActive.googleLinked ? '1' : '0') : '';
     state.installed = !!s.installed;
+    state.mayPlay = !!s.mayPlay;
     state.installing = !!s.installing;
     state.phase = s.phase || state.phase || 'idle';
     if (state.phase === 'launching' || state.phase === 'running') state.running = true;
@@ -4133,7 +4136,7 @@
 
   // Everything that needs an account leads straight to the window that adds one.
   function askForAccount() {
-    showToast('Add an account first.');
+    showToast(state.accounts.length ? 'Sign in with the Microsoft account that owns Minecraft.' : 'Add an account first.');
     switchTab('accounts');
     openAddAccount();
   }
@@ -4141,6 +4144,7 @@
   function openAddAccount() {
     if (state.tourStep === 3) clearSpotlight();
     $('localNameError').classList.add('hidden');
+    $('localAccountPart').classList.toggle('hidden', !state.mayPlay); // local accounts need a Microsoft account first
     $('addAccountModal').classList.remove('hidden');
   }
 
@@ -4210,7 +4214,7 @@
     // Play / Stop
     bind('playGameBtn', 'click', function () {
       var acc = getActiveAccount();
-      if (!acc) {
+      if (!acc || !state.mayPlay) {
         askForAccount();
         return;
       }

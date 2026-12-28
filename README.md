@@ -14,7 +14,8 @@ Version 2.0.0 was called "PvP Practice Launcher".
 - **One click to play:** installs the [PvP Practice](https://pvp-practice.pages.dev) modpack with
   everything it needs, checks every file, and updates it when a new version is out. Your worlds, settings and own mods
   stay as they are.
-- **Accounts:** sign in with Microsoft or add local accounts, and switch between them.
+- **Accounts:** sign in with the Microsoft account that owns Minecraft: Java Edition. After that you can add local
+  accounts too, and switch between them.
 - **Leaderboard and friends:** shows the PvP Practice season ranking. Linking a Google account is optional.
 - **Mods, resource packs and shaders:** search and install from Modrinth, for the right Minecraft version.
 - **Skins and capes:** a live 3D preview, and your own picture for each account.
@@ -23,13 +24,13 @@ Version 2.0.0 was called "PvP Practice Launcher".
 ## Download
 
 Get `SprintEngine-Setup-<version>.exe` from [Releases](https://github.com/ProtonSir/sprint-engine/releases).
-You need 64-bit Windows 10 or 11. `SprintEngine.exe` on the same page is the launcher without an installer.
+You need 64-bit Windows 10 or 11 and Minecraft: Java Edition. `SprintEngine.exe` on the same page is the launcher without an installer.
 
 Every release is built by [GitHub Actions](.github/workflows/build-pc.yml) from the code in this repository.
 `SHA256SUMS.txt` lets you check your download:
 
 ```powershell
-Get-FileHash .\SprintEngine-Setup-2.2.1.exe
+Get-FileHash .\SprintEngine-Setup-2.3.0.exe
 ```
 
 **To uninstall,** use *Windows Settings > Apps > Sprint Engine*, or *Settings > Uninstall Launcher* in the launcher.

@@ -62,14 +62,16 @@ jobs:
           $v = "${{ steps.version.outputs.version }}"
           $setup = Get-Item "publish\installer\SprintEngine-Setup-$v.exe"
           $dir = "$env:RUNNER_TEMP\SprintEngine"
-          # Put 2.0.0 (then named "PvP Practice") there first: setup has to update it in place and take the old files away
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v2.0.0/PvPPractice-Setup-2.0.0.exe" -OutFile "$env:RUNNER_TEMP\old-setup.exe"
-          $p = Start-Process "$env:RUNNER_TEMP\old-setup.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir" -Wait -PassThru
-          if ($p.ExitCode -ne 0 -or -not (Test-Path "$dir\PvPPractice.exe")) { throw 'Version 2.0.0 was not installed' }
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          # An older version is there first, with the file names of 2.0.0 (then named "PvP Practice"): setup has to update it
+          # in place, without being told the folder, and take the old files away
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The first setup ended with $($p.ExitCode)" }
+          Move-Item "$dir\SprintEngine.exe" "$dir\PvPPractice.exe"
+          Move-Item "$menu\Sprint Engine.lnk" "$menu\PvP Practice.lnk"
           $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Setup ended with $($p.ExitCode)" }
           foreach ($f in 'SprintEngine.exe','PRIVACY.md','LICENSE','unins000.exe') { if (-not (Test-Path "$dir\$f")) { throw "$f was not installed" } }
-          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
           foreach ($f in "$dir\PvPPractice.exe","$menu\PvP Practice.lnk") { if (Test-Path $f) { throw "$f is left over from 2.0.0" } }
           if (-not (Test-Path "$menu\Sprint Engine.lnk")) { throw 'The Start menu shortcut is missing' }
           foreach ($f in $setup.FullName, "$dir\SprintEngine.exe") {

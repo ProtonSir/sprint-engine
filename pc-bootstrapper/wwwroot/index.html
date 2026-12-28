@@ -642,14 +642,16 @@
         <button id="closeAddAccModal" title="Close" aria-label="Close" class="win-ctrl-btn"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <button id="addMsAccountBtn" class="w-full py-3.5 btn-main text-base cursor-pointer">Sign in with Microsoft</button>
-      <p class="mt-2 text-xs text-soft">For everyone who bought Minecraft</p>
+      <p class="mt-2 text-xs text-soft">Use the account that owns Minecraft: Java Edition</p>
+      <div id="localAccountPart" class="hidden">
       <div class="my-5 border-t border-rule"></div>
-      <label for="newLocalUsername" class="block text-sm font-semibold text-bone mb-2">Or play with a username only</label>
+      <label for="newLocalUsername" class="block text-sm font-semibold text-bone mb-2">Or add a local account</label>
       <div class="flex gap-2">
         <input id="newLocalUsername" type="text" placeholder="Username" maxlength="16" spellcheck="false" autocomplete="off" class="field flex-1 min-w-0 px-3.5 h-[2.75rem] text-base" />
         <button id="addLocalAccountBtn" class="px-5 btn-ghost text-sm cursor-pointer">Add</button>
       </div>
       <p id="localNameError" class="hidden mt-2 text-xs text-hot">3 to 16 letters, numbers or _</p>
+      </div>
     </div>
   </div>
 

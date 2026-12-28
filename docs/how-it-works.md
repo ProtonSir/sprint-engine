@@ -38,14 +38,18 @@ Technical notes for people who read or change the code.
    settings file the player changed stays unless the pack changed it too) and
    stale old pack files are removed. Extra mods added by the user in `mods/`
    are never modified or deleted.
-3. **Game launch (`GameRunner.cs`):** needs at least one account (Microsoft or
-   Local; Google linking is optional). Starts Minecraft with the RAM setting,
+3. **Game launch (`GameRunner.cs`):** needs a Microsoft account that owns
+   Minecraft (Google linking is optional). Starts Minecraft with the RAM setting,
    Fullscreen and Resolution from `config.json`. The **STOP (End Task)** button
    kills the whole `java.exe` process tree (`Kill(entireProcessTree: true)`).
    The `When Minecraft Starts` setting supports Hide & Restore (default), Close
    Launcher (Low-End PC) and Keep Launcher Open.
 4. **Accounts (`AccountManager.cs`):** Microsoft account sign-in through
-   `CmlLib.Core.Auth.Microsoft` and unlimited Local accounts (offline UUID).
+   `CmlLib.Core.Auth.Microsoft` and Local accounts (offline UUID). Local
+   accounts only work while a Microsoft account that owns Minecraft is signed
+   in. `PremiumCheck.cs` asks Mojang for the player profile before every start;
+   without internet the last answer counts for 7 days. A Microsoft account
+   starts the game with its own session.
    Each account stores `google_linked`, `skin`, `skin_path`, `cape` and
    `custom_bg` in `accounts.json`.
 5. **Link with Google (`GoogleLinkService.cs`):** a web-relayed link. The
@@ -102,6 +106,6 @@ Technical notes for people who read or change the code.
 | `--test-mrpack <path>` | Use a local `.mrpack` instead of the remote manifest |
 | `--force-sync` | Apply the pack even when it is already installed |
 | `--repair` | Re-run the Minecraft/Fabric/Java install |
-| `--self-test` | Scripted UI test: 0 accounts, Play lock, Local account, install, options.txt, Play/STOP lifecycle |
+| `--self-test` | Scripted UI test (with `--test-game`, which never starts Minecraft): 0 accounts, Play lock, Local account, install, options.txt, Play/STOP lifecycle |
 | `--self-test-phase2` | Second-launch test: installed pack version skips downloads |
 | `--test-game <exe>` | Test helper: use this program as the "game" process (for example `ping.exe`) |

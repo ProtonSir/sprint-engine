@@ -18,6 +18,8 @@ public sealed class LaunchSpec
 {
     public string Username { get; init; } = "";
     public string Uuid { get; init; } = "";
+    /// <summary>The sign-in of a Microsoft account; null for a local account.</summary>
+    public MSession? Session { get; init; }
     public string VersionName { get; init; } = "";
     public int RamMb { get; init; } = 2048;
     public bool Fullscreen { get; init; }
@@ -349,10 +351,14 @@ public sealed class GameRunner
         Log.Info("Java path: " + javaPath);
         Log.Info($"Launching {spec.VersionName} as '{spec.Username}' with max RAM {spec.RamMb} MB, fullscreen={spec.Fullscreen}, {spec.ResWidth}x{spec.ResHeight}.");
 
-        // CreateOfflineSession makes up a new random UUID every time: the game would see a new player on every start
+        // A local account has no sign-in. CreateOfflineSession makes up a new random UUID every time: the game would see a new player on every start
         // (ranks start over, and the website refuses the matches). Always start as the account's own UUID.
-        MSession session = MSession.CreateOfflineSession(spec.Username);
-        session.UUID = (Guid.TryParse(spec.Uuid, out Guid playerId) ? playerId : Guid.Parse(AccountManager.OfflineUuid(spec.Username))).ToString("N");
+        MSession? session = spec.Session;
+        if (session == null)
+        {
+            session = MSession.CreateOfflineSession(spec.Username);
+            session.UUID = (Guid.TryParse(spec.Uuid, out Guid playerId) ? playerId : Guid.Parse(AccountManager.OfflineUuid(spec.Username))).ToString("N");
+        }
 
         var options = new MLaunchOption
         {

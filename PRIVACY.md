@@ -1,6 +1,6 @@
 # Sprint Engine: privacy policy
 
-Last changed: 25 December 2026
+Last changed: 28 December 2026
 
 Sprint Engine is a Minecraft launcher. It has no analytics, no ads network and no tracking. It never sends your files,
 your logs or a list of your programs to anyone.
@@ -23,7 +23,8 @@ Like any website, each of these services sees your IP address. They also get:
   the leaderboard, and your player name to look up your rank.
 - GitHub (github.com): the check for a new version of the launcher and of the modpack, and their download. The launcher looks when it starts
   and every 4 hours while it is open. A new version is downloaded in the background and installed at the next start.
-- Mojang and Microsoft: the download of Minecraft and Java, and your sign-in if you add a Microsoft account.
+- Mojang and Microsoft: the download of Minecraft and Java, and your sign-in with a Microsoft account. Before every
+  start of the game the launcher asks Mojang whether that account owns Minecraft.
 - Fabric (fabricmc.net): the download of the Fabric loader.
 - Modrinth (modrinth.com): the download of the modpack's mods, and what you type in the mod search.
 - Mojang (api.minecraftservices.com, sessionserver.mojang.com, textures.minecraft.net): player names, to show and use their skins.

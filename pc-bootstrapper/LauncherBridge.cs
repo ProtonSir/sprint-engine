@@ -372,8 +372,43 @@ public sealed class LauncherBridge : IDisposable
         }
     }
 
+    private const string PremiumFirst = "Sign in with the Microsoft account that owns Minecraft first.";
+
+    /// <summary>--test-game never starts Minecraft, so the scripted UI test needs no Microsoft account.</summary>
+    private bool MayPlay => _accounts.HasPremium || _options.TestGame != null;
+
+    /// <summary>
+    /// Only players who own Minecraft get past this. A Microsoft account starts with its own sign-in (the answer), a local
+    /// one (null) needs a Microsoft account beside it that is still good.
+    /// </summary>
+    private async Task<CmlLib.Core.Auth.MSession?> PlayerSessionAsync(Account active, CancellationToken ct)
+    {
+        if (active.Type == "microsoft")
+        {
+            CmlLib.Core.Auth.MSession session = await PremiumCheck.SessionAsync(active, ct);
+            _accounts.SetPlayer(active.Id, session.Username ?? active.Name, session.UUID ?? active.Uuid);
+            return session;
+        }
+        string why = PremiumFirst;
+        foreach (Account owner in _accounts.List().Where(a => a.Type == "microsoft").ToList())
+        {
+            try
+            {
+                await PremiumCheck.SessionAsync(owner, ct);
+                return null;
+            }
+            catch (InvalidOperationException ex)
+            {
+                why = ex.Message;
+            }
+        }
+        throw new InvalidOperationException(why);
+    }
+
     private object DoAddLocal(string name)
     {
+        if (!MayPlay)
+            throw new InvalidOperationException(PremiumFirst);
         Account account = _accounts.AddLocal(name.Trim());
         return new { added = account.Name, state = BuildState() };
     }
@@ -451,6 +486,7 @@ public sealed class LauncherBridge : IDisposable
             launcherVersion = AppInfo.Version,
             launcherUpdate = _readyUpdate != null ? "ready" : _updateDownload != null ? "downloading" : "",
             installed,
+            mayPlay = MayPlay,
             running,
             phase = _phase,
             installing = _installing && !_installQuiet,
@@ -723,6 +759,7 @@ public sealed class LauncherBridge : IDisposable
         try
         {
             await _startupCheck.WaitAsync(launchToken);
+            CmlLib.Core.Auth.MSession? session = await PlayerSessionAsync(active, launchToken);
             // Skip the manifest network check if already verified within 6 hours
             // (persisted across launcher restarts so first PLAY click is instant; Repair always forces a full check).
             bool fastPathSkip = !_options.Repair
@@ -819,6 +856,7 @@ public sealed class LauncherBridge : IDisposable
             {
                 Username = active.Name,
                 Uuid = active.Uuid,
+                Session = session,
                 VersionName = outcome.VersionName,
                 RamMb = ramMb,
                 Fullscreen = _config.Fullscreen,
@@ -860,7 +898,8 @@ public sealed class LauncherBridge : IDisposable
     /// <summary>A linked Google account starts the game as the player it is linked to, so the website takes its matches.</summary>
     private async Task FollowLinkedPlayerAsync(Account account, CancellationToken ct)
     {
-        if (!account.GoogleLinked || string.IsNullOrWhiteSpace(account.WebsiteToken))
+        // A Microsoft account always plays as itself: its sign-in is only good for its own player.
+        if (account.Type == "microsoft" || !account.GoogleLinked || string.IsNullOrWhiteSpace(account.WebsiteToken))
             return;
         string? uuid = await _site.GetLinkedPlayerUuidAsync(account.WebsiteToken, account.Name, ct);
         if (uuid != null)

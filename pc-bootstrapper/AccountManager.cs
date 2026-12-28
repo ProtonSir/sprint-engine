@@ -152,6 +152,9 @@ public sealed class AccountManager
     public Account? Active =>
         Data.Accounts.FirstOrDefault(a => a.Id == Data.ActiveId) ?? Data.Accounts.FirstOrDefault();
 
+    /// <summary>Somebody who bought Minecraft is signed in. Local accounts only work beside such an account.</summary>
+    public bool HasPremium => Data.Accounts.Any(a => a.Type == "microsoft");
+
     public Account? Find(string id) => Data.Accounts.FirstOrDefault(a => a.Id == id);
 
     public Account AddLocal(string name)
@@ -178,9 +181,16 @@ public sealed class AccountManager
     public async Task<Account> AddMicrosoftAsync(CancellationToken ct)
     {
         Log.Info("Microsoft sign-in started.");
-        var loginHandler = new CmlLib.Core.Auth.Microsoft.JELoginHandlerBuilder().Build();
-        CmlLib.Core.Auth.MSession session = await loginHandler.AuthenticateInteractively().WaitAsync(ct);
-        if (session == null || string.IsNullOrWhiteSpace(session.Username))
+        CmlLib.Core.Auth.MSession session;
+        try
+        {
+            session = await PremiumCheck.Handler().AuthenticateInteractively().WaitAsync(ct);
+        }
+        catch (Exception ex) when (PremiumCheck.IsNotOwned(ex))
+        {
+            throw new InvalidOperationException(PremiumCheck.NotOwned, ex);
+        }
+        if (session == null || string.IsNullOrWhiteSpace(session.Username) || string.IsNullOrWhiteSpace(session.UUID))
             throw new InvalidOperationException("Microsoft sign-in did not return an account.");
 
         Account? existing = Data.Accounts.FirstOrDefault(a =>
@@ -192,7 +202,7 @@ public sealed class AccountManager
                 Id = "acc-" + Guid.NewGuid().ToString("N")[..10],
                 Name = session.Username,
                 Type = "microsoft",
-                Uuid = string.IsNullOrWhiteSpace(session.UUID) ? OfflineUuid(session.Username) : session.UUID,
+                Uuid = session.UUID,
                 Skin = "custom",
             };
             Data.Accounts.Add(existing);
@@ -242,6 +252,8 @@ public sealed class AccountManager
         if (Data.ActiveId == id)
             Data.ActiveId = Data.Accounts.FirstOrDefault()?.Id ?? "";
         Save();
+        if (account.Type == "microsoft")
+            _ = PremiumCheck.SignOutAsync(account);
         Log.Info("Account removed: " + account.Name);
     }
 
@@ -264,6 +276,17 @@ public sealed class AccountManager
         account.Uuid = parsed.ToString();
         Save();
         Log.Info("Player ID of " + account.Name + " now follows the linked website account.");
+    }
+
+    /// <summary>Name and ID as Mojang has them now: a player can change the name.</summary>
+    public void SetPlayer(string id, string name, string uuid)
+    {
+        Account? account = Find(id);
+        if (account == null || (account.Name == name && account.Uuid == uuid))
+            return;
+        account.Name = name;
+        account.Uuid = uuid;
+        Save();
     }
 
     public void UnlinkGoogle(string id)
