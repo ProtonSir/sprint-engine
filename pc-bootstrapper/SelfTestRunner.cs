@@ -172,8 +172,8 @@ public static class SelfTestRunner
             "var dt=new DataTransfer();dt.items.add(f);" +
             "var inp=document.getElementById('customBgUpload');inp.files=dt.files;inp.dispatchEvent(new Event('change'));" +
             "})()");
-        s = await WaitSnapshotAsync(form, x => GetBool(x, "hasCustomBg") && GetStr(x, "customizeBgLabel") == "Change Custom Image", 10000);
-        bool bgUploaded = GetBool(s, "hasCustomBg") && GetStr(s, "customizeBgLabel") == "Change Custom Image";
+        s = await WaitSnapshotAsync(form, x => GetBool(x, "hasCustomBg") && GetStr(x, "customizeBgLabel") == "Change image", 10000);
+        bool bgUploaded = GetBool(s, "hasCustomBg") && GetStr(s, "customizeBgLabel") == "Change image";
         string accountsText = File.Exists(AppPaths.AccountsPath) ? File.ReadAllText(AppPaths.AccountsPath) : "";
         bool bgPersisted = accountsText.Contains("\"custom_bg\": \"backgrounds/", StringComparison.Ordinal);
         await form.ExecuteScriptAsync("window.__pvpTest.click('removeCustomBgBtn')");

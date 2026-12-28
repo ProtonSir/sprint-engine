@@ -29,7 +29,6 @@ Like any website, each of these services sees your IP address. They also get:
 - Mojang (api.minecraftservices.com, sessionserver.mojang.com, textures.minecraft.net): player names, to show and use their skins.
 - mc-heads.net: player names, to show their heads.
 - capes.dev: a player name, only when you search for a cape.
-- Google Fonts (fonts.googleapis.com, fonts.gstatic.com): the fonts of the launcher's pages.
 
 The Play page also has one partner banner. It is part of the launcher, so nothing is loaded from the partner and nobody
 counts your views. Its link opens in your browser only when you click it.

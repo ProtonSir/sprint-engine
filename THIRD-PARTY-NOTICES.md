@@ -257,7 +257,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Archivo (the letters of "Sprint Engine", italic, weight 800, width 125%)
+## Archivo (the letters of the launcher: normal width, and wide italic for titles)
 
 https://github.com/Omnibus-Type/Archivo
 

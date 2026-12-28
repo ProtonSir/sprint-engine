@@ -428,7 +428,7 @@ public sealed class WebsiteSyncService
                 return new FriendsData
                 {
                     Status = "link_required",
-                    Message = "This Google account has no linked Minecraft IGN on the website yet. Open pvp-practice.pages.dev once, sign in and type the 6-letter code from the game. Then Friends loads here.",
+                    Message = "Your Minecraft name is not linked on the website yet. Sign in there once and type the 6-letter code from the game.",
                 };
             }
             if (!response.IsSuccessStatusCode)

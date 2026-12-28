@@ -41,7 +41,7 @@ public sealed class SplashForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;
         ShowInTaskbar = false;
-        BackColor = Color.FromArgb(11, 13, 17);
+        BackColor = Color.FromArgb(18, 7, 11);
         Opacity = _animate ? 0 : 1;
         DoubleBuffered = true;
         ClientSize = new Size(Px(DesignWidth), Px(DesignHeight));
@@ -170,7 +170,7 @@ public sealed class SplashForm : Form
         double progress = Volatile.Read(ref _progress);
         if (progress >= 0)
             status += " " + (int)(Math.Clamp(progress, 0, 1) * 100) + "%";
-        _nameBrush.Color = Color.FromArgb(143, 152, 170);
+        _nameBrush.Color = Color.FromArgb(208, 177, 169);
         g.DrawString(status, _small!, _nameBrush, (ClientSize.Width - g.MeasureString(status, _small!, PointF.Empty, _format).Width) / 2, Px(281), _format);
     }
 
@@ -184,9 +184,9 @@ public sealed class SplashForm : Form
         int alpha = (int)(255 * Math.Min(1, t * 2.2)), away = (int)Math.Round((1 - eased) * Px(74));
         float x = (ClientSize.Width - _firstWidth - _secondWidth) / 2;
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        _nameBrush.Color = Color.FromArgb(alpha, 238, 241, 246);
+        _nameBrush.Color = Color.FromArgb(alpha, 251, 238, 228);
         g.DrawString("Sprint ", _title, _nameBrush, x - away, Px(194), _format);
-        _nameBrush.Color = Color.FromArgb(alpha, 255, 51, 72);
+        _nameBrush.Color = Color.FromArgb(alpha, 255, 104, 80);
         g.DrawString("Engine", _title, _nameBrush, x + _firstWidth + away, Px(194), _format);
     }
 
@@ -210,7 +210,7 @@ public sealed class SplashForm : Form
             double part = Math.Clamp(lit - i, 0, 1);
             if (part <= 0)
                 continue;
-            Color c = i >= Blocks - 5 ? Color.FromArgb(255, 130, 122) : Color.FromArgb(255, 51, 72);
+            Color c = i >= Blocks - 5 ? Color.FromArgb(255, 217, 184) : Color.FromArgb(255, 104, 80);
             _meterBrush.Color = Color.FromArgb((int)(255 * part), c);
             g.FillRectangle(_meterBrush, block);
         }
@@ -242,7 +242,7 @@ public sealed class SplashForm : Form
         using (var glow = new GraphicsPath())
         {
             glow.AddEllipse(w * 0.5f - w * 0.6f, h * 0.32f - w * 0.6f, w * 1.2f, w * 1.2f);
-            using var brush = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(28, 17, 22), SurroundColors = new[] { BackColor } };
+            using var brush = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(52, 16, 26), SurroundColors = new[] { BackColor } };
             g.FillPath(brush, glow);
         }
         return bitmap;
@@ -294,7 +294,7 @@ public sealed class SplashForm : Form
 
     private static class Brushes
     {
-        public static readonly SolidBrush Track = new(Color.FromArgb(38, 43, 56));
+        public static readonly SolidBrush Track = new(Color.FromArgb(66, 30, 42));
     }
 
     [DllImport("dwmapi.dll")]

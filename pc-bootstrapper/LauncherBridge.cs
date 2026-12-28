@@ -445,7 +445,7 @@ public sealed class LauncherBridge : IDisposable
         {
             packName = PackName(managed),
             playSeconds = _config.PlaySeconds,
-            packVersion = string.IsNullOrWhiteSpace(_config.InstalledPackVersion) ? "7.5.8" : _config.InstalledPackVersion,
+            packVersion = _config.InstalledPackVersion ?? "",
             mcVersion = string.IsNullOrWhiteSpace(_config.InstalledMcVersion) ? "1.21.11" : _config.InstalledMcVersion,
             fabricVersion = string.IsNullOrWhiteSpace(_config.InstalledFabricVersion) ? "0.20.1" : _config.InstalledFabricVersion,
             launcherVersion = AppInfo.Version,
@@ -1235,7 +1235,7 @@ public sealed class LauncherBridge : IDisposable
             {
                 status = "not_linked",
                 message = acc != null && acc.GoogleLinked
-                    ? "This account was linked before website sessions were saved. Unlink and Link with Google again to load Friends."
+                    ? "Unlink Google and link it again to see your friends here."
                     : "Link with Google to sync Friends & Rivals from pvp-practice.pages.dev.",
                 linked = acc?.GoogleLinked ?? false,
                 friends = Array.Empty<object>(),

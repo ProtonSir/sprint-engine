@@ -177,8 +177,8 @@ public sealed class GoogleLinkService : IDisposable
     private static async Task WriteResponseAsync(NetworkStream stream, string title, string body, CancellationToken ct)
     {
         string html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title + "</title></head>" +
-                      "<body style=\"background:#070a12;color:#eef2f8;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0\">" +
-                      "<div style=\"text-align:center;max-width:420px\"><h2 style=\"color:#ff3348\">SPRINT ENGINE</h2><p>" + body + "</p></div></body></html>";
+                      "<body style=\"background:#12070b;color:#fbeee4;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0\">" +
+                      "<div style=\"text-align:center;max-width:420px\"><h2 style=\"color:#ff6850\">Sprint Engine</h2><p>" + body + "</p></div></body></html>";
         byte[] bodyBytes = Encoding.UTF8.GetBytes(html);
         string headers = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " + bodyBytes.Length + "\r\nConnection: close\r\n\r\n";
         byte[] headerBytes = Encoding.ASCII.GetBytes(headers);

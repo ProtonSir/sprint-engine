@@ -35,7 +35,7 @@ public sealed class MainForm : Form
             : Task.Run(() => LauncherUpdater.UpdateAtStartAsync(splash));
         Text = AppInfo.Name;
         FormBorderStyle = FormBorderStyle.None;
-        BackColor = Color.FromArgb(7, 10, 18);
+        BackColor = Color.FromArgb(18, 7, 11);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         Size = new Size(1320, 800);
@@ -55,7 +55,7 @@ public sealed class MainForm : Form
         }
 
         _web.Dock = DockStyle.Fill;
-        _web.DefaultBackgroundColor = Color.FromArgb(7, 10, 18);
+        _web.DefaultBackgroundColor = Color.FromArgb(18, 7, 11);
         Controls.Add(_web);
 
         Load += async (_, _) => await InitWebViewAsync();

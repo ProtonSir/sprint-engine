@@ -1,9 +1,17 @@
-- Settings: the groups have large headings now, so they stand out from the options.
-- The update screen shows how far the download is, in percent.
+- New look, made to match the leaderboard website.
+- The leaderboard shows the top 3 on a podium.
+- Mods: the search and the tabs stay at the top. The mods of the modpack have readable names.
+- Settings: a list on the left jumps to each group, and the names of the settings are simpler.
+- No account yet? The launcher asks for one right on the Play page.
+- Fixed: the first tour hid behind the download window and got stuck on locked pages.
+- The mouse cursor is a small pixel sword in the colors of your theme.
+- Leaderboard: "Try again" when the internet was away.
+- Fixed: choosing the same skin, cape or wallpaper file again did nothing after an error.
+- The launcher brings its own fonts, so nothing is loaded from Google Fonts any more.
 
 Version 2.0.3 and newer update to this one by themselves. **Coming from 2.0.2 or older?** Install it by hand, one last time.
 
-**Download:** `SprintEngine-Setup-2.1.5.exe` is the installer. `SprintEngine.exe` is the same launcher without an
+**Download:** `SprintEngine-Setup-2.2.1.exe` is the installer. `SprintEngine.exe` is the same launcher without an
 installer. You need 64-bit Windows 10 or 11.
 
 The installer replaces an older version and keeps your accounts, settings and worlds.
